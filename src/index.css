@@ -150,3 +150,6 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand img { border-radius: 9px; }
 .brand h1 { font-weight: 800; letter-spacing: -.02em; }
+.btn.google { background: #fff; color: #1f1f1f; border-color: #fff; min-height: 46px; }
+.or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
