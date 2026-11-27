@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { supabase } from '../supabase'
+import { SUPABASE_ANON_KEY } from '../config'
 
 const MSG = {
   'Invalid login credentials': 'E-mail ou senha incorretos.',
@@ -42,7 +43,14 @@ export default function Auth({ recovery }) {
   async function google() {
     setMsg(null)
     const redirectTo = window.location.origin + window.location.pathname
-    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } })
+    const { data, error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo, skipBrowserRedirect: true } })
+    if (!error && data?.url) {
+      // Alguns projetos do Supabase exigem a chave pública também nesta etapa
+      const u = new URL(data.url)
+      u.searchParams.set('apikey', SUPABASE_ANON_KEY)
+      window.location.assign(u.toString())
+      return
+    }
     if (error) setMsg({ ok: false, t: error.message.includes('not enabled') ? 'Login com Google ainda não foi ativado.' : tr(error.message) })
   }
 
