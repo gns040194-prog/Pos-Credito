@@ -1,0 +1,170 @@
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { details, season as fetchSeason, img, titleOf, yearOf } from '../tmdb'
+import { useAsync } from '../useAsync'
+import { useStore, updateTitle, removeTitle, setEpisodes } from '../store'
+import { STATUS, Stars, Icon, HEART, BACK, CHECK, Spinner, ErrorBox, Poster } from '../components/ui'
+
+const today = () => new Date().toISOString().slice(0, 10)
+export const aired = (ep) => ep.air_date && ep.air_date <= today()
+export const toItems = (s) => s.episodes.filter(aired).map((e) => ({ season: e.season_number, episode: e.episode_number, runtime: e.runtime }))
+
+export function infoFrom(d, type) {
+  return {
+    media_type: type,
+    tmdb_id: d.id,
+    title: titleOf(d),
+    poster_path: d.poster_path,
+    runtime: type === 'movie' ? d.runtime : d.episode_run_time?.[0] || null,
+    total_episodes: type === 'tv' ? d.number_of_episodes : null,
+  }
+}
+
+export default function Details() {
+  const { type, id } = useParams()
+  const nav = useNavigate()
+  const key = `${type}:${id}`
+  const row = useStore((s) => s.titles[key])
+  const eps = useStore((s) => s.episodes[id])
+  const q = useAsync(() => details(type, id), [type, id])
+  const [busy, setBusy] = useState(null)
+  const d = q.data
+
+  if (q.loading && !row) return <div className="page"><Spinner /></div>
+  if (!d && !row) return <div className="page"><ErrorBox retry={q.retry}>Não foi possível carregar. Verifique sua internet.</ErrorBox></div>
+
+  const info = d ? infoFrom(d, type) : { media_type: type, tmdb_id: Number(id), title: row.title, poster_path: row.poster_path }
+  const upd = (patch) => updateTitle(info, patch)
+  const watchedCount = Object.keys(eps || {}).length
+  const total = d?.number_of_episodes || row?.total_episodes
+  const seasons = (d?.seasons || []).filter((s) => s.season_number > 0).concat((d?.seasons || []).filter((s) => s.season_number === 0))
+  const prov = d?.['watch/providers']?.results?.BR
+
+  async function markSeasons(list, on) {
+    setBusy(on ? 'Marcando…' : 'Desmarcando…')
+    try {
+      const all = await Promise.all(list.map((s) => fetchSeason(id, s.season_number)))
+      setEpisodes(info, all.flatMap(toItems), on)
+    } catch {
+      alert('Sem internet para buscar os episódios. Tente de novo quando estiver conectado.')
+    }
+    setBusy(null)
+  }
+
+  return (
+    <div className="page details">
+      {d?.backdrop_path && <div className="backdrop" style={{ backgroundImage: `url(${img(d.backdrop_path, 'w780')})` }} />}
+      <button className="back" onClick={() => nav(-1)} aria-label="Voltar"><Icon d={BACK} /></button>
+      <div className="dhead">
+        <Poster path={info.poster_path} alt={info.title} />
+        <div>
+          <h1>{info.title}</h1>
+          {d && (
+            <p className="muted">
+              {[type === 'tv' ? 'Série' : 'Filme', yearOf(d),
+                type === 'movie' && d.runtime ? `${Math.floor(d.runtime / 60)}h${String(d.runtime % 60).padStart(2, '0')}` : null,
+                type === 'tv' && d.number_of_seasons ? `${d.number_of_seasons} temporada${d.number_of_seasons > 1 ? 's' : ''}` : null,
+              ].filter(Boolean).join(' · ')}
+            </p>
+          )}
+          {d?.genres?.length > 0 && <p className="muted sm">{d.genres.map((g) => g.name).join(', ')}</p>}
+          {d?.vote_count > 0 && <p className="sm">TMDB ★ {d.vote_average.toFixed(1)} <span className="muted">({d.vote_count} votos)</span></p>}
+          {type === 'tv' && d?.status && <p className="muted sm">{{ 'Returning Series': 'Em exibição', Ended: 'Finalizada', Canceled: 'Cancelada' }[d.status] || d.status}</p>}
+        </div>
+      </div>
+
+      <section className="box">
+        <div className="chips wrap">
+          {STATUS.map((s) => (
+            <button key={s.id} className={`chip ${row?.status === s.id ? 'on' : ''}`}
+              onClick={() => upd({ status: row?.status === s.id ? null : s.id })}>{s.label}</button>
+          ))}
+          <button className={`chip fav ${row?.favorite ? 'on' : ''}`} aria-pressed={!!row?.favorite}
+            onClick={() => upd({ favorite: !row?.favorite })}><Icon d={HEART} size={16} fill={row?.favorite ? 'currentColor' : 'none'} /> Favorito</button>
+        </div>
+        <div className="ratingrow"><span className="muted sm">Sua nota</span><Stars value={row?.rating} onChange={(rating) => upd({ rating })} /></div>
+        <textarea placeholder="Suas anotações…" defaultValue={row?.notes || ''} key={key + (row ? 'r' : 'n')}
+          onBlur={(e) => e.target.value !== (row?.notes || '') && upd({ notes: e.target.value })} rows={2} />
+        {row && (
+          <button className="link danger" onClick={() => confirm('Remover da sua lista? Os episódios marcados também serão apagados.') && removeTitle(type, id)}>
+            Remover da minha lista
+          </button>
+        )}
+      </section>
+
+      {type === 'tv' && (
+        <section className="box">
+          <div className="between">
+            <h2>Episódios</h2>
+            <span className="muted sm">{watchedCount}{total ? ` de ${total}` : ''} assistidos</span>
+          </div>
+          {total > 0 && <div className="pbar"><div style={{ width: `${Math.min(100, (watchedCount / total) * 100)}%` }} /></div>}
+          {d && (
+            <div className="btnrow">
+              <button className="btn" disabled={!!busy} onClick={() => markSeasons(seasons.filter((s) => s.season_number > 0), true)}>
+                <Icon d={CHECK} size={16} /> Marcar série toda
+              </button>
+              {watchedCount > 0 && (
+                <button className="btn ghost" disabled={!!busy}
+                  onClick={() => confirm('Desmarcar todos os episódios?') && markSeasons(seasons, false)}>Desmarcar tudo</button>
+              )}
+            </div>
+          )}
+          {busy && <p className="muted sm">{busy}</p>}
+          <ul className="seasons">
+            {seasons.map((s) => {
+              const n = Object.keys(eps || {}).filter((k) => k.startsWith(`${s.season_number}-`)).length
+              const full = s.episode_count > 0 && n >= s.episode_count
+              return (
+                <li key={s.id}>
+                  <Link to={`/t/tv/${id}/temporada/${s.season_number}`} className="season">
+                    <Poster path={s.poster_path || info.poster_path} alt={s.name} size="w154" />
+                    <div className="grow">
+                      <strong>{s.name}</strong>
+                      <span className="muted sm">{n} de {s.episode_count} episódios</span>
+                      <div className="pbar sm"><div style={{ width: `${s.episode_count ? (n / s.episode_count) * 100 : 0}%` }} /></div>
+                    </div>
+                  </Link>
+                  <button className={`tick ${full ? 'on' : ''}`} disabled={!!busy} aria-label={full ? `Desmarcar ${s.name}` : `Marcar ${s.name} inteira`}
+                    onClick={() => markSeasons([s], !full)}><Icon d={CHECK} size={18} /></button>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
+
+      {d?.overview && <section className="box"><h2>Sinopse</h2><p>{d.overview}</p></section>}
+
+      {prov && (prov.flatrate || prov.rent || prov.buy) && (
+        <section className="box">
+          <h2>Onde assistir no Brasil</h2>
+          {[['flatrate', 'Streaming'], ['rent', 'Alugar'], ['buy', 'Comprar']].map(([k, l]) => prov[k] && (
+            <div key={k} className="prov">
+              <span className="muted sm">{l}</span>
+              <div className="provlogos">
+                {prov[k].map((p) => <img key={p.provider_id} src={img(p.logo_path, 'w92')} alt={p.provider_name} title={p.provider_name} />)}
+              </div>
+            </div>
+          ))}
+          <p className="muted xs">Dados de disponibilidade: JustWatch</p>
+        </section>
+      )}
+
+      {d?.credits?.cast?.length > 0 && (
+        <section className="box">
+          <h2>Elenco</h2>
+          <div className="hscroll cast">
+            {d.credits.cast.slice(0, 15).map((c) => (
+              <div key={c.credit_id} className="person">
+                <Poster path={c.profile_path} alt={c.name} size="w185" />
+                <strong>{c.name}</strong>
+                <span className="muted xs">{c.character}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  )
+}
