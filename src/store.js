@@ -10,7 +10,7 @@ let syncing = false
 let syncStatus = 'idle' // idle | syncing | offline | error
 const listeners = new Set()
 
-const storageKey = () => `assisti:${uid}`
+const storageKey = () => `poscredito:${uid}`
 function persist() {
   try {
     localStorage.setItem(storageKey(), JSON.stringify(state))

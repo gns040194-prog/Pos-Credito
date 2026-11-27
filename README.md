@@ -1,4 +1,4 @@
-# Assisti
+# Pós-Crédito
 
 App (PWA) para registrar filmes e séries: busca com capas, temporadas e episódios (dados do TMDB),
 status (Quero assistir / Assistindo / Assistido / Abandonei), favoritos, notas de 1 a 5, anotações,
@@ -23,7 +23,7 @@ onde assistir no Brasil e estatísticas. Funciona sem internet e sincroniza com 
 2. **SQL Editor → New query**: cole o conteúdo de `supabase/schema.sql` e clique em **Run**.
 3. **Project Settings → API**: copie a **Project URL** e a chave **anon public**.
 4. **Authentication → URL Configuration**: em *Site URL* e *Redirect URLs* coloque o endereço do app
-   (ex.: `https://SEU-USUARIO.github.io/assisti/`).
+   (ex.: `https://SEU-USUARIO.github.io/pos-credito/`).
 
 ### 3. GitHub (hospedagem gratuita)
 1. **Settings → Secrets and variables → Actions → New repository secret**, crie:

@@ -10,7 +10,7 @@ const TABS = [
   ['abandonei', 'Abandonei'],
   ['fav', 'Favoritos'],
 ]
-const tabKey = 'assisti:tab'
+const tabKey = 'poscredito:tab'
 
 export default function MyList() {
   const titles = useStore((s) => s.titles)

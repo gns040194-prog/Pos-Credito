@@ -43,7 +43,7 @@ export default function Auth({ recovery }) {
   return (
     <div className="auth">
       <img src="./icon.svg" alt="" width="72" height="72" />
-      <h1>Assisti</h1>
+      <h1>Pós-Crédito</h1>
       <p className="muted">Seus filmes e séries, episódio por episódio.</p>
       <form onSubmit={submit} className="authform">
         <h2>{titles[mode]}</h2>

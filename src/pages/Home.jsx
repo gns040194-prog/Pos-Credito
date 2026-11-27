@@ -18,7 +18,7 @@ export default function Home() {
 
   return (
     <div className="page">
-      <header className="top"><h1>Assisti</h1></header>
+      <header className="top brand"><img src="./icon.svg" alt="" width="34" height="34" /><h1>Pós-Crédito</h1></header>
       {watching.length > 0 && (
         <section className="row">
           <h2>Continuar assistindo</h2>

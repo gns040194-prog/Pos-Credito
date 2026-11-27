@@ -10,7 +10,7 @@ export default function Profile({ user }) {
     if (!confirm('Apagar TODOS os seus dados (lista, notas e episódios)? Isso não pode ser desfeito.')) return
     await supabase.from('watched_episodes').delete().eq('user_id', user.id)
     await supabase.from('user_titles').delete().eq('user_id', user.id)
-    try { localStorage.removeItem(`assisti:${user.id}`) } catch { /* ignora */ }
+    try { localStorage.removeItem(`poscredito:${user.id}`) } catch { /* ignora */ }
     location.reload()
   }
   function exportData() {
@@ -18,7 +18,7 @@ export default function Profile({ user }) {
     const blob = new Blob([JSON.stringify({ titles, episodes }, null, 2)], { type: 'application/json' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
-    a.download = 'assisti-backup.json'
+    a.download = 'pos-credito-backup.json'
     a.click()
   }
 
