@@ -1,0 +1,12 @@
+create extension if not exists pg_net;
+create table if not exists public.push_subscriptions (endpoint text primary key, user_id uuid not null default auth.uid() references auth.users on delete cascade, p256dh text not null, auth text not null, created_at timestamptz not null default now());
+alter table public.push_subscriptions enable row level security;
+drop policy if exists "minhas inscricoes" on public.push_subscriptions;
+create policy "minhas inscricoes" on public.push_subscriptions for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+grant select, insert, update, delete on public.push_subscriptions to authenticated;
+create table if not exists public.app_secrets (name text primary key, value text not null);
+alter table public.app_secrets enable row level security;
+revoke all on public.app_secrets from anon, authenticated;
+create or replace function public.notify_push() returns trigger language plpgsql security definer set search_path = public as $$ begin perform net.http_post(url := 'https://nkbhczojcednyzczbbkv.supabase.co/functions/v1/push', body := jsonb_build_object('id', new.id), headers := '{"Content-Type": "application/json"}'::jsonb); return new; exception when others then return new; end $$;
+drop trigger if exists push_on_notification on public.notifications;
+create trigger push_on_notification after insert or update of count on public.notifications for each row when (new.read_at is null) execute function public.notify_push();

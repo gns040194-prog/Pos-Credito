@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg'],
+      includeAssets: ['icon.svg', 'push-sw.js', 'badge-96.png'],
       manifest: {
         name: 'Pós-Crédito',
         short_name: 'Pós-Crédito',
@@ -27,6 +27,7 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: 'index.html',
+        importScripts: ['push-sw.js'],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.hostname === 'api.themoviedb.org',

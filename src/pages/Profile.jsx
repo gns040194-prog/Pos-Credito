@@ -1,4 +1,6 @@
 import { supabase } from '../supabase'
+import PushToggle from '../components/PushToggle'
+import { disablePush } from '../push'
 import { useState } from 'react'
 import { useStore, useSyncStatus, sync, getState, setNickname } from '../store'
 
@@ -51,6 +53,7 @@ export default function Profile({ user }) {
           </div>
         </form>
       </section>
+      <PushToggle />
       <section className="box">
         <h2>Sincronização</h2>
         <p className="sm">
@@ -69,7 +72,7 @@ export default function Profile({ user }) {
           <button className="btn ghost danger" onClick={wipe}>Apagar meus dados</button>
         </div>
       </section>
-      <button className="btn wide" onClick={() => supabase.auth.signOut()}>Sair</button>
+      <button className="btn wide" onClick={async () => { await disablePush(); supabase.auth.signOut() }}>Sair</button>
       <footer className="credits">
         <img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" height="14" />
         <p className="muted xs">Este app usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.</p>

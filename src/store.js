@@ -38,6 +38,7 @@ export function loadUser(user) {
   }
   emit()
   sync()
+  import('./push').then((m) => m.refreshPush())
 }
 export function clearUser() {
   uid = null

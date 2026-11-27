@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useStore, markNotifsRead, displayName } from '../store'
 import { Avatar, Icon, BACK } from '../components/ui'
+import PushToggle from '../components/PushToggle'
 
 const ago = (iso) => {
   const m = Math.round((Date.now() - new Date(iso)) / 60000)
@@ -36,6 +37,7 @@ export default function Notifications() {
         <button className="back static" onClick={() => nav(-1)} aria-label="Voltar"><Icon d={BACK} /></button>
         <h1 className="h-sm grow">Avisos</h1>
       </header>
+      <PushToggle compact />
       {!notifs.length && <div className="empty"><p>Nenhum aviso ainda. Use “Assistir junto” em uma série para acompanhar com alguém.</p></div>}
       <ul className="notifs">
         {notifs.map((n) => (
