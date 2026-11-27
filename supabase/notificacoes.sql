@@ -10,3 +10,4 @@ revoke all on public.app_secrets from anon, authenticated;
 create or replace function public.notify_push() returns trigger language plpgsql security definer set search_path = public as $$ begin perform net.http_post(url := 'https://nkbhczojcednyzczbbkv.supabase.co/functions/v1/push', body := jsonb_build_object('id', new.id), headers := '{"Content-Type": "application/json"}'::jsonb); return new; exception when others then return new; end $$;
 drop trigger if exists push_on_notification on public.notifications;
 create trigger push_on_notification after insert or update of count on public.notifications for each row when (new.read_at is null) execute function public.notify_push();
+grant select, insert, update, delete on public.app_secrets, public.push_subscriptions, public.notifications, public.profiles to service_role;
