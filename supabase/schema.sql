@@ -37,3 +37,8 @@ create policy "dono" on public.user_titles
 drop policy if exists "dono" on public.watched_episodes;
 create policy "dono" on public.watched_episodes
   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- Permissões para o app (usuários logados) acessarem as tabelas via API
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.user_titles to authenticated;
+grant select, insert, update, delete on public.watched_episodes to authenticated;
