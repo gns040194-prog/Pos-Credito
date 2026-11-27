@@ -5,6 +5,7 @@ import { useAsync } from '../useAsync'
 import { useStore, setEpisodes } from '../store'
 import { Icon, BACK, CHECK, Spinner, ErrorBox } from '../components/ui'
 import { infoFrom, toItems, aired } from './Details'
+import { useGroupProgress, WhoWatched } from '../components/Together'
 
 export default function Season() {
   const { id, n } = useParams()
@@ -16,6 +17,7 @@ export default function Season() {
   const [sel, setSel] = useState(() => new Set())
   const [open, setOpen] = useState(null)
   const [busy, setBusy] = useState(false)
+  const { progress } = useGroupProgress(id)
 
   if (q.loading || show.loading) return <div className="page"><Spinner /></div>
   if (q.error || show.error) return <div className="page"><ErrorBox retry={() => (q.retry(), show.retry())}>Não foi possível carregar a temporada.</ErrorBox></div>
@@ -80,6 +82,7 @@ export default function Season() {
                 {e.still_path ? <img src={img(e.still_path, 'w300')} alt="" loading="lazy" /> : <div className="still ph" />}
                 <div className="grow">
                   <strong>{e.episode_number}. {e.name}</strong>
+                  <WhoWatched progress={progress} k={k(e)} />
                   <span className="muted xs">
                     {[e.air_date ? new Date(e.air_date + 'T12:00').toLocaleDateString('pt-BR') : 'Sem data', e.runtime ? `${e.runtime} min` : null, future ? 'Ainda não lançado' : null].filter(Boolean).join(' · ')}
                   </span>

@@ -1,12 +1,14 @@
 import { useMemo } from 'react'
-import { Row, Card } from '../components/ui'
+import { Link } from 'react-router-dom'
+import { Row, Card, Icon, BELL } from '../components/ui'
 import { trending, popular, popularAnime } from '../tmdb'
 import { useAsync } from '../useAsync'
-import { useStore } from '../store'
+import { useStore, useUnread } from '../store'
 
 export default function Home() {
   const titles = useStore((s) => s.titles)
   const episodes = useStore((s) => s.episodes)
+  const unread = useUnread()
   const watching = useMemo(
     () => Object.values(titles).filter((t) => t.status === 'assistindo').sort((a, b) => b.updated_at.localeCompare(a.updated_at)),
     [titles],
@@ -19,7 +21,14 @@ export default function Home() {
 
   return (
     <div className="page">
-      <header className="top brand"><img src="./icon.svg" alt="" width="34" height="34" /><h1>Pós-Crédito</h1></header>
+      <header className="top brand">
+        <img src="./icon.svg" alt="" width="34" height="34" />
+        <h1 className="grow">Pós-Crédito</h1>
+        <Link to="/avisos" className="bell" aria-label={unread ? `${unread} avisos novos` : 'Avisos'}>
+          <Icon d={BELL} />
+          {unread > 0 && <span className="dot">{unread > 9 ? '9+' : unread}</span>}
+        </Link>
+      </header>
       {watching.length > 0 && (
         <section className="row">
           <h2>Continuar assistindo</h2>

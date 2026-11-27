@@ -1,0 +1,55 @@
+import { useEffect } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useStore, markNotifsRead, displayName } from '../store'
+import { Avatar, Icon, BACK } from '../components/ui'
+
+const ago = (iso) => {
+  const m = Math.round((Date.now() - new Date(iso)) / 60000)
+  if (m < 1) return 'agora'
+  if (m < 60) return `há ${m} min`
+  const h = Math.round(m / 60)
+  if (h < 24) return `há ${h} h`
+  const d = Math.round(h / 24)
+  return d < 7 ? `há ${d} dia${d > 1 ? 's' : ''}` : new Date(iso).toLocaleDateString('pt-BR')
+}
+
+function text(n) {
+  const who = displayName(n.actor_id)
+  if (n.kind === 'episodes') return <><b>{who}</b> marcou {n.count} episódio{n.count > 1 ? 's' : ''} de <b>{n.title}</b> para você</>
+  if (n.kind === 'movie') return <><b>{who}</b> marcou <b>{n.title}</b> como assistido para você</>
+  if (n.kind === 'joined') return <><b>{who}</b> entrou no Assistir junto de <b>{n.title}</b></>
+  return n.title
+}
+
+export default function Notifications() {
+  const nav = useNavigate()
+  const notifs = useStore((s) => s.notifs)
+  useStore((s) => s.names)
+  useEffect(() => {
+    const t = setTimeout(() => markNotifsRead(), 1200)
+    return () => clearTimeout(t)
+  }, [])
+
+  return (
+    <div className="page">
+      <header className="top row-h">
+        <button className="back static" onClick={() => nav(-1)} aria-label="Voltar"><Icon d={BACK} /></button>
+        <h1 className="h-sm grow">Avisos</h1>
+      </header>
+      {!notifs.length && <div className="empty"><p>Nenhum aviso ainda. Use “Assistir junto” em uma série para acompanhar com alguém.</p></div>}
+      <ul className="notifs">
+        {notifs.map((n) => (
+          <li key={n.id} className={n.read_at ? '' : 'new'}>
+            <Link to={`/t/${n.media_type}/${n.tmdb_id}`}>
+              <Avatar id={n.actor_id || ''} name={displayName(n.actor_id)} size={34} />
+              <div className="grow">
+                <span className="sm">{text(n)}</span>
+                <span className="muted xs">{ago(n.created_at)}{n.kind === 'episodes' ? ' · toque para conferir e desmarcar se não viu' : ''}</span>
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}

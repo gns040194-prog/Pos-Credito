@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { HashRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { HashRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from './supabase'
 import { isConfigured } from './config'
 import { loadUser, clearUser } from './store'
@@ -12,6 +12,23 @@ import Season from './pages/Season'
 import MyList from './pages/MyList'
 import Stats from './pages/Stats'
 import Profile from './pages/Profile'
+import Notifications from './pages/Notifications'
+import Invite from './pages/Invite'
+
+// Guarda o convite aberto antes do login (o login com Google perde o # do endereço)
+const INV = 'poscredito:convite'
+const m = location.hash.match(/#\/convite\/([0-9a-f-]{36})/i)
+if (m) try { localStorage.setItem(INV, m[1]) } catch { /* ignora */ }
+
+function PendingInvite() {
+  const nav = useNavigate()
+  useEffect(() => {
+    let gid = null
+    try { gid = localStorage.getItem(INV); localStorage.removeItem(INV) } catch { /* ignora */ }
+    if (gid && !location.hash.includes(gid)) nav(`/convite/${gid}`)
+  }, [nav])
+  return null
+}
 
 function ScrollTop() {
   const { pathname } = useLocation()
@@ -39,9 +56,9 @@ export default function App() {
 
   const uid = session?.user?.id
   useEffect(() => {
-    if (uid) loadUser(uid)
+    if (uid) loadUser(session.user)
     else clearUser()
-  }, [uid])
+  }, [uid]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!isConfigured)
     return (
@@ -56,6 +73,7 @@ export default function App() {
   return (
     <HashRouter>
       <ScrollTop />
+      <PendingInvite />
       <SyncBadge />
       <main>
         <Routes>
@@ -65,6 +83,8 @@ export default function App() {
           <Route path="/stats" element={<Stats />} />
           <Route path="/perfil" element={<Profile user={session.user} />} />
           <Route path="/t/:type/:id" element={<Details />} />
+          <Route path="/avisos" element={<Notifications />} />
+          <Route path="/convite/:gid" element={<Invite />} />
           <Route path="/t/tv/:id/temporada/:n" element={<Season />} />
         </Routes>
       </main>

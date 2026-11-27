@@ -1,10 +1,25 @@
 import { supabase } from '../supabase'
-import { useStore, useSyncStatus, sync, getState } from '../store'
+import { useState } from 'react'
+import { useStore, useSyncStatus, sync, getState, setNickname } from '../store'
 
 export default function Profile({ user }) {
   const lastSync = useStore((s) => s.lastSync)
   const pending = useStore((s) => s.outbox.length)
   const status = useSyncStatus()
+  const myName = useStore((s) => s.names[user.id]) || ''
+  const [nick, setNick] = useState(null)
+  const [saved, setSaved] = useState(false)
+  async function saveNick(e) {
+    e.preventDefault()
+    try {
+      await setNickname(nick ?? myName)
+      setSaved(true)
+      setNick(null)
+      setTimeout(() => setSaved(false), 2000)
+    } catch {
+      alert('Precisa de internet para salvar o apelido.')
+    }
+  }
 
   async function wipe() {
     if (!confirm('Apagar TODOS os seus dados (lista, notas e episódios)? Isso não pode ser desfeito.')) return
@@ -28,6 +43,13 @@ export default function Profile({ user }) {
       <section className="box">
         <p className="muted sm">Conectado como</p>
         <p><strong>{user.email}</strong></p>
+        <form className="nickform" onSubmit={saveNick}>
+          <label className="muted sm" htmlFor="nick">Apelido (aparece para quem assiste junto com você)</label>
+          <div className="row-h">
+            <input id="nick" maxLength={30} value={nick ?? myName} onChange={(e) => setNick(e.target.value)} placeholder="Seu apelido" />
+            <button className="btn" disabled={nick === null || !nick.trim()}>{saved ? 'Salvo!' : 'Salvar'}</button>
+          </div>
+        </form>
       </section>
       <section className="box">
         <h2>Sincronização</h2>

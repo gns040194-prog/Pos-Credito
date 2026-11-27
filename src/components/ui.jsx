@@ -110,3 +110,17 @@ export const ErrorBox = ({ children, retry }) => (
     {retry && <button className="btn" onClick={retry}>Tentar de novo</button>}
   </div>
 )
+
+export const BELL = 'M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9zm4.3 13a1.94 1.94 0 0 0 3.4 0'
+export const USERS = 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'
+
+const COLORS = ['#e5484d', '#3dd68c', '#f5c451', '#5eb0ef', '#c084fc', '#ff8b3e', '#2dd4bf']
+export const colorOf = (id = '') => COLORS[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length]
+
+export function Avatar({ id, name, size = 26 }) {
+  return (
+    <span className="avatar" title={name} style={{ width: size, height: size, fontSize: size * 0.46, background: colorOf(id) }}>
+      {(name || '?').trim().charAt(0).toUpperCase()}
+    </span>
+  )
+}

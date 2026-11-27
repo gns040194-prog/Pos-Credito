@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { details, season as fetchSeason, img, titleOf, yearOf } from '../tmdb'
 import { useAsync } from '../useAsync'
 import { useStore, updateTitle, removeTitle, setEpisodes } from '../store'
+import Together, { useGroupProgress } from '../components/Together'
 import { STATUS, Stars, Icon, HEART, BACK, CHECK, Spinner, ErrorBox, Poster } from '../components/ui'
 
 const today = () => new Date().toISOString().slice(0, 10)
@@ -28,6 +29,7 @@ export default function Details() {
   const eps = useStore((s) => s.episodes[id])
   const q = useAsync(() => details(type, id), [type, id])
   const [busy, setBusy] = useState(null)
+  const { progress } = useGroupProgress(type === 'tv' ? id : 0)
   const d = q.data
 
   if (q.loading && !row) return <div className="page"><Spinner /></div>
@@ -91,6 +93,8 @@ export default function Details() {
           </button>
         )}
       </section>
+
+      {d && <Together info={info} progress={progress} />}
 
       {type === 'tv' && (
         <section className="box">
