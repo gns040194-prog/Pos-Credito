@@ -35,3 +35,11 @@ export const popular = (type) => tmdb(`/${type}/popular`, { region: 'BR' })
 export const details = (type, id) =>
   tmdb(`/${type}/${id}`, { append_to_response: 'credits,watch/providers' + (type === 'tv' ? '' : ',release_dates') })
 export const season = (id, n) => tmdb(`/tv/${id}/season/${n}`)
+
+// Anime = animação de origem japonesa
+export const isAnime = (it) =>
+  (it.genre_ids || it.genres?.map((g) => g.id) || []).includes(16) &&
+  (it.original_language === 'ja' || (it.origin_country || []).includes('JP'))
+
+export const popularAnime = () =>
+  tmdb('/discover/tv', { with_genres: '16', with_original_language: 'ja', sort_by: 'popularity.desc', 'vote_count.gte': '50' })

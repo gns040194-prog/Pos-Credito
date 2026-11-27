@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Card, Spinner, ErrorBox } from '../components/ui'
-import { searchMulti } from '../tmdb'
+import { searchMulti, isAnime } from '../tmdb'
 
 export default function Search() {
   const [params, setParams] = useSearchParams()
@@ -31,7 +31,7 @@ export default function Search() {
     else setRes({ items: [], page: 0, total: 0, loading: false, error: null })
   }, [query]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const items = res.items.filter((i) => type === 'todos' || i.media_type === type)
+  const items = res.items.filter((i) => type === 'todos' || (type === 'anime' ? isAnime(i) : i.media_type === type))
 
   return (
     <div className="page">
@@ -39,7 +39,7 @@ export default function Search() {
         <input className="searchbox" type="search" autoFocus placeholder="Buscar filme ou série…" value={q}
           onChange={(e) => setQ(e.target.value)} enterKeyHint="search" aria-label="Buscar" />
         <div className="chips">
-          {[['todos', 'Todos'], ['movie', 'Filmes'], ['tv', 'Séries']].map(([id, l]) => (
+          {[['todos', 'Todos'], ['movie', 'Filmes'], ['tv', 'Séries'], ['anime', 'Animes']].map(([id, l]) => (
             <button key={id} className={`chip ${type === id ? 'on' : ''}`} onClick={() => setType(id)}>{l}</button>
           ))}
         </div>

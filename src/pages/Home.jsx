@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Row, Card } from '../components/ui'
-import { trending, popular } from '../tmdb'
+import { trending, popular, popularAnime } from '../tmdb'
 import { useAsync } from '../useAsync'
 import { useStore } from '../store'
 
@@ -14,6 +14,7 @@ export default function Home() {
   const tr = useAsync(() => trending(), [])
   const pm = useAsync(() => popular('movie'), [])
   const pt = useAsync(() => popular('tv'), [])
+  const pa = useAsync(() => popularAnime(), [])
   const offline = tr.error && pm.error
 
   return (
@@ -38,6 +39,7 @@ export default function Home() {
           <Row title="Em alta na semana" items={tr.data?.results} loading={tr.loading} />
           <Row title="Filmes populares" items={pm.data?.results} type="movie" loading={pm.loading} />
           <Row title="Séries populares" items={pt.data?.results} type="tv" loading={pt.loading} />
+          <Row title="Animes populares" items={pa.data?.results} type="tv" loading={pa.loading} />
         </>
       )}
     </div>
