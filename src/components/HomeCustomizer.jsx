@@ -13,6 +13,7 @@ export const HOME_SECTIONS = [
   ['indicados', 'Indicados para você'],
   ['bolha', 'Bem avaliados pela sua bolha'],
   ['em-alta', 'Em alta na semana'],
+  ['cinemas', 'Em cartaz nos cinemas'],
   ['lancamentos-filmes', 'Filmes em lançamento'],
   ['lancamentos-series', 'Séries com episódios novos'],
   ['filmes', 'Filmes populares'],

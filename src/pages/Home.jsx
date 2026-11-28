@@ -34,6 +34,7 @@ export default function Home() {
   const pt = useAsync(() => fetchList('series'), [], 'home:series')
   const pa = useAsync(() => fetchList('animes'), [], 'home:animes')
   const lf = useAsync(() => fetchList('lancamentos-filmes'), [], 'home:lancamentos-filmes')
+  const cn = useAsync(() => fetchList('cinemas'), [], 'home:cinemas')
   const ls = useAsync(() => fetchList('lancamentos-series'), [], 'home:lancamentos-series')
   const nTitles = Object.keys(titles).length
   const nShows = Object.values(titles).filter((t) => t.media_type === 'tv' && (t.status === 'assistindo' || t.status === 'assistido')).length
@@ -107,6 +108,7 @@ export default function Home() {
       </section>
     ),
     'em-alta': !offline && <Row title="Em alta na semana" items={fresh(tr.data?.results)} loading={tr.loading} more="/explorar/em-alta" />,
+    cinemas: !offline && <Row title="Em cartaz nos cinemas" items={fresh(cn.data?.results, 'movie')} type="movie" loading={cn.loading} more="/explorar/cinemas" />,
     'lancamentos-filmes': !offline && <Row title="Filmes em lançamento" items={fresh(lf.data?.results, 'movie')} type="movie" loading={lf.loading} more="/explorar/lancamentos-filmes" />,
     'lancamentos-series': !offline && <Row title="Séries com episódios novos" items={fresh(ls.data?.results, 'tv')} type="tv" loading={ls.loading} more="/explorar/lancamentos-series" />,
     filmes: !offline && <Row title="Filmes populares" items={fresh(pm.data?.results, 'movie')} type="movie" loading={pm.loading} more="/explorar/filmes" />,

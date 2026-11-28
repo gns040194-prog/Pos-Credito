@@ -19,6 +19,8 @@
 - [ ] Publicar o login do Google para qualquer pessoa (logo, política de privacidade e verificação do Google).
 
 ## Feito recentemente
+- [x] Cinemas: fileira "Em cartaz nos cinemas" e redes que passam o filme na sua cidade (via função "cinemas" e Ingresso.com).
+- [x] Personalizar início com arrastar e soltar; botões fixos.
 - [x] Importar de outro app: IMDb (notas, watchlist e episódios), Letterboxd (.zip) e Netflix (histórico, com episódios), com tela de conferência.
 - [x] Fileira "Quero assistir" no Início.
 - [x] Tutorial do primeiro acesso com opção "Deixar com a minha cara" (apelido, categorias e títulos já vistos); "Ver tutorial de novo" no Perfil.

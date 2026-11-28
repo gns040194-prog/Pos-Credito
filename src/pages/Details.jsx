@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { details, season as fetchSeason, img, titleOf, yearOf, isAnime, brRelease, trailerOf } from '../tmdb'
 import Collection from '../components/Collection'
 import DubCast from '../components/DubCast'
+import Theaters from '../components/Theaters'
 import { useAsync } from '../useAsync'
 import { useStore, updateTitle, removeTitle, setEpisodes, setMeta } from '../store'
 import { useGroupProgress, TogetherLine } from '../components/Together'
@@ -149,6 +150,7 @@ export default function Details() {
       {trailer && (
         <a className="btn wide trailer" href={trailer} target="_blank" rel="noreferrer">▶ Ver trailer</a>
       )}
+      {type === 'movie' && d && <Theaters d={d} />}
       {type === 'movie' && provBox}
 
       {(row?.status === 'assistido' || row?.status === 'abandonei' || row?.rating || row?.notes) && (

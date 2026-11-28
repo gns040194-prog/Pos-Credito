@@ -1,0 +1,86 @@
+// Função "cinemas" do Pós-Crédito (Supabase Edge Function)
+// Consulta o Ingresso.com e devolve um resumo leve para o app:
+//   GET ?acao=cidades                       -> [{ id, name, uf }]
+//   GET ?acao=redes&cidade=ID&titulo=..&original=..&ano=..
+//        -> { encontrado, evento, data, redes: [{ rede, cinemas: [{ nome, bairro, url }] }] }
+const API = 'https://api-content.ingresso.com/v0'
+const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
+const json = (body: unknown, maxAge = 3600, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${maxAge}` } })
+
+const cache = new Map<string, { at: number; v: unknown }>()
+async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>): Promise<T> {
+  const c = cache.get(key)
+  if (c && Date.now() - c.at < ttlMs) return c.v as T
+  const v = await fn()
+  cache.set(key, { at: Date.now(), v })
+  return v
+}
+async function get(path: string) {
+  const r = await fetch(`${API}${path}`, { headers: { accept: 'application/json' } })
+  if (r.status === 204) return null
+  if (!r.ok) throw new Error(`ingresso ${r.status}`)
+  return r.json()
+}
+
+const CHAINS = ['Cinemark', 'Cinépolis', 'Kinoplex', 'UCI', 'Cinesystem', 'Cineflix', 'Cine Araújo', 'Moviecom', 'Centerplex', 'Cinesercla',
+  'Cineart', 'GNC', 'Espaço Itaú', 'Itaú', 'PlayArte', 'Reserva Cultural', 'Cine Show', 'Arcoplex', 'Cinemais', 'Cine Gracher', 'Lumiere',
+  'Cinespaço', 'Petra Belas Artes', 'Belas Artes', 'Cinemaxx', 'Multicine', 'Topázio', 'Cine Marquise', 'Cine Roxy', 'Box Cinemas', 'Cinemagic']
+const norm = (s = '') => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+function chainOf(name: string) {
+  const n = norm(name)
+  const hit = CHAINS.find((c) => n.startsWith(norm(c)) || n.includes(` ${norm(c)} `))
+  if (hit) return hit === 'Itaú' ? 'Espaço Itaú' : hit === 'Belas Artes' ? 'Petra Belas Artes' : hit
+  return name.split(/\s+/).slice(0, name.toLowerCase().startsWith('cine ') ? 2 : 1).join(' ')
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
+  const u = new URL(req.url)
+  try {
+    if (u.searchParams.get('acao') === 'cidades') {
+      const states = await cached('states', 24 * 3600e3, () => get('/states'))
+      const out = (states || []).flatMap((s: any) => s.cities.map((c: any) => ({ id: c.id, name: c.name, uf: c.uf })))
+      return json(out, 86400)
+    }
+    if (u.searchParams.get('acao') === 'redes') {
+      const city = u.searchParams.get('cidade') || ''
+      const title = u.searchParams.get('titulo') || ''
+      const original = u.searchParams.get('original') || ''
+      if (!/^\d+$/.test(city)) return json({ erro: 'cidade inválida' }, 60, 400)
+      const events: any[] = await cached(`ev:${city}`, 3 * 3600e3, () => get(`/events/city/${city}?partnership=home`).then((d) => d || []))
+      const want = [norm(original), norm(title)].filter(Boolean)
+      const ev = events.find((e) => want.includes(norm(e.originalTitle)) || want.includes(norm(e.title))) ||
+        events.find((e) => want.some((w) => w.length > 3 && (norm(e.title).startsWith(w) || norm(e.originalTitle).startsWith(w))))
+      if (!ev) return json({ encontrado: false }, 3 * 3600)
+      const result = await cached(`rd:${city}:${ev.id}`, 3 * 3600e3, async () => {
+        // procura o primeiro dia com sessões (hoje, pré-venda ou estreia)
+        let days: any[] | null = null
+        for (let i = 0; i < 4 && !days?.length; i++) {
+          const d = new Date(Date.now() - 3 * 3600e3 + i * 86400e3).toISOString().slice(0, 10)
+          days = await get(`/sessions/city/${city}/event/${ev.id}/partnership/home/groupBy/sessionType?date=${d}`)
+        }
+        if (!days?.length) days = await get(`/sessions/city/${city}/event/${ev.id}/partnership/home/groupBy/sessionType`)
+        const day = days?.[0]
+        const byChain = new Map<string, { nome: string; bairro: string; url: string }[]>()
+        for (const t of day?.theaters || []) {
+          const c = chainOf(t.name)
+          const list = byChain.get(c) || []
+          list.push({ nome: t.name, bairro: t.neighborhood || '', url: t.siteURL || '' })
+          byChain.set(c, list)
+        }
+        const redes = [...byChain.entries()].map(([rede, cinemas]) => ({ rede, cinemas: cinemas.sort((a, b) => a.nome.localeCompare(b.nome)) }))
+          .sort((a, b) => b.cinemas.length - a.cinemas.length)
+        return { encontrado: true, evento: ev.title, data: day?.date?.slice(0, 10) || null, redes }
+      })
+      return json(result, 3 * 3600)
+    }
+    return json({ erro: 'ação desconhecida' }, 60, 400)
+  } catch (e) {
+    console.error(e)
+    return json({ erro: (e as Error).message }, 60, 502)
+  }
+})

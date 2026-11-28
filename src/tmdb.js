@@ -82,6 +82,7 @@ export const recommendations = (type, id) => tmdb(`/${type}/${id}/recommendation
 /** Listas da tela inicial e do "Ver mais" */
 export const LISTS = {
   'em-alta': { title: 'Em alta na semana', type: 'all', path: '/trending/all/week' },
+  cinemas: { title: 'Em cartaz nos cinemas', type: 'movie', path: '/movie/now_playing', params: { region: 'BR' } },
   filmes: { title: 'Filmes populares', type: 'movie', discover: { sort_by: 'popularity.desc', 'vote_count.gte': '50' } },
   series: { title: 'Séries populares', type: 'tv', discover: { sort_by: 'popularity.desc', 'vote_count.gte': '50' } },
   animes: { title: 'Animes populares', type: 'tv', baseGenre: 16, discover: { with_original_language: 'ja', sort_by: 'popularity.desc', 'vote_count.gte': '50' } },
@@ -96,7 +97,7 @@ export const DECADES = [
 /** Busca uma página de uma lista, com filtros opcionais de gênero e década */
 export function fetchList(id, page = 1, { genre, decade } = {}) {
   const L = LISTS[id]
-  if (L.path) return tmdb(L.path, { page })
+  if (L.path) return tmdb(L.path, { page, ...(L.params || {}) }).then((d) => (L.type === 'movie' ? { ...d, results: d.results.map((r) => ({ ...r, media_type: 'movie' })) } : d))
   const base = typeof L.discover === 'function' ? L.discover() : L.discover
   const p = { ...base, page, include_adult: 'false' }
   const genres = [L.baseGenre, genre].filter(Boolean)
