@@ -20,7 +20,7 @@ button { cursor: pointer; }
 
 main { padding-bottom: calc(76px + var(--safe-b)); max-width: 900px; margin: 0 auto; }
 .page { padding: 0 16px 16px; }
-.top { padding: 18px 0 12px; position: sticky; top: 0; background: var(--bg); z-index: 5; }
+.top { margin: 0 -16px; padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 12px; position: sticky; top: 0; background: var(--bg); z-index: 5; }
 .row-h { display: flex; align-items: center; gap: 10px; }
 .h-sm { font-size: 19px; }
 .pad { padding: 0 0 10px; }
