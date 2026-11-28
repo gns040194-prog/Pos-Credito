@@ -86,6 +86,7 @@ export default function Profile({ user }) {
           {bubbleOpen && <div className="sexpand"><BubbleSettings embedded /></div>}
         </Row>
         <Row icon="🔄" title="Sincronizar" sub={syncText} onClick={sync} />
+        <Row icon="🎓" title="Ver tutorial de novo" sub="E deixar o app com a sua cara" onClick={() => window.dispatchEvent(new Event('poscredito:tutorial'))} />
         <Row icon="💾" title="Baixar cópia dos meus dados" sub="Arquivo de backup" onClick={exportData} />
         <Row icon="🗑️" title="Apagar meus dados" danger onClick={wipe} />
         <Row icon="↩️" title="Sair" danger onClick={async () => { await disablePush(); supabase.auth.signOut() }} />

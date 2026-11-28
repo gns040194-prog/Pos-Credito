@@ -20,6 +20,8 @@ import Person from './pages/Person'
 import Dubber from './pages/Dubber'
 import Toaster from './components/Toast'
 import { ScrollManager } from './scrollMemory'
+import Onboarding, { tutorialSeen } from './components/Onboarding'
+import { getState, subscribe } from './store'
 
 // Guarda o convite aberto antes do login (o login com Google perde o # do endereço)
 const INV = 'poscredito:convite'
@@ -54,6 +56,22 @@ export default function App() {
   }, [])
 
   const uid = session?.user?.id
+  const [tutorial, setTutorial] = useState(false)
+  // conta nova (lista vazia) e tutorial nunca visto: mostra depois da 1ª sincronização
+  useEffect(() => {
+    if (!uid || tutorialSeen(uid)) return
+    const check = () => { const st = getState(); if (st.lastSync) { if (!Object.keys(st.titles).length) setTutorial(true); unsub() } }
+    const unsub = subscribe(check)
+    check()
+    const open = () => setTutorial(true)
+    window.addEventListener('poscredito:tutorial', open)
+    return () => { unsub(); window.removeEventListener('poscredito:tutorial', open) }
+  }, [uid])
+  useEffect(() => {
+    const open = () => setTutorial(true)
+    window.addEventListener('poscredito:tutorial', open)
+    return () => window.removeEventListener('poscredito:tutorial', open)
+  }, [])
   useEffect(() => {
     if (uid) loadUser(session.user)
     else clearUser()
@@ -91,6 +109,7 @@ export default function App() {
           <Route path="/t/tv/:id/temporada/:n" element={<Season />} />
         </Routes>
       </main>
+      {tutorial && <Onboarding onDone={() => setTutorial(false)} />}
       <Toaster />
       <BottomNav />
     </HashRouter>

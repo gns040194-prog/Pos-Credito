@@ -37,6 +37,7 @@ export function loadPrefs() {
 const defaults = () => ({ order: ids, hidden: ids.filter((id) => id.startsWith('cat:')) })
 export function savePrefs(p) {
   try { localStorage.setItem(K, JSON.stringify(p)) } catch { /* ignora */ }
+  window.dispatchEvent(new Event('poscredito:inicio'))
 }
 
 const label = (id) => HOME_SECTIONS.find(([k]) => k === id)?.[1] || id

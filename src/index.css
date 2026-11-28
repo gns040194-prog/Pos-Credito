@@ -332,3 +332,30 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .custlist .switch { border: 1px solid var(--line); }
 .favbtn { margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); font-size: 13.5px; font-weight: 600; }
 .favbtn.on { color: #ff8589; border-color: var(--accent); background: var(--accent-soft); }
+
+/* Tutorial */
+.ob { position: fixed; inset: 0; z-index: 60; background: radial-gradient(120% 70% at 50% 0%, #2a1416 0%, var(--bg) 60%); display: flex; flex-direction: column; align-items: center; justify-content: safe center; padding: calc(20px + env(safe-area-inset-top, 0px)) 20px calc(24px + var(--safe-b)); overflow-y: auto; animation: fade .2s; }
+.obskip { position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); right: 16px; background: none; border: 0; color: var(--muted); font-weight: 600; font-size: 15px; padding: 8px; z-index: 2; }
+.obslide { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; animation: up .25s ease-out; }
+.obslide.wide { max-width: 560px; align-self: stretch; margin: 40px auto 0; }
+.obslide h1 { font-size: 26px; letter-spacing: -.02em; }
+.obslide p { color: var(--muted); font-size: 15.5px; line-height: 1.5; max-width: 360px; }
+.obicon { width: 96px; height: 96px; border-radius: 28px; background: var(--surface); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 46px; color: #ff8589; font-weight: 800; margin-bottom: 8px; box-shadow: 0 16px 40px rgba(229,72,77,.18); }
+.obdots { display: flex; gap: 8px; margin: 28px 0 20px; }
+.obdots span { width: 8px; height: 8px; border-radius: 99px; background: var(--line); transition: width .2s, background .2s; }
+.obdots span.on { width: 24px; background: var(--accent); }
+.obnav { width: 100%; max-width: 420px; display: flex; justify-content: space-between; gap: 10px; }
+.obnav .btn { min-width: 120px; }
+.obchoice { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 12px; }
+.obchoice .btn { min-height: 50px; font-size: 16px; }
+.obinput { width: 100%; height: 50px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); padding: 0 14px; font-size: 18px; text-align: center; margin: 8px 0; }
+.obcats { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 8px 0 12px; }
+.obgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; margin: 6px 0 80px; }
+.obposter { position: relative; aspect-ratio: 2/3; border-radius: 10px; overflow: hidden; border: 2px solid transparent; background: var(--surface); padding: 0; }
+.obposter img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.obposter span { font-size: 12px; color: var(--muted); padding: 6px; display: flex; height: 100%; align-items: center; justify-content: center; }
+.obposter.on { border-color: var(--ok); }
+.obposter.on img { opacity: .5; }
+.obposter i { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; }
+.obposter i svg { background: var(--ok); color: #06140c; border-radius: 50%; padding: 6px; width: 40px; height: 40px; }
+.obsticky { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + var(--safe-b)); width: calc(100% - 40px); max-width: 520px; margin: 0; box-shadow: 0 8px 30px rgba(0,0,0,.6); }

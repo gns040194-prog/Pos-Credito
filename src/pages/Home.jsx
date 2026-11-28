@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import HomeCustomizer, { loadPrefs, savePrefs } from '../components/HomeCustomizer'
 import { CategoryRow, FavActorsRow, FavVoicesRow } from '../components/ExtraRows'
 import { catByKey } from '../tmdb'
@@ -56,6 +56,11 @@ export default function Home() {
     return st !== 'assistido' && st !== 'abandonei'
   })
   const [prefs, setPrefs] = useState(loadPrefs)
+  useEffect(() => {
+    const reload = () => setPrefs(loadPrefs())
+    window.addEventListener('poscredito:inicio', reload)
+    return () => window.removeEventListener('poscredito:inicio', reload)
+  }, [])
   const [editing, setEditing] = useState(false)
 
   const SECTIONS = {

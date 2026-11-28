@@ -19,6 +19,7 @@
 - [ ] Publicar o login do Google para qualquer pessoa (logo, política de privacidade e verificação do Google).
 
 ## Feito recentemente
+- [x] Tutorial do primeiro acesso com opção "Deixar com a minha cara" (apelido, categorias e títulos já vistos); "Ver tutorial de novo" no Perfil.
 - [x] Início personalizável (mostrar/esconder/reordenar), categorias opcionais, atores e vozes favoritos; já vistos somem do Início.
 - [x] Dublagem brasileira (Dublagem Wiki): seção no título e página do dublador com os trabalhos agrupados por ator.
 - [x] Página de ator/diretor, selo "Em breve" para títulos não lançados.
