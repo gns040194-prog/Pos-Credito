@@ -177,3 +177,4 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .bubble .between { align-items: center; margin-bottom: 6px; }
 .bstats { display: flex; flex-direction: column; gap: 4px; }
 .bavg { font-size: 18px; font-weight: 700; color: #f5c451; }
+.cardnote { font-size: 11px; color: #f5c451; line-height: 1.25; }

@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { details, season as fetchSeason, img, titleOf, yearOf } from '../tmdb'
+import { details, season as fetchSeason, img, titleOf, yearOf, isAnime } from '../tmdb'
 import { useAsync } from '../useAsync'
-import { useStore, updateTitle, removeTitle, setEpisodes } from '../store'
+import { useStore, updateTitle, removeTitle, setEpisodes, setMeta } from '../store'
 import Together, { useGroupProgress } from '../components/Together'
 import Bubble from '../components/Bubble'
 import { STATUS, Stars, Icon, HEART, BACK, CHECK, Spinner, ErrorBox, Poster } from '../components/ui'
@@ -19,6 +19,8 @@ export function infoFrom(d, type) {
     poster_path: d.poster_path,
     runtime: type === 'movie' ? d.runtime : d.episode_run_time?.[0] || null,
     total_episodes: type === 'tv' ? d.number_of_episodes : null,
+    genre_ids: (d.genres || []).map((g) => g.id),
+    anime: isAnime(d),
   }
 }
 
@@ -31,6 +33,9 @@ export default function Details() {
   const q = useAsync(() => details(type, id), [type, id])
   const [busy, setBusy] = useState(null)
   const { progress } = useGroupProgress(type === 'tv' ? id : 0)
+  useEffect(() => {
+    if (q.data && row && !row.genre_ids) setMeta(row.key, { genre_ids: (q.data.genres || []).map((g) => g.id), anime: isAnime(q.data) })
+  }, [q.data, row?.key, row?.genre_ids]) // eslint-disable-line react-hooks/exhaustive-deps
   const d = q.data
 
   if (q.loading && !row) return <div className="page"><Spinner /></div>

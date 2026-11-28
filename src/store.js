@@ -6,6 +6,7 @@ import { supabase } from './supabase'
 const empty = () => ({ titles: {}, episodes: {}, outbox: [], lastSync: null, groups: {}, notifs: [], names: {} })
 let uid = null
 let userMeta = {}
+let noExtraCols = false
 let state = empty()
 let syncing = false
 let syncStatus = 'idle' // idle | syncing | offline | error
@@ -82,13 +83,24 @@ export function updateTitle(info, patch, { share = true } = {}) {
   const key = keyOf(info.media_type, info.tmdb_id)
   const prev = state.titles[key] || blank(info)
   const meta = {}
-  for (const f of ['title', 'poster_path', 'runtime', 'total_episodes']) if (info[f] != null) meta[f] = info[f]
+  for (const f of ['title', 'poster_path', 'runtime', 'total_episodes', 'genre_ids', 'anime']) if (info[f] != null) meta[f] = info[f]
   const row = { ...prev, ...meta, ...patch, updated_at: new Date().toISOString() }
   const titles = { ...state.titles, [key]: row }
   state = { ...state, titles }
   enqueue({ t: 'title', row })
   if (share && row.media_type === 'movie' && patch.status === 'assistido' && prev.status !== 'assistido' && state.groups[key])
     enqueue({ t: 'shareMovie', tmdb_id: row.tmdb_id, runtime: row.runtime })
+  set(state)
+  sync()
+}
+
+/** Atualiza dados descritivos (gêneros etc.) sem mexer na data de alteração */
+export function setMeta(key, fields) {
+  const prev = state.titles[key]
+  if (!prev) return
+  const row = { ...prev, ...fields }
+  state = { ...state, titles: { ...state.titles, [key]: row } }
+  enqueue({ t: 'title', row })
   set(state)
   sync()
 }
@@ -163,10 +175,14 @@ async function flush() {
       if (r.error && isNetErr(r.error)) error = r.error
       else if (r.error) console.warn('share', r.error)
     } else if (op.t === 'title') {
-      const { key, media_type, tmdb_id, title, poster_path, status, favorite, rating, notes, runtime, total_episodes, updated_at } = op.row
-      ;({ error } = await supabase.from('user_titles').upsert({
-        user_id: uid, key, media_type, tmdb_id, title, poster_path, status, favorite, rating, notes, runtime, total_episodes, updated_at,
-      }))
+      const { key, media_type, tmdb_id, title, poster_path, status, favorite, rating, notes, runtime, total_episodes, updated_at, genre_ids, anime } = op.row
+      const base = { user_id: uid, key, media_type, tmdb_id, title, poster_path, status, favorite, rating, notes, runtime, total_episodes, updated_at }
+      ;({ error } = await supabase.from('user_titles').upsert(noExtraCols ? base : { ...base, genre_ids: genre_ids ?? null, anime: anime ?? null }))
+      // Banco ainda sem as colunas novas: envia sem elas
+      if (error && error.code === 'PGRST204') {
+        noExtraCols = true
+        ;({ error } = await supabase.from('user_titles').upsert(base))
+      }
     } else if (op.t === 'untitle') {
       ;({ error } = await supabase.from('user_titles').delete().eq('user_id', uid).eq('key', op.key))
     } else if (op.t === 'clearEps') {
@@ -311,6 +327,21 @@ export async function fetchGroupProgress(showId, memberIds) {
   }
 }
 
+let backfilled = 0
+async function backfillGenres() {
+  if (noExtraCols || backfilled >= 15) return
+  const { details } = await import('./tmdb')
+  const { isAnime } = await import('./tmdb')
+  const todo = Object.values(state.titles).filter((t) => !t.genre_ids && (t.status === 'assistido' || t.status === 'assistindo' || t.rating)).slice(0, 15 - backfilled)
+  for (const t of todo) {
+    backfilled++
+    try {
+      const d = await details(t.media_type, t.tmdb_id)
+      setMeta(t.key, { genre_ids: (d.genres || []).map((g) => g.id), anime: isAnime(d) })
+    } catch { /* sem internet: tenta na próxima */ }
+  }
+}
+
 export async function sync() {
   if (!uid || !supabase || syncing) return
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
@@ -325,6 +356,7 @@ export async function sync() {
     await flush()
     await pull()
     await pullSocial().catch((e) => console.warn('social', e))
+    backfillGenres()
     syncStatus = state.outbox.length ? 'syncing' : 'idle'
   } catch (e) {
     console.warn('sync', e)

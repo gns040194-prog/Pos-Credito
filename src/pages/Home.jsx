@@ -1,10 +1,14 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { Row, Card, Icon, BELL } from '../components/ui'
-import { trending, popular, popularAnime } from '../tmdb'
+import { trending, popular, popularAnime, GENRES } from '../tmdb'
 import { useAsync } from '../useAsync'
 import { bubbleTop, fmtAvg } from '../bubble'
 import { useStore, useUnread } from '../store'
+
+const reasonText = (t) =>
+  t.reason === 'genero' && t.genre_id ? (t.genre_id === 16 && t.anime ? 'Porque você curte anime' : `Porque você curte ${GENRES[t.genre_id] || 'esse gênero'}`)
+    : t.reason === 'gosto' ? 'Gosto parecido com o seu' : null
 
 export default function Home() {
   const titles = useStore((s) => s.titles)
@@ -47,7 +51,7 @@ export default function Home() {
         <section className="row">
           <h2>Bem avaliados pela sua bolha</h2>
           <div className="hscroll">
-            {bt.data.map((t) => <Card key={t.media_type + t.tmdb_id} it={t} type={t.media_type} badge={`★ ${fmtAvg(t.avg_rating)}`} />)}
+            {bt.data.map((t) => <Card key={t.media_type + t.tmdb_id} it={t} type={t.media_type} badge={`★ ${fmtAvg(t.avg_rating)}`} note={reasonText(t)} />)}
           </div>
         </section>
       )}

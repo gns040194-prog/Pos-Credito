@@ -61,7 +61,7 @@ export function Poster({ path, alt, size = 'w342' }) {
 }
 
 /** Cartão a partir de um resultado do TMDB */
-export function Card({ it, type, badge, progress }) {
+export function Card({ it, type, badge, progress, note }) {
   const t = typeOf(it, type)
   const id = it.id ?? it.tmdb_id
   const name = it.title && !it.id ? it.title : titleOf(it)
@@ -75,6 +75,7 @@ export function Card({ it, type, badge, progress }) {
         )}
       </div>
       <div className="cardtitle">{name}</div>
+      {note && <div className="cardnote">{note}</div>}
       {it.id && <div className="cardsub">{[t === 'tv' ? 'Série' : 'Filme', yearOf(it)].filter(Boolean).join(' · ')}</div>}
     </Link>
   )
