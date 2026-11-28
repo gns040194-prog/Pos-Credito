@@ -11,6 +11,8 @@
 - [ ] Revisar o layout da **página dos filmes** (hoje segue o mesmo da série, sem episódios).
 - [ ] Gerar **.apk** para instalar como app Android e, no futuro, publicar na **Google Play**.
 - [ ] **Importar histórico** de outros apps (TV Time, Letterboxd).
+- [ ] Barra de busca no topo do Início (atalho para a Busca).
+- [ ] Bolinha do perfil e sino também no topo da Busca e da Minha lista.
 
 ## Opcionais (só se precisar)
 - [ ] Fechar **novos cadastros** no Supabase quando o grupo estiver completo
@@ -18,6 +20,7 @@
 - [ ] Publicar o login do Google para qualquer pessoa (logo, política de privacidade e verificação do Google).
 
 ## Feito recentemente
+- [x] Perfil novo com "Seus números" dentro; bolinha do perfil no topo do Início; menu com Início, Buscar e Minha lista.
 - [x] Voltar de um título mantém a lista e a posição da rolagem.
 - [x] Busca nova: categorias, filtros de tipo/categoria/época, "Já vi" nas capas, rolagem infinita.
 - [x] "Já vi" em séries marca todos os episódios lançados; fileira "Dê sua nota".
