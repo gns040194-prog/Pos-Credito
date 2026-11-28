@@ -9,7 +9,7 @@
 - [ ] Notificação no celular quando sair **episódio novo** ou quando uma série for **renovada/cancelada**
   (precisa de uma tarefa automática diária no Supabase).
 - [ ] Gerar **.apk** para instalar como app Android e, no futuro, publicar na **Google Play**.
-- [ ] **Importar histórico** de outros apps (TV Time, Letterboxd).
+- [ ] Importar do **TV Time** (precisa de um arquivo de exemplo do export deles para acertar o formato).
 - [ ] Barra de busca no topo do Início (atalho para a Busca).
 - [ ] Bolinha do perfil e sino também no topo da Busca e da Minha lista.
 
@@ -19,6 +19,8 @@
 - [ ] Publicar o login do Google para qualquer pessoa (logo, política de privacidade e verificação do Google).
 
 ## Feito recentemente
+- [x] Importar de outro app: IMDb (notas, watchlist e episódios), Letterboxd (.zip) e Netflix (histórico, com episódios), com tela de conferência.
+- [x] Fileira "Quero assistir" no Início.
 - [x] Tutorial do primeiro acesso com opção "Deixar com a minha cara" (apelido, categorias e títulos já vistos); "Ver tutorial de novo" no Perfil.
 - [x] Início personalizável (mostrar/esconder/reordenar), categorias opcionais, atores e vozes favoritos; já vistos somem do Início.
 - [x] Dublagem brasileira (Dublagem Wiki): seção no título e página do dublador com os trabalhos agrupados por ator.

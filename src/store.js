@@ -94,6 +94,29 @@ export function updateTitle(info, patch, { share = true } = {}) {
   sync()
 }
 
+/** Importação em lote: [{ info, status, rating }] — nunca rebaixa o que já existe */
+export function importTitles(list) {
+  const RANK = { quero: 1, abandonei: 2, assistindo: 2, assistido: 3 }
+  const titles = { ...state.titles }
+  const rows = []
+  const now = new Date().toISOString()
+  for (const { info, status, rating } of list) {
+    const key = keyOf(info.media_type, info.tmdb_id)
+    const prev = titles[key]
+    const keep = prev?.status && (RANK[prev.status] || 0) >= (RANK[status] || 0)
+    const meta = {}
+    for (const f of ['title', 'poster_path', 'genre_ids', 'anime']) if (info[f] != null) meta[f] = info[f]
+    const row = { ...(prev || blank(info)), ...meta, status: keep ? prev.status : status, rating: prev?.rating ?? rating ?? null, updated_at: now }
+    titles[key] = row
+    rows.push(row)
+  }
+  state = { ...state, titles }
+  if (rows.length) enqueue({ t: 'bulk', rows })
+  set(state)
+  sync()
+  return rows.length
+}
+
 /** Atualiza dados descritivos (gêneros etc.) sem mexer na data de alteração */
 export function setMeta(key, fields) {
   const prev = state.titles[key]
@@ -167,7 +190,14 @@ async function flush() {
   while (state.outbox.length) {
     const op = state.outbox[0]
     let error
-    if (op.t === 'fav' || op.t === 'unfav') {
+    if (op.t === 'bulk') {
+      const base = (r) => ({ user_id: uid, key: r.key, media_type: r.media_type, tmdb_id: r.tmdb_id, title: r.title, poster_path: r.poster_path, status: r.status, favorite: r.favorite || false, rating: r.rating, notes: r.notes || '', runtime: r.runtime, total_episodes: r.total_episodes, updated_at: r.updated_at })
+      for (let i = 0; i < op.rows.length && !error; i += 400) {
+        const chunk = op.rows.slice(i, i + 400)
+        ;({ error } = await supabase.from('user_titles').upsert(chunk.map((r) => (noExtraCols ? base(r) : { ...base(r), genre_ids: r.genre_ids ?? null, anime: r.anime ?? null }))))
+        if (error && error.code === 'PGRST204') { noExtraCols = true; ({ error } = await supabase.from('user_titles').upsert(chunk.map(base))) }
+      }
+    } else if (op.t === 'fav' || op.t === 'unfav') {
       const r = op.t === 'fav'
         ? await supabase.from('favorite_people').upsert({ user_id: uid, kind: op.f.kind, ref: op.f.ref, name: op.f.name, photo: op.f.photo || null })
         : await supabase.from('favorite_people').delete().eq('user_id', uid).eq('kind', op.kind).eq('ref', op.ref)

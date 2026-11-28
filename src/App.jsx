@@ -18,6 +18,7 @@ import Recommendation from './pages/Recommendation'
 import Explore from './pages/Explore'
 import Person from './pages/Person'
 import Dubber from './pages/Dubber'
+import Import from './pages/Import'
 import Toaster from './components/Toast'
 import { ScrollManager } from './scrollMemory'
 import Onboarding, { tutorialSeen } from './components/Onboarding'
@@ -106,6 +107,7 @@ export default function App() {
           <Route path="/explorar/:list" element={<Explore />} />
           <Route path="/pessoa/:id" element={<Person />} />
           <Route path="/dublador/:name" element={<Dubber />} />
+          <Route path="/importar" element={<Import />} />
           <Route path="/t/tv/:id/temporada/:n" element={<Season />} />
         </Routes>
       </main>
