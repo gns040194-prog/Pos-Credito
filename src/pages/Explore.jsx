@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { LISTS, DECADES, MOVIE_GENRES, TV_GENRES, GENRES, fetchList } from '../tmdb'
+import { LISTS, DECADES, MOVIE_GENRES, TV_GENRES, GENRES, fetchList, catByKey } from '../tmdb'
 import { suggestions } from '../suggest'
 import QuickCard from '../components/QuickCard'
 import { Icon, BACK, Spinner, ErrorBox } from '../components/ui'
@@ -14,7 +14,9 @@ export default function Explore() {
   const genre = params.get('genero') || ''
   const decade = params.get('decada') || ''
   const sug = list === 'sugeridos'
-  const L = sug ? { title: 'Sugeridos para você', type: 'all' } : LISTS[list]
+  const c = catByKey(params.get('cat') || '')
+  const L0 = sug ? { title: 'Sugeridos para você', type: 'all' } : LISTS[list]
+  const L = c && L0 ? { ...L0, title: c.name } : L0
   const [st, setSt] = useState({ items: [], page: 0, total: 1, loading: false, error: null })
   const all = useRef([])
   const busy = useRef(false)
@@ -80,7 +82,20 @@ export default function Explore() {
           <button className="back static" onClick={() => nav(-1)} aria-label="Voltar"><Icon d={BACK} /></button>
           <h1 className="h-sm grow">{L.title}</h1>
         </div>
-        {filters && (
+        {c && c.movie && c.tv && (
+          <div className="seg">
+            <button className={list === 'filmes' ? 'on' : ''} onClick={() => nav(`/explorar/filmes?genero=${c.movie}&cat=${c.key}${decade ? `&decada=${decade}` : ''}`, { replace: true })}>Filmes</button>
+            <button className={list === 'series' ? 'on' : ''} onClick={() => nav(`/explorar/series?genero=${c.tv}&cat=${c.key}${decade ? `&decada=${decade}` : ''}`, { replace: true })}>Séries</button>
+          </div>
+        )}
+        {filters && c && (
+          <div className="filters2">
+            <select value={decade} onChange={(e) => setF('decada', e.target.value)} aria-label="Época">
+              {DECADES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </select>
+          </div>
+        )}
+        {filters && !c && (
           <div className="filters2">
             <div className="chips">
               <button className={`chip ${!genre ? 'on' : ''}`} onClick={() => setF('genero', '')}>Todos</button>

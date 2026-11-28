@@ -90,3 +90,50 @@ export function fetchList(id, page = 1, { genre, decade } = {}) {
   }
   return tmdb(`/discover/${L.type}`, p).then((d) => ({ ...d, results: d.results.map((r) => ({ ...r, media_type: L.type })) }))
 }
+
+/** Categorias (cada uma aponta para o gênero de filme e/ou de série) */
+export const CATEGORIES = [
+  { key: 'acao', name: 'Ação', movie: 28, tv: 10759, emoji: '💥' },
+  { key: 'comedia', name: 'Comédia', movie: 35, tv: 35, emoji: '😂' },
+  { key: 'terror', name: 'Terror', movie: 27, tv: null, emoji: '👻' },
+  { key: 'suspense', name: 'Suspense', movie: 53, tv: 9648, emoji: '🔪' },
+  { key: 'drama', name: 'Drama', movie: 18, tv: 18, emoji: '🎭' },
+  { key: 'ficcao', name: 'Ficção científica', movie: 878, tv: 10765, emoji: '🚀' },
+  { key: 'fantasia', name: 'Fantasia', movie: 14, tv: 10765, emoji: '🐉' },
+  { key: 'romance', name: 'Romance', movie: 10749, tv: null, emoji: '💘' },
+  { key: 'crime', name: 'Crime', movie: 80, tv: 80, emoji: '🕵️' },
+  { key: 'misterio', name: 'Mistério', movie: 9648, tv: 9648, emoji: '🔍' },
+  { key: 'anime', name: 'Anime', anime: true, emoji: '🍥' },
+  { key: 'animacao', name: 'Animação', movie: 16, tv: 16, emoji: '🎨' },
+  { key: 'familia', name: 'Família', movie: 10751, tv: 10751, emoji: '👨‍👩‍👧' },
+  { key: 'documentario', name: 'Documentário', movie: 99, tv: 99, emoji: '🎥' },
+  { key: 'guerra', name: 'Guerra', movie: 10752, tv: 10768, emoji: '🪖' },
+  { key: 'historia', name: 'História', movie: 36, tv: null, emoji: '🏛️' },
+  { key: 'faroeste', name: 'Faroeste', movie: 37, tv: 37, emoji: '🤠' },
+  { key: 'musica', name: 'Música', movie: 10402, tv: null, emoji: '🎵' },
+  { key: 'reality', name: 'Reality', movie: null, tv: 10764, emoji: '📺' },
+  { key: 'infantil', name: 'Infantil', movie: null, tv: 10762, emoji: '🧸' },
+]
+export const catByKey = (k) => CATEGORIES.find((c) => c.key === k)
+export const catLink = (c) => (c.anime ? '/explorar/animes' : `/explorar/${c.movie ? 'filmes' : 'series'}?genero=${c.movie || c.tv}&cat=${c.key}`)
+
+const decadeOf = (it) => {
+  const y = Number((it.release_date || it.first_air_date || '').slice(0, 4))
+  return y ? (y < 1980 ? '1900' : String(Math.floor(y / 10) * 10)) : ''
+}
+
+/** Busca por tipo (todos, filmes, séries ou animes), com filtros de categoria e época aplicados no aparelho */
+export async function searchTyped(query, type, page, { cat, decade } = {}) {
+  const path = type === 'movie' ? '/search/movie' : type === 'tv' || type === 'anime' ? '/search/tv' : '/search/multi'
+  const d = await tmdb(path, { query, page, include_adult: 'false' })
+  const mt = type === 'movie' ? 'movie' : type === 'tv' || type === 'anime' ? 'tv' : null
+  const c = cat ? catByKey(cat) : null
+  const results = d.results
+    .map((r) => (mt ? { ...r, media_type: mt } : r))
+    .filter((r) => r.media_type === 'movie' || r.media_type === 'tv')
+    .filter((r) => type !== 'anime' || isAnime(r))
+    .filter((r) => !c || (c.anime ? isAnime(r) : (r.genre_ids || []).includes(r.media_type === 'movie' ? c.movie : c.tv)))
+    .filter((r) => !decade || decadeOf(r) === decade)
+    .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
+  return { results, page: d.page, total_pages: Math.min(d.total_pages || 1, 500) }
+}

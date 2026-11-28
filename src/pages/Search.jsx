@@ -1,57 +1,120 @@
-import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { Card, Spinner, ErrorBox } from '../components/ui'
-import { searchMulti, isAnime } from '../tmdb'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Spinner, ErrorBox } from '../components/ui'
+import QuickCard from '../components/QuickCard'
+import { searchTyped, CATEGORIES, DECADES, catLink } from '../tmdb'
+
+const TYPES = [['todos', 'Todos'], ['movie', 'Filmes'], ['tv', 'Séries'], ['anime', 'Animes']]
 
 export default function Search() {
   const [params, setParams] = useSearchParams()
-  const [q, setQ] = useState(params.get('q') || '')
-  const [type, setType] = useState(params.get('tipo') || 'todos')
-  const [res, setRes] = useState({ items: [], page: 0, total: 0, loading: false, error: null })
   const query = params.get('q') || ''
+  const type = params.get('tipo') || 'todos'
+  const cat = params.get('cat') || ''
+  const decade = params.get('decada') || ''
+  const [q, setQ] = useState(query)
+  const [st, setSt] = useState({ items: [], page: 0, total: 1, loading: false, error: null })
+  const busy = useRef(false)
+  const sentinel = useRef(null)
+
+  const setP = (patch) => {
+    const p = new URLSearchParams(params)
+    for (const [k, v] of Object.entries(patch)) v ? p.set(k, v) : p.delete(k)
+    setParams(p, { replace: true })
+  }
 
   useEffect(() => {
-    const t = setTimeout(() => {
-      if (q.trim() !== query) setParams(q.trim() ? { q: q.trim(), tipo: type } : {}, { replace: true })
-    }, 350)
+    const t = setTimeout(() => q.trim() !== query && setP({ q: q.trim() }), 350)
     return () => clearTimeout(t)
   }, [q]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function load(page) {
-    setRes((r) => ({ ...r, loading: true, error: null }))
+  // Carrega páginas até ter resultados suficientes (os filtros são aplicados no aparelho)
+  const load = useCallback(async (first) => {
+    if (busy.current || !query) return
+    busy.current = true
+    setSt((s) => ({ ...(first ? { items: [], page: 0, total: 1 } : s), loading: true, error: null }))
     try {
-      const d = await searchMulti(query, page)
-      setRes((r) => ({ items: page === 1 ? d.results : [...r.items, ...d.results], page, total: d.total_pages, loading: false, error: null }))
+      let page = first ? 0 : st.page
+      let total = first ? 1 : st.total
+      const got = []
+      for (let tries = 0; tries < 5 && page < total && got.length < 12; tries++) {
+        const d = await searchTyped(query, type, page + 1, { cat, decade })
+        page = d.page
+        total = d.total_pages
+        got.push(...d.results)
+      }
+      setSt((s) => {
+        const prev = first ? [] : s.items
+        const seen = new Set(prev.map((i) => i.media_type + i.id))
+        return { items: [...prev, ...got.filter((r) => !seen.has(r.media_type + r.id))], page, total, loading: false, error: null }
+      })
     } catch (error) {
-      setRes((r) => ({ ...r, loading: false, error }))
+      setSt((s) => ({ ...s, loading: false, error }))
     }
-  }
-  useEffect(() => {
-    if (query) load(1)
-    else setRes({ items: [], page: 0, total: 0, loading: false, error: null })
-  }, [query]) // eslint-disable-line react-hooks/exhaustive-deps
+    busy.current = false
+  }, [query, type, cat, decade, st.page, st.total])
 
-  const items = res.items.filter((i) => type === 'todos' || (type === 'anime' ? isAnime(i) : i.media_type === type))
+  useEffect(() => {
+    busy.current = false
+    if (query) load(true)
+    else setSt({ items: [], page: 0, total: 1, loading: false, error: null })
+  }, [query, type, cat, decade]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const el = sentinel.current
+    if (!el) return
+    const io = new IntersectionObserver((e) => {
+      if (e[0].isIntersecting && !busy.current && st.page > 0 && st.page < st.total && !st.error) load(false)
+    }, { rootMargin: '800px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [st.page, st.total, st.error, load])
+
+  const cats = CATEGORIES.filter((c) => (type === 'movie' ? c.movie : type === 'tv' ? c.tv : type === 'anime' ? !c.anime && c.tv : true))
 
   return (
     <div className="page">
       <header className="top">
-        <input className="searchbox" type="search" autoFocus placeholder="Buscar filme ou série…" value={q}
+        <input className="searchbox" type="search" autoFocus={!query} placeholder="Buscar filme, série ou anime…" value={q}
           onChange={(e) => setQ(e.target.value)} enterKeyHint="search" aria-label="Buscar" />
-        <div className="chips">
-          {[['todos', 'Todos'], ['movie', 'Filmes'], ['tv', 'Séries'], ['anime', 'Animes']].map(([id, l]) => (
-            <button key={id} className={`chip ${type === id ? 'on' : ''}`} onClick={() => setType(id)}>{l}</button>
-          ))}
-        </div>
       </header>
-      {!query && <div className="empty"><p>Digite o nome de um filme ou série.</p></div>}
-      {query && res.error && !res.items.length && <ErrorBox retry={() => load(1)}>Não foi possível buscar. Verifique sua internet.</ErrorBox>}
-      {query && !res.loading && !res.error && !items.length && <div className="empty"><p>Nenhum resultado para “{query}”.</p></div>}
-      <div className="grid">{items.map((it) => <Card key={it.media_type + it.id} it={it} />)}</div>
-      {res.loading && <Spinner />}
-      {!res.loading && res.page > 0 && res.page < res.total && (
-        <button className="btn wide" onClick={() => load(res.page + 1)}>Carregar mais</button>
+        {query && (
+          <div className="filters2 sfilters">
+            <div className="chips">
+              {TYPES.map(([id, l]) => (
+                <button key={id} className={`chip ${type === id ? 'on' : ''}`} onClick={() => setP({ tipo: id === 'todos' ? '' : id, cat: '' })}>{l}</button>
+              ))}
+            </div>
+            <div className="chips">
+              <button className={`chip sm ${!cat ? 'on' : ''}`} onClick={() => setP({ cat: '' })}>Todas as categorias</button>
+              {cats.map((c) => (
+                <button key={c.key} className={`chip sm ${cat === c.key ? 'on' : ''}`} onClick={() => setP({ cat: c.key })}>{c.name}</button>
+              ))}
+            </div>
+            <select value={decade} onChange={(e) => setP({ decada: e.target.value })} aria-label="Época">
+              {DECADES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </select>
+          </div>
+        )}
+
+      {!query && (
+        <section>
+          <h2>Categorias</h2>
+          <div className="cats">
+            {CATEGORIES.map((c) => (
+              <Link key={c.key} to={catLink(c)} className="cat"><span className="catemoji" aria-hidden="true">{c.emoji}</span>{c.name}</Link>
+            ))}
+          </div>
+        </section>
       )}
+
+      {query && st.error && !st.items.length && <ErrorBox retry={() => load(true)}>Não foi possível buscar. Verifique sua internet.</ErrorBox>}
+      {query && !st.loading && !st.error && st.page > 0 && !st.items.length && (
+        <div className="empty"><p>Nenhum resultado para “{query}”{cat || decade ? ' com esses filtros' : ''}.</p></div>
+      )}
+      <div className="grid">{st.items.map((it) => <QuickCard key={it.media_type + it.id} it={it} type={it.media_type} />)}</div>
+      {st.loading && <Spinner />}
+      <div ref={sentinel} style={{ height: 1 }} />
     </div>
   )
 }

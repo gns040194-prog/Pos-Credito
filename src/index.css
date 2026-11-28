@@ -20,7 +20,7 @@ button { cursor: pointer; }
 
 main { padding-bottom: calc(76px + var(--safe-b)); max-width: 900px; margin: 0 auto; }
 .page { padding: 0 16px 16px; }
-.top { padding: 18px 0 12px; position: sticky; top: 0; background: linear-gradient(var(--bg) 80%, transparent); z-index: 5; }
+.top { padding: 18px 0 12px; position: sticky; top: 0; background: var(--bg); z-index: 5; }
 .row-h { display: flex; align-items: center; gap: 10px; }
 .h-sm { font-size: 19px; }
 .pad { padding: 0 0 10px; }
@@ -237,3 +237,12 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .back.favon { color: #ff8589; }
 .statusgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 12px; }
 .statusgrid .chip { justify-content: center; width: 100%; }
+.chip.sm { min-height: 32px; font-size: 12.5px; padding: 0 12px; }
+.cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.cat { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 0 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); font-weight: 700; font-size: 15px; }
+.catemoji { font-size: 22px; }
+.seg { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 3px; margin-top: 10px; }
+.seg button { border: 0; background: none; padding: 8px 18px; border-radius: 99px; font-weight: 600; font-size: 14px; color: var(--muted); }
+.seg button.on { background: var(--accent-soft); color: #ff8589; }
+.sfilters { margin: 0 0 14px; }
+.top .searchbox { margin-bottom: 0; }
