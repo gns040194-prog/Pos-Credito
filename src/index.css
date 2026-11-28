@@ -330,3 +330,5 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .arrows button { width: 30px; height: 20px; border: 1px solid var(--line); background: var(--surface2); border-radius: 6px; font-size: 9px; color: var(--muted); padding: 0; }
 .arrows button:disabled { opacity: .3; }
 .custlist .switch { border: 1px solid var(--line); }
+.favbtn { margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); font-size: 13.5px; font-weight: 600; }
+.favbtn.on { color: #ff8589; border-color: var(--accent); background: var(--accent-soft); }

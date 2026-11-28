@@ -19,6 +19,7 @@
 - [ ] Publicar o login do Google para qualquer pessoa (logo, política de privacidade e verificação do Google).
 
 ## Feito recentemente
+- [x] Início personalizável (mostrar/esconder/reordenar), categorias opcionais, atores e vozes favoritos; já vistos somem do Início.
 - [x] Dublagem brasileira (Dublagem Wiki): seção no título e página do dublador com os trabalhos agrupados por ator.
 - [x] Página de ator/diretor, selo "Em breve" para títulos não lançados.
 - [x] Página dos filmes: Quero assistir/Já vi, classificação indicativa, estreia no Brasil, diretor, trailer, onde assistir no alto, sinopse com "ler mais" e coleção/franquia.

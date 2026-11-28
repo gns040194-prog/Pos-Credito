@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react'
 import { supabase } from './supabase'
 
-const empty = () => ({ titles: {}, episodes: {}, outbox: [], lastSync: null, groups: {}, notifs: [], names: {} })
+const empty = () => ({ titles: {}, episodes: {}, outbox: [], lastSync: null, groups: {}, notifs: [], names: {}, favs: {} })
 let uid = null
 let userMeta = {}
 let noExtraCols = false
@@ -167,7 +167,13 @@ async function flush() {
   while (state.outbox.length) {
     const op = state.outbox[0]
     let error
-    if (op.t === 'shareEps' || op.t === 'shareMovie') {
+    if (op.t === 'fav' || op.t === 'unfav') {
+      const r = op.t === 'fav'
+        ? await supabase.from('favorite_people').upsert({ user_id: uid, kind: op.f.kind, ref: op.f.ref, name: op.f.name, photo: op.f.photo || null })
+        : await supabase.from('favorite_people').delete().eq('user_id', uid).eq('kind', op.kind).eq('ref', op.ref)
+      if (r.error && isNetErr(r.error)) error = r.error
+      else if (r.error) console.warn('favoritos', r.error) // tabela ainda não criada: mantém só no aparelho
+    } else if (op.t === 'shareEps' || op.t === 'shareMovie') {
       const r = op.t === 'shareEps'
         ? await supabase.rpc('share_episodes', { p_show: op.show_id, p_items: op.items.map(({ season, episode, runtime }) => ({ season, episode, runtime })) })
         : await supabase.rpc('share_movie', { p_tmdb: op.tmdb_id, p_runtime: op.runtime || null })
@@ -265,10 +271,24 @@ async function pullSocial() {
     const r = await supabase.from('profiles').upsert({ user_id: uid, nickname: nick })
     if (!r.error) names[uid] = nick
   }
-  set({ ...state, groups, notifs: n.data, names })
+  const f = await supabase.from('favorite_people').select('kind, ref, name, photo').eq('user_id', uid)
+  const favs = f.error ? state.favs : Object.fromEntries(f.data.map((x) => [`${x.kind}:${x.ref}`, x]))
+  set({ ...state, groups, notifs: n.data, names, favs: state.outbox.some((o) => o.t === 'fav' || o.t === 'unfav') ? state.favs : favs })
 }
 
 export const displayName = (id) => state.names[id] || 'Alguém'
+
+/** Favoritar pessoa: kind 'person' (ator/diretor, ref = id do TMDB) ou 'dubber' (ref = página da Dublagem Wiki) */
+export function toggleFav(f) {
+  const k = `${f.kind}:${f.ref}`
+  const favs = { ...state.favs }
+  if (favs[k]) { delete favs[k]; state = { ...state, favs }; enqueue({ t: 'unfav', kind: f.kind, ref: String(f.ref) }) }
+  else { favs[k] = { ...f, ref: String(f.ref) }; state = { ...state, favs }; enqueue({ t: 'fav', f: favs[k] }) }
+  set(state)
+  sync()
+  return !!favs[k]
+}
+export const useFav = (kind, ref) => useStore((s) => !!s.favs?.[`${kind}:${ref}`])
 export const useGroup = (key) => useStore((s) => s.groups[key])
 export const useUnread = () => useStore((s) => s.notifs.filter((n) => !n.read_at).length)
 

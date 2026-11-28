@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAsync } from '../useAsync'
 import { dubber, matchWork, wikiUrl } from '../dub'
 import QuickCard from '../components/QuickCard'
+import FavButton from '../components/FavButton'
 import { Icon, BACK, Spinner, ErrorBox, Avatar } from '../components/ui'
 
 /** Um trabalho: liga ao TMDB quando aparece na tela */
@@ -61,6 +62,7 @@ export default function Dubber() {
           <h1>{p.name}</h1>
           <p className="muted sm">Dublador(a){p.born ? ` · ${p.born}` : ''}</p>
           <p className="muted xs">{total} trabalhos de dublagem</p>
+          <FavButton kind="dubber" refId={p.page} name={p.name} photo={p.photo} />
         </div>
       </div>
       <div className="chips pfilters">

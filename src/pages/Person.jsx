@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { person, filmography, img } from '../tmdb'
 import { useAsync } from '../useAsync'
 import QuickCard from '../components/QuickCard'
+import FavButton from '../components/FavButton'
 import { Icon, BACK, Spinner, ErrorBox } from '../components/ui'
 
 const STEP = 30
@@ -49,6 +50,7 @@ export default function Person() {
           <p className="muted sm">{{ Acting: 'Atuação', Directing: 'Direção', Writing: 'Roteiro', Production: 'Produção' }[p.known_for_department] || p.known_for_department}
             {p.birthday ? ` · ${new Date(p.birthday + 'T12:00').getFullYear()}` : ''}{p.place_of_birth ? ` · ${p.place_of_birth.split(',').pop().trim()}` : ''}</p>
           <p className="muted xs">{nMovies} filme{nMovies === 1 ? '' : 's'} · {nTv} série{nTv === 1 ? '' : 's'}</p>
+          <FavButton kind="person" refId={p.id} name={p.name} photo={p.profile_path} />
         </div>
       </div>
       <div className="filters2 pfilters">

@@ -1,5 +1,7 @@
 import { Fragment, useMemo, useState } from 'react'
 import HomeCustomizer, { loadPrefs, savePrefs } from '../components/HomeCustomizer'
+import { CategoryRow, FavActorsRow, FavVoicesRow } from '../components/ExtraRows'
+import { catByKey } from '../tmdb'
 import { Link } from 'react-router-dom'
 import { Row, Card, Icon, BELL, Avatar } from '../components/ui'
 import { GENRES, fetchList } from '../tmdb'
@@ -100,7 +102,10 @@ export default function Home() {
     filmes: !offline && <Row title="Filmes populares" items={fresh(pm.data?.results, 'movie')} type="movie" loading={pm.loading} more="/explorar/filmes" />,
     series: !offline && <Row title="Séries populares" items={fresh(pt.data?.results, 'tv')} type="tv" loading={pt.loading} more="/explorar/series" />,
     animes: !offline && <Row title="Animes populares" items={fresh(pa.data?.results, 'tv')} type="tv" loading={pa.loading} more="/explorar/animes" />,
+    'fav-atores': !offline && <FavActorsRow />,
+    'fav-vozes': !offline && <FavVoicesRow />,
   }
+  const section = (id) => (id.startsWith('cat:') ? !offline && catByKey(id.slice(4)) && <CategoryRow c={catByKey(id.slice(4))} /> : SECTIONS[id])
 
   return (
     <div className="page">
@@ -113,7 +118,7 @@ export default function Home() {
         </Link>
         <Link to="/perfil" className="me" aria-label="Perfil e seus números"><Avatar id={myId() || ''} name={myName} size={40} /></Link>
       </header>
-      {prefs.order.filter((id) => !prefs.hidden.includes(id)).map((id) => <Fragment key={id}>{SECTIONS[id]}</Fragment>)}
+      {prefs.order.filter((id) => !prefs.hidden.includes(id)).map((id) => <Fragment key={id}>{section(id)}</Fragment>)}
       {offline && <div className="empty"><p>Sem conexão. Sua lista continua disponível em “Minha lista”.</p></div>}
       <button className="btn wide ghost custom" onClick={() => setEditing(true)}>⚙️ Personalizar início</button>
       {editing && <HomeCustomizer prefs={prefs} onChange={(p) => { setPrefs(p); savePrefs(p) }} onClose={() => setEditing(false)} />}
