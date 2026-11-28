@@ -69,7 +69,7 @@ export default function HomeCustomizer({ prefs, onChange, onClose }) {
     if (!drag) return
     setDrag((d) => ({ ...d, dy: e.clientY - d.y0 }))
     // rola a lista quando o dedo chega perto das bordas
-    const box = listRef.current?.closest('.sheet')
+    const box = listRef.current?.closest('.custbody')
     if (box) {
       const r = box.getBoundingClientRect()
       if (e.clientY < r.top + 60) box.scrollTop -= 8
@@ -96,10 +96,13 @@ export default function HomeCustomizer({ prefs, onChange, onClose }) {
 
   return (
     <div className="sheetwrap" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-label="Personalizar início" onClick={(e) => e.stopPropagation()}>
-        <div className="grab" />
-        <p className="sheettitle"><b>Personalizar início</b></p>
-        <p className="muted xs custsub">Segure o ≡ e arraste para mudar a ordem. Fica salvo neste aparelho.</p>
+      <div className="sheet custsheet" role="dialog" aria-label="Personalizar início" onClick={(e) => e.stopPropagation()}>
+        <div className="custtop">
+          <div className="grab" />
+          <p className="sheettitle"><b>Personalizar início</b></p>
+          <p className="muted xs custsub">Segure o ≡ e arraste para mudar a ordem. Fica salvo neste aparelho.</p>
+        </div>
+        <div className="custbody">
 
         <p className="custhead">No seu Início</p>
         <ul className="custlist" ref={listRef}>
@@ -129,6 +132,7 @@ export default function HomeCustomizer({ prefs, onChange, onClose }) {
           </>
         )}
 
+        </div>
         <div className="btnrow custbtns">
           <button className="btn ghost" onClick={() => onChange(defaults())}>Restaurar padrão</button>
           <button className="btn primary grow" onClick={onClose}>Pronto</button>
