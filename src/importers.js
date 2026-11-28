@@ -54,7 +54,7 @@ export function entriesIMDb(files) {
     for (const r of rows) {
       if (!/^tt\d+$/.test(r.Const)) continue
       const rating = Number(r['Your Rating'])
-      out.push({ kind: 'imdb', id: r.Const, label: `${r.Title}${r.Year ? ` (${r.Year})` : ''}`, status: watchlist ? 'quero' : 'assistido', rating: rating ? Math.max(1, Math.round(rating / 2)) : null })
+      out.push({ kind: 'imdb', id: r.Const, label: `${r.Title}${r.Year ? ` (${r.Year})` : ''}`, status: watchlist ? 'quero' : 'assistido', rating: rating ? Math.max(0.5, Math.round(rating) / 2) : null })
     }
   }
   return out
@@ -71,7 +71,7 @@ export function entriesLetterboxd(files) {
     if (!r.Name || seen.has(k)) continue
     seen.add(k)
     const rt = rated.get(k)
-    out.push({ kind: 'search', type: 'movie', query: r.Name, year: r.Year, label: `${r.Name}${r.Year ? ` (${r.Year})` : ''}`, status: 'assistido', rating: rt ? Math.max(1, Math.round(rt)) : null })
+    out.push({ kind: 'search', type: 'movie', query: r.Name, year: r.Year, label: `${r.Name}${r.Year ? ` (${r.Year})` : ''}`, status: 'assistido', rating: rt ? Math.max(0.5, Math.round(rt * 2) / 2) : null })
   }
   for (const r of pick(/^watchlist\.csv$/i)) {
     const k = `${r.Name}|${r.Year}`

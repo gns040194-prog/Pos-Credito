@@ -3,10 +3,13 @@
 import { useSyncExternalStore } from 'react'
 import { supabase } from './supabase'
 
-const empty = () => ({ titles: {}, episodes: {}, outbox: [], lastSync: null, groups: {}, notifs: [], names: {}, favs: {} })
+const empty = () => ({ titles: {}, episodes: {}, outbox: [], lastSync: null, groups: {}, notifs: [], names: {}, favs: {}, lists: {}, listItems: {} })
 let uid = null
 let userMeta = {}
-let noExtraCols = false
+let noHalf = false
+const missingCols = new Set() // colunas que o banco ainda não tem
+const extras = (r) => { const o = {}; for (const c of ['genre_ids', 'anime', 'rewatch_count']) if (!missingCols.has(c)) o[c] = c === 'rewatch_count' ? r[c] || 0 : r[c] ?? null; return o }
+const missingFrom = (e) => (e?.message?.match(/'([a-z_]+)' column/) || [])[1]
 let state = empty()
 let syncing = false
 let syncStatus = 'idle' // idle | syncing | offline | error
@@ -190,12 +193,25 @@ async function flush() {
   while (state.outbox.length) {
     const op = state.outbox[0]
     let error
-    if (op.t === 'bulk') {
-      const base = (r) => ({ user_id: uid, key: r.key, media_type: r.media_type, tmdb_id: r.tmdb_id, title: r.title, poster_path: r.poster_path, status: r.status, favorite: r.favorite || false, rating: r.rating, notes: r.notes || '', runtime: r.runtime, total_episodes: r.total_episodes, updated_at: r.updated_at })
+    if (op.t === 'list' || op.t === 'unlist' || op.t === 'listAdd' || op.t === 'listRemove') {
+      const r = op.t === 'list' ? await supabase.from('user_lists').upsert({ ...op.l, user_id: uid })
+        : op.t === 'unlist' ? await supabase.from('user_lists').delete().eq('user_id', uid).eq('id', op.id)
+        : op.t === 'listAdd' ? await supabase.from('user_list_items').upsert({ ...op.it, user_id: uid })
+        : await supabase.from('user_list_items').delete().eq('user_id', uid).eq('list_id', op.list_id).eq('media_type', op.media_type).eq('tmdb_id', op.tmdb_id)
+      if (r.error && isNetErr(r.error)) error = r.error
+      else if (r.error) console.warn('listas', r.error) // tabela ainda não criada: fica no aparelho
+    } else if (op.t === 'bulk') {
+      const base = (r) => ({ user_id: uid, key: r.key, media_type: r.media_type, tmdb_id: r.tmdb_id, title: r.title, poster_path: r.poster_path, status: r.status, favorite: r.favorite || false, rating: noHalf && r.rating ? Math.round(r.rating) : r.rating, notes: r.notes || '', runtime: r.runtime, total_episodes: r.total_episodes, updated_at: r.updated_at })
       for (let i = 0; i < op.rows.length && !error; i += 400) {
         const chunk = op.rows.slice(i, i + 400)
-        ;({ error } = await supabase.from('user_titles').upsert(chunk.map((r) => (noExtraCols ? base(r) : { ...base(r), genre_ids: r.genre_ids ?? null, anime: r.anime ?? null }))))
-        if (error && error.code === 'PGRST204') { noExtraCols = true; ({ error } = await supabase.from('user_titles').upsert(chunk.map(base))) }
+        for (let tries = 0; tries < 4; tries++) {
+          ;({ error } = await supabase.from('user_titles').upsert(chunk.map((r) => ({ ...base(r), ...extras(r) }))))
+          const col = error?.code === 'PGRST204' && missingFrom(error)
+          if (col && !missingCols.has(col)) { missingCols.add(col); continue }
+          if (error?.code === 'PGRST204' && missingCols.size < 3) { ['genre_ids', 'anime', 'rewatch_count'].forEach((c) => missingCols.add(c)); continue }
+          if (error?.code === '22P02' && !noHalf) { noHalf = true; continue }
+          break
+        }
       }
     } else if (op.t === 'fav' || op.t === 'unfav') {
       const r = op.t === 'fav'
@@ -211,13 +227,16 @@ async function flush() {
       if (r.error && isNetErr(r.error)) error = r.error
       else if (r.error) console.warn('share', r.error)
     } else if (op.t === 'title') {
-      const { key, media_type, tmdb_id, title, poster_path, status, favorite, rating, notes, runtime, total_episodes, updated_at, genre_ids, anime } = op.row
-      const base = { user_id: uid, key, media_type, tmdb_id, title, poster_path, status, favorite, rating, notes, runtime, total_episodes, updated_at }
-      ;({ error } = await supabase.from('user_titles').upsert(noExtraCols ? base : { ...base, genre_ids: genre_ids ?? null, anime: anime ?? null }))
-      // Banco ainda sem as colunas novas: envia sem elas
-      if (error && error.code === 'PGRST204') {
-        noExtraCols = true
-        ;({ error } = await supabase.from('user_titles').upsert(base))
+      const { key, media_type, tmdb_id, title, poster_path, status, favorite, rating, notes, runtime, total_episodes, updated_at, genre_ids, anime, rewatch_count } = op.row
+      const base = { user_id: uid, key, media_type, tmdb_id, title, poster_path, status, favorite, rating: noHalf && rating ? Math.round(rating) : rating, notes, runtime, total_episodes, updated_at }
+      // tenta enviar; se o banco não tiver alguma coluna nova, tira só ela e tenta de novo
+      for (let tries = 0; tries < 4; tries++) {
+        ;({ error } = await supabase.from('user_titles').upsert({ ...base, ...extras(op.row) }))
+        const col = error?.code === 'PGRST204' && missingFrom(error)
+        if (col && !missingCols.has(col)) { missingCols.add(col); continue }
+        if (error?.code === 'PGRST204' && missingCols.size < 3) { ['genre_ids', 'anime', 'rewatch_count'].forEach((c) => missingCols.add(c)); continue }
+        if (error?.code === '22P02' && /smallint/i.test(error.message || '') && !noHalf) { noHalf = true; base.rating = rating ? Math.round(rating) : rating; continue }
+        break
       }
     } else if (op.t === 'untitle') {
       ;({ error } = await supabase.from('user_titles').delete().eq('user_id', uid).eq('key', op.key))
@@ -301,6 +320,15 @@ async function pullSocial() {
     const r = await supabase.from('profiles').upsert({ user_id: uid, nickname: nick })
     if (!r.error) names[uid] = nick
   }
+  const L = await supabase.from('user_lists').select('id, name, emoji, position, created_at').eq('user_id', uid)
+  const LI = L.error ? { error: true } : await supabase.from('user_list_items').select('list_id, media_type, tmdb_id, title, poster_path, added_at').eq('user_id', uid)
+  const pendingLists = state.outbox.some((o) => ['list', 'unlist', 'listAdd', 'listRemove'].includes(o.t))
+  if (!L.error && !LI.error && !pendingLists) {
+    const lists = Object.fromEntries(L.data.map((l) => [l.id, l]))
+    const listItems = {}
+    for (const it of LI.data) (listItems[it.list_id] ||= {})[`${it.media_type}:${it.tmdb_id}`] = it
+    state = { ...state, lists, listItems }
+  }
   const f = await supabase.from('favorite_people').select('kind, ref, name, photo').eq('user_id', uid)
   const favs = f.error ? state.favs : Object.fromEntries(f.data.map((x) => [`${x.kind}:${x.ref}`, x]))
   set({ ...state, groups, notifs: n.data, names, favs: state.outbox.some((o) => o.t === 'fav' || o.t === 'unfav') ? state.favs : favs })
@@ -318,6 +346,39 @@ export function toggleFav(f) {
   sync()
   return !!favs[k]
 }
+// ---------- Listas personalizadas ----------
+const newId = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16) }))
+export function createList(name, emoji = null) {
+  const l = { id: newId(), name: name.trim().slice(0, 40), emoji, position: Object.keys(state.lists || {}).length, created_at: new Date().toISOString() }
+  state = { ...state, lists: { ...state.lists, [l.id]: l }, listItems: { ...state.listItems, [l.id]: {} } }
+  enqueue({ t: 'list', l: { id: l.id, name: l.name, emoji: l.emoji, position: l.position } })
+  set(state); sync()
+  return l.id
+}
+export function renameList(id, name, emoji) {
+  const l = { ...state.lists[id], name: name.trim().slice(0, 40), emoji: emoji ?? state.lists[id].emoji }
+  state = { ...state, lists: { ...state.lists, [id]: l } }
+  enqueue({ t: 'list', l: { id, name: l.name, emoji: l.emoji, position: l.position } })
+  set(state); sync()
+}
+export function deleteList(id) {
+  const lists = { ...state.lists }; delete lists[id]
+  const listItems = { ...state.listItems }; delete listItems[id]
+  state = { ...state, lists, listItems }
+  enqueue({ t: 'unlist', id })
+  set(state); sync()
+}
+export function toggleInList(listId, it) {
+  const k = `${it.media_type}:${it.tmdb_id}`
+  const cur = { ...(state.listItems[listId] || {}) }
+  const on = !cur[k]
+  if (on) { cur[k] = { list_id: listId, ...it, added_at: new Date().toISOString() }; enqueue({ t: 'listAdd', it: cur[k] }) }
+  else { delete cur[k]; enqueue({ t: 'listRemove', list_id: listId, media_type: it.media_type, tmdb_id: it.tmdb_id }) }
+  state = { ...state, listItems: { ...state.listItems, [listId]: cur } }
+  set(state); sync()
+  return on
+}
+
 export const useFav = (kind, ref) => useStore((s) => !!s.favs?.[`${kind}:${ref}`])
 export const useGroup = (key) => useStore((s) => s.groups[key])
 export const useUnread = () => useStore((s) => s.notifs.filter((n) => !n.read_at).length)
@@ -379,7 +440,7 @@ export async function fetchGroupProgress(showId, memberIds) {
 
 let backfilled = 0
 async function backfillGenres() {
-  if (noExtraCols || backfilled >= 15) return
+  if (missingCols.has('genre_ids') || backfilled >= 15) return
   const { details } = await import('./tmdb')
   const { isAnime } = await import('./tmdb')
   const todo = Object.values(state.titles).filter((t) => !t.genre_ids && (t.status === 'assistido' || t.status === 'assistindo' || t.rating)).slice(0, 15 - backfilled)

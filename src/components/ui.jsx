@@ -99,16 +99,20 @@ export function Row({ title, items, type, loading, more, note, quick = true }) {
   )
 }
 
+/** Estrelas: 1º toque = nota cheia, 2º toque na mesma = meia, 3º = apaga */
 export function Stars({ value, onChange }) {
+  const v = value == null ? null : Number(value)
+  const tap = (n) => onChange(v === n ? n - 0.5 : v === n - 0.5 ? null : n)
   return (
-    <div className="stars" role="radiogroup" aria-label="Sua nota">
+    <div className="stars" role="group" aria-label={v ? `Sua nota: ${String(v).replace('.', ',')}` : 'Sua nota'}>
       {[1, 2, 3, 4, 5].map((n) => (
-        <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={`${n} estrela${n > 1 ? 's' : ''}`}
-          className={value >= n ? 'on' : ''} onClick={() => onChange(value === n ? null : n)}>★</button>
+        <button key={n} type="button" aria-label={`${n} estrela${n > 1 ? 's' : ''}`} aria-pressed={v != null && v >= n - 0.5}
+          className={v >= n ? 'on' : v >= n - 0.5 ? 'half' : ''} onClick={() => tap(n)}>★</button>
       ))}
     </div>
   )
 }
+export const fmtRating = (r) => String(Number(r)).replace('.', ',')
 
 export const Spinner = () => <div className="spinner" aria-label="Carregando" />
 export const ErrorBox = ({ children, retry }) => (

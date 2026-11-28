@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { useStore } from '../store'
+import { useStore, createList } from '../store'
+import { img } from '../tmdb'
 import { Card } from '../components/ui'
 
 const TABS = [
@@ -9,6 +10,7 @@ const TABS = [
   ['assistido', 'Já vi'],
   ['abandonei', 'Abandonei'],
   ['fav', 'Favoritos'],
+  ['listas', 'Listas'],
 ]
 const tabKey = 'poscredito:tab'
 
@@ -29,7 +31,9 @@ export default function MyList() {
   }
 
   const all = Object.values(titles)
-  const counts = Object.fromEntries(TABS.map(([id]) => [id, all.filter((t) => (id === 'fav' ? t.favorite : t.status === id)).length]))
+  const lists = useStore((s) => s.lists) || {}
+  const listItems = useStore((s) => s.listItems) || {}
+  const counts = Object.fromEntries(TABS.map(([id]) => [id, id === 'listas' ? Object.keys(lists).length : all.filter((t) => (id === 'fav' ? t.favorite : t.status === id)).length]))
   const items = useMemo(() => {
     const l = all.filter((t) => (tab === 'fav' ? t.favorite : t.status === tab)).filter((t) => type === 'todos' || t.media_type === type)
     if (sort === 'recente') l.sort((a, b) => b.updated_at.localeCompare(a.updated_at))
@@ -48,6 +52,28 @@ export default function MyList() {
           </button>
         ))}
       </div>
+      {tab === 'listas' ? (
+        <div className="listgrid">
+          {Object.values(lists).sort((a, b) => (a.position ?? 0) - (b.position ?? 0)).map((l) => {
+            const its = Object.values(listItems[l.id] || {}).sort((a, b) => (b.added_at || '').localeCompare(a.added_at || ''))
+            return (
+              <Link key={l.id} to={`/lista/${l.id}`} className="listcard">
+                <div className="collage">
+                  {[0, 1, 2, 3].map((k) => (its[k]?.poster_path ? <img key={k} src={img(its[k].poster_path, 'w154')} alt="" loading="lazy" /> : <span key={k} />))}
+                  <b className="lemoji">{l.emoji || '📋'}</b>
+                </div>
+                <strong>{l.name}</strong>
+                <span className="muted xs">{its.length} título{its.length === 1 ? '' : 's'}</span>
+              </Link>
+            )
+          })}
+          <button className="listcard newcard" onClick={() => { const n = prompt('Nome da nova lista:'); if (n && n.trim()) createList(n) }}>
+            <div className="collage add">＋</div>
+            <strong>Nova lista</strong>
+            <span className="muted xs">Ex.: Halloween, Para ver com a família</span>
+          </button>
+        </div>
+      ) : (<>
       <div className="filters">
         <div className="chips">
           {[['todos', 'Todos'], ['movie', 'Filmes'], ['tv', 'Séries']].map(([id, l]) => (
@@ -71,12 +97,13 @@ export default function MyList() {
             const n = Object.keys(episodes[t.tmdb_id] || {}).length
             return (
               <Card key={t.key} it={t} type={t.media_type}
-                badge={t.rating ? `★ ${t.rating}` : t.media_type === 'tv' && n ? `${n}${t.total_episodes ? '/' + t.total_episodes : ''} ep` : null}
+                badge={t.rating ? `★ ${String(Number(t.rating)).replace('.', ',')}` : t.media_type === 'tv' && n ? `${n}${t.total_episodes ? '/' + t.total_episodes : ''} ep` : null}
                 progress={t.media_type === 'tv' && t.total_episodes && tab === 'assistindo' ? n / t.total_episodes : null} />
             )
           })}
         </div>
       )}
+      </>)}
     </div>
   )
 }

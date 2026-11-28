@@ -17,6 +17,8 @@
 - [ ] Publicar o login do Google para qualquer pessoa (logo, política de privacidade e verificação do Google).
 
 ## Feito recentemente
+- [x] Etapa 2: listas personalizadas, "Vi de novo" e meia estrela (script `etapa2.sql`).
+- [x] Etapa 1: +1 episódio e proteção contra spoiler.
 - [x] Avisos diários de séries (7h): episódio novo hoje, temporada nova, cancelada/finalizada — função `series` + `series-diaria.sql`.
 - [x] Cinemas: fileira "Em cartaz nos cinemas" e redes que passam o filme na sua cidade (via função "cinemas" e Ingresso.com).
 - [x] Personalizar início com arrastar e soltar; botões fixos.

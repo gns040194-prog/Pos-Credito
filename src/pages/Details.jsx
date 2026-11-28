@@ -4,6 +4,7 @@ import { details, season as fetchSeason, img, titleOf, yearOf, isAnime, brReleas
 import Collection from '../components/Collection'
 import DubCast from '../components/DubCast'
 import Theaters from '../components/Theaters'
+import ListSheet from '../components/ListSheet'
 import { useAsync } from '../useAsync'
 import { useStore, updateTitle, removeTitle, setEpisodes, setMeta } from '../store'
 import { useGroupProgress, TogetherLine } from '../components/Together'
@@ -15,6 +16,8 @@ import { STATUS, Stars, Icon, HEART, BACK, CHECK, Spinner, ErrorBox, Poster } fr
 const today = () => new Date().toISOString().slice(0, 10)
 export const aired = (ep) => ep.air_date && ep.air_date <= today()
 export const toItems = (s) => s.episodes.filter(aired).map((e) => ({ season: e.season_number, episode: e.episode_number, runtime: e.runtime }))
+
+const genreTried = new Set()
 
 export function infoFrom(d, type) {
   return {
@@ -41,9 +44,13 @@ export default function Details() {
   const [menu, setMenu] = useState(false)
   const [noteOpen, setNoteOpen] = useState(false)
   const [moreSyn, setMoreSyn] = useState(false)
+  const [listsOpen, setListsOpen] = useState(false)
   const { progress } = useGroupProgress(type === 'tv' ? id : 0)
   useEffect(() => {
-    if (q.data && row && !row.genre_ids) setMeta(row.key, { genre_ids: (q.data.genres || []).map((g) => g.id), anime: isAnime(q.data) })
+    if (q.data && row && !row.genre_ids && !genreTried.has(row.key)) {
+      genreTried.add(row.key) // uma tentativa por título, para nunca entrar em ciclo
+      setMeta(row.key, { genre_ids: (q.data.genres || []).map((g) => g.id), anime: isAnime(q.data) })
+    }
   }, [q.data, row?.key, row?.genre_ids]) // eslint-disable-line react-hooks/exhaustive-deps
   const d = q.data
 
@@ -93,16 +100,15 @@ export default function Details() {
           <button className={`back ${row?.favorite ? 'favon' : ''}`} aria-pressed={!!row?.favorite} aria-label="Favorito"
             onClick={() => upd({ favorite: !row?.favorite })}><Icon d={HEART} size={20} fill={row?.favorite ? 'currentColor' : 'none'} /></button>
           {d && <button className="back" aria-label="Compartilhar" onClick={() => setSheet(true)}><Icon d={SHARE_ICON} size={20} fill="currentColor" /></button>}
-          {row && (
-            <div className="menuwrap">
-              <button className="back" onClick={() => setMenu(!menu)} aria-label="Mais opções" aria-expanded={menu}>⋮</button>
-              {menu && (
-                <div className="menu" role="menu">
-                  <button role="menuitem" className="danger" onClick={() => { setMenu(false); confirm('Remover da sua lista? Os episódios marcados também serão apagados.') && removeTitle(type, id) }}>Remover da minha lista</button>
-                </div>
-              )}
-            </div>
-          )}
+          <div className="menuwrap">
+            <button className="back" onClick={() => setMenu(!menu)} aria-label="Mais opções" aria-expanded={menu}>⋮</button>
+            {menu && (
+              <div className="menu" role="menu">
+                <button role="menuitem" onClick={() => { setMenu(false); setListsOpen(true) }}>📋 Adicionar a uma lista</button>
+                {row && <button role="menuitem" className="danger" onClick={() => { setMenu(false); confirm('Remover da sua lista? Os episódios marcados também serão apagados.') && removeTitle(type, id) }}>Remover da minha lista</button>}
+              </div>
+            )}
+          </div>
         </div>
       </div>
       <div className="dhead">
@@ -155,7 +161,14 @@ export default function Details() {
 
       {(row?.status === 'assistido' || row?.status === 'abandonei' || row?.rating || row?.notes) && (
         <section className="box rated">
-          <div className="ratingrow"><span className="muted sm">Sua nota</span><Stars value={row?.rating} onChange={(rating) => upd({ rating })} /></div>
+          <div className="ratingrow"><span className="muted sm">Sua nota{row?.rating ? ` · ${String(Number(row.rating)).replace('.', ',')}` : ''}</span><Stars value={row?.rating} onChange={(rating) => upd({ rating })} /></div>
+          {row?.status === 'assistido' && (
+            <p className="rewatch xs muted">
+              {row.rewatch_count ? `Visto ${row.rewatch_count + 1}× · ` : ''}
+              <button className="link" onClick={() => upd({ rewatch_count: (row.rewatch_count || 0) + 1 })}>+ Vi de novo</button>
+              {row.rewatch_count > 0 && <> · <button className="link" onClick={() => upd({ rewatch_count: row.rewatch_count - 1 })}>desfazer</button></>}
+            </p>
+          )}
           {row?.notes || noteOpen ? (
             <textarea placeholder="Suas anotações…" defaultValue={row?.notes || ''} key={key} autoFocus={noteOpen && !row?.notes}
               onBlur={(e) => e.target.value !== (row?.notes || '') && upd({ notes: e.target.value })} rows={2} />
@@ -254,6 +267,7 @@ export default function Details() {
         </section>
       )}
       {d && <DubCast d={d} type={type} />}
+      {listsOpen && <ListSheet it={{ media_type: type, tmdb_id: Number(id), title: info.title, poster_path: info.poster_path }} onClose={() => setListsOpen(false)} />}
       {d && <ShareSheet info={info} progress={progress} open={sheet} onClose={() => setSheet(false)} />}
     </div>
   )

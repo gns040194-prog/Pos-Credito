@@ -16,7 +16,7 @@ export function StatsPanel() {
     const fallback = titles.find((t) => t.key === `tv:${sid}`)?.runtime || 0
     return Object.values(m).map((e) => ({ ...e, runtime: e.runtime || fallback }))
   })
-  const movieMin = movies.reduce((a, t) => a + (t.runtime || 0), 0)
+  const movieMin = movies.reduce((a, t) => a + (t.runtime || 0) * (1 + (t.rewatch_count || 0)), 0)
   const epMin = allEps.reduce((a, e) => a + (e.runtime || 0), 0)
   const rated = titles.filter((t) => t.rating)
   const avg = rated.length ? (rated.reduce((a, t) => a + t.rating, 0) / rated.length).toFixed(1) : '—'
