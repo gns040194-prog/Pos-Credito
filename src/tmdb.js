@@ -50,3 +50,43 @@ export const GENRES = {
   10770: 'Filme para TV', 53: 'Suspense', 10752: 'Guerra', 37: 'Faroeste', 10759: 'Ação e aventura', 10762: 'Infantil',
   10763: 'Notícias', 10764: 'Reality', 10765: 'Ficção e fantasia', 10766: 'Novela', 10767: 'Talk show', 10768: 'Guerra e política',
 }
+
+export const MOVIE_GENRES = [28, 12, 16, 35, 80, 99, 18, 10751, 14, 36, 27, 10402, 9648, 10749, 878, 53, 10752, 37]
+export const TV_GENRES = [10759, 16, 35, 80, 99, 18, 10751, 10762, 9648, 10764, 10765, 10766, 10768, 37]
+
+const iso = (d) => d.toISOString().slice(0, 10)
+const shift = (days) => iso(new Date(Date.now() + days * 864e5))
+
+export const recommendations = (type, id) => tmdb(`/${type}/${id}/recommendations`)
+
+/** Listas da tela inicial e do "Ver mais" */
+export const LISTS = {
+  'em-alta': { title: 'Em alta na semana', type: 'all', path: '/trending/all/week' },
+  filmes: { title: 'Filmes populares', type: 'movie', discover: { sort_by: 'popularity.desc', 'vote_count.gte': '50' } },
+  series: { title: 'Séries populares', type: 'tv', discover: { sort_by: 'popularity.desc', 'vote_count.gte': '50' } },
+  animes: { title: 'Animes populares', type: 'tv', baseGenre: 16, discover: { with_original_language: 'ja', sort_by: 'popularity.desc', 'vote_count.gte': '50' } },
+  'lancamentos-filmes': { title: 'Filmes em lançamento', type: 'movie', recent: true, discover: () => ({ sort_by: 'popularity.desc', 'primary_release_date.gte': shift(-75), 'primary_release_date.lte': shift(0) }) },
+  'lancamentos-series': { title: 'Séries com episódios novos', type: 'tv', recent: true, discover: () => ({ sort_by: 'popularity.desc', 'air_date.gte': shift(-10), 'air_date.lte': shift(7) }) },
+}
+
+export const DECADES = [
+  ['', 'Todas as épocas'], ['2020', 'Anos 2020'], ['2010', 'Anos 2010'], ['2000', 'Anos 2000'], ['1990', 'Anos 90'], ['1980', 'Anos 80'], ['1900', 'Antes de 1980'],
+]
+
+/** Busca uma página de uma lista, com filtros opcionais de gênero e década */
+export function fetchList(id, page = 1, { genre, decade } = {}) {
+  const L = LISTS[id]
+  if (L.path) return tmdb(L.path, { page })
+  const base = typeof L.discover === 'function' ? L.discover() : L.discover
+  const p = { ...base, page, include_adult: 'false' }
+  const genres = [L.baseGenre, genre].filter(Boolean)
+  if (genres.length) p.with_genres = genres.join(',')
+  if (decade) {
+    const from = decade === '1900' ? '1900-01-01' : `${decade}-01-01`
+    const to = decade === '1900' ? '1979-12-31' : `${Number(decade) + 9}-12-31`
+    const f = L.type === 'movie' ? 'primary_release_date' : 'first_air_date'
+    p[`${f}.gte`] = from
+    p[`${f}.lte`] = to
+  }
+  return tmdb(`/discover/${L.type}`, p).then((d) => ({ ...d, results: d.results.map((r) => ({ ...r, media_type: L.type })) }))
+}

@@ -81,13 +81,20 @@ export function Card({ it, type, badge, progress, note }) {
   )
 }
 
-export function Row({ title, items, type, loading }) {
+export function Row({ title, items, type, loading, more, note }) {
+  if (!loading && !items?.length) return null
   return (
     <section className="row">
-      <h2>{title}</h2>
+      <div className="rowhead">
+        <h2>{title}</h2>
+        {more && <Link to={more} className="seeall">Ver tudo</Link>}
+      </div>
       <div className="hscroll">
         {loading && Array.from({ length: 6 }).map((_, i) => <div key={i} className="card skel" />)}
-        {items?.map((it) => <Card key={(it.media_type || type) + (it.id ?? it.tmdb_id)} it={it} type={type} />)}
+        {items?.map((it) => <Card key={(it.media_type || type) + (it.id ?? it.tmdb_id)} it={it} type={type} note={note?.(it)} />)}
+        {more && !loading && (
+          <Link to={more} className="card moretile"><span>Ver mais</span><span aria-hidden="true">→</span></Link>
+        )}
       </div>
     </section>
   )

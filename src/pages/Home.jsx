@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Row, Card, Icon, BELL } from '../components/ui'
-import { trending, popular, popularAnime, GENRES } from '../tmdb'
+import { GENRES, fetchList } from '../tmdb'
+import { suggestions } from '../suggest'
 import { useAsync } from '../useAsync'
 import { bubbleTop, fmtAvg, myRecommendations, dismissRecommendation, fromText } from '../bubble'
 import { useStore, useUnread } from '../store'
@@ -18,10 +19,14 @@ export default function Home() {
     () => Object.values(titles).filter((t) => t.status === 'assistindo').sort((a, b) => b.updated_at.localeCompare(a.updated_at)),
     [titles],
   )
-  const tr = useAsync(() => trending(), [])
-  const pm = useAsync(() => popular('movie'), [])
-  const pt = useAsync(() => popular('tv'), [])
-  const pa = useAsync(() => popularAnime(), [])
+  const tr = useAsync(() => fetchList('em-alta'), [])
+  const pm = useAsync(() => fetchList('filmes'), [])
+  const pt = useAsync(() => fetchList('series'), [])
+  const pa = useAsync(() => fetchList('animes'), [])
+  const lf = useAsync(() => fetchList('lancamentos-filmes'), [])
+  const ls = useAsync(() => fetchList('lancamentos-series'), [])
+  const nTitles = Object.keys(titles).length
+  const sg = useAsync(() => suggestions().then((l) => l.slice(0, 20)), [nTitles])
   const bt = useAsync(() => bubbleTop(), [])
   const rec = useAsync(() => myRecommendations(), [])
   const [hidden, setHidden] = useState(() => new Set())
@@ -59,6 +64,7 @@ export default function Home() {
           </div>
         </section>
       )}
+      <Row title="Sugeridos para você" items={sg.data} loading={sg.loading && !sg.data} more="/explorar/sugeridos" note={(it) => it.reason} />
       {recs.length > 0 && (
         <section className="row">
           <h2>Indicados para você</h2>
@@ -84,10 +90,12 @@ export default function Home() {
         <div className="empty"><p>Sem conexão. Sua lista continua disponível em “Minha lista”.</p></div>
       ) : (
         <>
-          <Row title="Em alta na semana" items={tr.data?.results} loading={tr.loading} />
-          <Row title="Filmes populares" items={pm.data?.results} type="movie" loading={pm.loading} />
-          <Row title="Séries populares" items={pt.data?.results} type="tv" loading={pt.loading} />
-          <Row title="Animes populares" items={pa.data?.results} type="tv" loading={pa.loading} />
+          <Row title="Em alta na semana" items={tr.data?.results} loading={tr.loading} more="/explorar/em-alta" />
+          <Row title="Filmes em lançamento" items={lf.data?.results} type="movie" loading={lf.loading} more="/explorar/lancamentos-filmes" />
+          <Row title="Séries com episódios novos" items={ls.data?.results} type="tv" loading={ls.loading} more="/explorar/lancamentos-series" />
+          <Row title="Filmes populares" items={pm.data?.results} type="movie" loading={pm.loading} more="/explorar/filmes" />
+          <Row title="Séries populares" items={pt.data?.results} type="tv" loading={pt.loading} more="/explorar/series" />
+          <Row title="Animes populares" items={pa.data?.results} type="tv" loading={pa.loading} more="/explorar/animes" />
         </>
       )}
     </div>

@@ -15,6 +15,8 @@ import Profile from './pages/Profile'
 import Notifications from './pages/Notifications'
 import Invite from './pages/Invite'
 import Recommendation from './pages/Recommendation'
+import Explore from './pages/Explore'
+import Toaster from './components/Toast'
 
 // Guarda o convite aberto antes do login (o login com Google perde o # do endereço)
 const INV = 'poscredito:convite'
@@ -87,9 +89,11 @@ export default function App() {
           <Route path="/avisos" element={<Notifications />} />
           <Route path="/convite/:gid" element={<Invite />} />
           <Route path="/indicacao/:sid" element={<Recommendation />} />
+          <Route path="/explorar/:list" element={<Explore />} />
           <Route path="/t/tv/:id/temporada/:n" element={<Season />} />
         </Routes>
       </main>
+      <Toaster />
       <BottomNav />
     </HashRouter>
   )
