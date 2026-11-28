@@ -3,7 +3,7 @@ import { listCache } from '../scrollMemory'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { Spinner, ErrorBox } from '../components/ui'
 import QuickCard from '../components/QuickCard'
-import { searchTyped, CATEGORIES, DECADES, catLink } from '../tmdb'
+import { searchTyped, CATEGORIES, DECADES, catLink, img } from '../tmdb'
 
 const TYPES = [['todos', 'Todos'], ['movie', 'Filmes'], ['tv', 'Séries'], ['anime', 'Animes']]
 
@@ -16,16 +16,16 @@ export default function Search() {
   const [q, setQ] = useState(query)
   const url = useLocation().pathname + useLocation().search
   const cached = useRef(listCache.get(url))
-  const [st, setSt] = useState(() => (cached.current ? { ...cached.current, loading: false, error: null } : { items: [], page: 0, total: 1, loading: false, error: null }))
+  const [st, setSt] = useState(() => (cached.current ? { ...cached.current, loading: false, error: null } : { items: [], people: [], page: 0, total: 1, loading: false, error: null }))
   useEffect(() => { listCache.set(url, st) }, [url, st])
   const busy = useRef(false)
   const sentinel = useRef(null)
 
-  const setP = (patch) => {
-    const p = new URLSearchParams(params)
+  const setP = (patch) => setParams((cur) => {
+    const p = new URLSearchParams(cur)
     for (const [k, v] of Object.entries(patch)) v ? p.set(k, v) : p.delete(k)
-    setParams(p, { replace: true })
-  }
+    return p
+  }, { replace: true })
 
   useEffect(() => {
     const t = setTimeout(() => q.trim() !== query && setP({ q: q.trim() }), 350)
@@ -41,16 +41,18 @@ export default function Search() {
       let page = first ? 0 : st.page
       let total = first ? 1 : st.total
       const got = []
+      let people = null
       for (let tries = 0; tries < 5 && page < total && got.length < 12; tries++) {
         const d = await searchTyped(query, type, page + 1, { cat, decade })
         page = d.page
         total = d.total_pages
         got.push(...d.results)
+        if (people === null) people = d.people
       }
       setSt((s) => {
         const prev = first ? [] : s.items
         const seen = new Set(prev.map((i) => i.media_type + i.id))
-        return { items: [...prev, ...got.filter((r) => !seen.has(r.media_type + r.id))], page, total, loading: false, error: null }
+        return { items: [...prev, ...got.filter((r) => !seen.has(r.media_type + r.id))], people: first ? people || [] : s.people, page, total, loading: false, error: null }
       })
     } catch (error) {
       setSt((s) => ({ ...s, loading: false, error }))
@@ -116,6 +118,19 @@ export default function Search() {
       {query && st.error && !st.items.length && <ErrorBox retry={() => load(true)}>Não foi possível buscar. Verifique sua internet.</ErrorBox>}
       {query && !st.loading && !st.error && st.page > 0 && !st.items.length && (
         <div className="empty"><p>Nenhum resultado para “{query}”{cat || decade ? ' com esses filtros' : ''}.</p></div>
+      )}
+      {query && type === 'todos' && !cat && st.people?.length > 0 && (
+        <section className="row">
+          <h2>Pessoas</h2>
+          <div className="hscroll">
+            {st.people.map((p) => (
+              <Link key={p.id} to={`/pessoa/${p.id}`} className="pcard">
+                <img src={img(p.profile_path, 'w185')} alt="" loading="lazy" />
+                <span className="cardtitle">{p.name}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
       )}
       <div className="grid">{st.items.map((it) => <QuickCard key={it.media_type + it.id} it={it} type={it.media_type} />)}</div>
       {st.loading && <Spinner />}

@@ -146,6 +146,7 @@ const decadeOf = (it) => {
 export async function searchTyped(query, type, page, { cat, decade } = {}) {
   const path = type === 'movie' ? '/search/movie' : type === 'tv' || type === 'anime' ? '/search/tv' : '/search/multi'
   const d = await tmdb(path, { query, page, include_adult: 'false' })
+  const people = path === '/search/multi' ? d.results.filter((r) => r.media_type === 'person' && r.profile_path).slice(0, 10) : []
   const mt = type === 'movie' ? 'movie' : type === 'tv' || type === 'anime' ? 'tv' : null
   const c = cat ? catByKey(cat) : null
   const results = d.results
@@ -155,5 +156,26 @@ export async function searchTyped(query, type, page, { cat, decade } = {}) {
     .filter((r) => !c || (c.anime ? isAnime(r) : (r.genre_ids || []).includes(r.media_type === 'movie' ? c.movie : c.tv)))
     .filter((r) => !decade || decadeOf(r) === decade)
     .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
-  return { results, page: d.page, total_pages: Math.min(d.total_pages || 1, 500) }
+  return { results, people, page: d.page, total_pages: Math.min(d.total_pages || 1, 500) }
+}
+
+export const person = (id) => tmdb(`/person/${id}`, { append_to_response: 'combined_credits' })
+
+/** Filmografia limpa: sem talk shows/participações como "ele mesmo", sem repetidos */
+export function filmography(p) {
+  const cc = p.combined_credits || { cast: [], crew: [] }
+  const self = /\b(self|himself|herself|themselves|ele mesm[oa]|ela mesma|narrador)\b/i
+  const skipGenres = [10767, 10763, 10764]
+  const map = new Map()
+  const add = (c, role) => {
+    if (c.media_type !== 'movie' && c.media_type !== 'tv') return
+    if ((c.genre_ids || []).some((g) => skipGenres.includes(g))) return
+    const k = c.media_type + c.id
+    const prev = map.get(k)
+    if (prev) { if (role && !prev.role.includes(role)) prev.role.push(role); return }
+    map.set(k, { ...c, role: role ? [role] : [] })
+  }
+  for (const c of cc.cast || []) if (!self.test(c.character || '')) add(c, c.character || '')
+  for (const c of cc.crew || []) if (c.job === 'Director') add(c, 'Direção')
+  return [...map.values()].map((c) => ({ ...c, roleText: c.role.filter(Boolean).join(' · ') }))
 }

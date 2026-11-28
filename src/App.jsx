@@ -16,6 +16,7 @@ import Notifications from './pages/Notifications'
 import Invite from './pages/Invite'
 import Recommendation from './pages/Recommendation'
 import Explore from './pages/Explore'
+import Person from './pages/Person'
 import Toaster from './components/Toast'
 import { ScrollManager } from './scrollMemory'
 
@@ -84,6 +85,7 @@ export default function App() {
           <Route path="/convite/:gid" element={<Invite />} />
           <Route path="/indicacao/:sid" element={<Recommendation />} />
           <Route path="/explorar/:list" element={<Explore />} />
+          <Route path="/pessoa/:id" element={<Person />} />
           <Route path="/t/tv/:id/temporada/:n" element={<Season />} />
         </Routes>
       </main>

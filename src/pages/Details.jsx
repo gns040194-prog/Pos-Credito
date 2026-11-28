@@ -117,7 +117,8 @@ export default function Details() {
           )}
           {d?.genres?.length > 0 && <p className="muted sm">{d.genres.map((g) => g.name).join(', ')}</p>}
           {type === 'movie' && d && (() => {
-            const dir = (d.credits?.crew || []).filter((c) => c.job === 'Director').map((c) => c.name).slice(0, 2).join(', ')
+            const dirs = (d.credits?.crew || []).filter((c) => c.job === 'Director').slice(0, 2)
+            const dir = dirs.length ? dirs.map((c, i) => <span key={c.id}>{i ? ', ' : ''}<Link className="plink" to={`/pessoa/${c.id}`}>{c.name}</Link></span>) : null
             const { cert, date } = brRelease(d)
             return (
               <>
@@ -240,11 +241,11 @@ export default function Details() {
           <h2>Elenco</h2>
           <div className="hscroll cast">
             {d.credits.cast.slice(0, 15).map((c) => (
-              <div key={c.credit_id} className="person">
+              <Link key={c.credit_id} to={`/pessoa/${c.id}`} className="person">
                 <Poster path={c.profile_path} alt={c.name} size="w185" />
                 <strong>{c.name}</strong>
                 <span className="muted xs">{c.character}</span>
-              </div>
+              </Link>
             ))}
           </div>
         </section>

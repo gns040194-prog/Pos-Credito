@@ -296,3 +296,13 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .colitem .qcard { width: 100%; }
 .colnum { position: absolute; top: 6px; left: 6px; z-index: 1; width: 22px; height: 22px; border-radius: 50%; background: rgba(0,0,0,.75); font-size: 11.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 .colitem.current .poster { outline: 2px solid var(--accent); outline-offset: 2px; }
+.personhead { display: flex; gap: 16px; align-items: center; margin: 8px 0 16px; }
+.personhead h1 { font-size: 22px; margin-bottom: 4px; }
+.personhead p { margin: 0 0 2px; }
+.pphoto { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; flex: none; background: var(--surface2); }
+.pphoto.ph { display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 800; }
+.pfilters { margin: 0 0 14px; }
+.plink { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.person { color: inherit; }
+.pcard { width: 84px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; scroll-snap-align: start; }
+.pcard img { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; background: var(--surface2); }

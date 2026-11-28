@@ -78,11 +78,11 @@ export default function Explore() {
   if (!L) return <div className="page"><ErrorBox>Lista não encontrada.</ErrorBox></div>
   const genres = L.type === 'movie' ? MOVIE_GENRES : L.type === 'tv' ? TV_GENRES : []
   const filters = !sug && !LISTS[list]?.path
-  const setF = (k, v) => {
-    const p = new URLSearchParams(params)
+  const setF = (k, v) => setParams((cur) => {
+    const p = new URLSearchParams(cur)
     v ? p.set(k, v) : p.delete(k)
-    setParams(p, { replace: true })
-  }
+    return p
+  }, { replace: true })
 
   return (
     <div className="page">
