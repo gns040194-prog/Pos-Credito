@@ -13,7 +13,15 @@ export default function QuickCard({ it, type, note }) {
   const key = `${t}:${it.id}`
   const row = useStore((s) => s.titles[key])
   const done = row?.status === 'assistido'
+  const date = it.release_date || it.first_air_date || ''
+  const today = new Date().toISOString().slice(0, 10)
+  const soon = !date || date > today
   const [busy, setBusy] = useState(false)
+
+  function wantIt() {
+    updateTitle({ media_type: t, tmdb_id: it.id, title: titleOf(it), poster_path: it.poster_path, genre_ids: it.genre_ids }, { status: 'quero' })
+    toast(`“${titleOf(it)}” em Quero assistir`, { label: 'Desfazer', fn: () => removeTitle(t, it.id) })
+  }
 
   function seenMovie() {
     const prev = row ? { status: row.status } : null
@@ -58,10 +66,13 @@ export default function QuickCard({ it, type, note }) {
     setBusy(false)
   }
 
+  const soonNote = soon ? (date ? `Estreia ${new Date(date + 'T12:00').toLocaleDateString('pt-BR')}` : 'Ainda sem data') : null
   return (
     <div className="qcard">
-      <Card it={it} type={type} badge={BADGE[row?.status]} note={note} />
-      {!done && <button className="btn sm qbtn" disabled={busy} onClick={t === 'tv' ? seenShow : seenMovie}>{busy ? 'Marcando…' : t === 'tv' && row?.status === 'assistindo' ? 'Marcar tudo' : 'Já vi'}</button>}
+      <Card it={it} type={type} badge={BADGE[row?.status] || (soon ? 'Em breve' : null)} note={[note, soonNote].filter(Boolean).join(' · ') || null} />
+      {soon
+        ? !row?.status && <button className="btn sm qbtn" onClick={wantIt}>Quero assistir</button>
+        : !done && <button className="btn sm qbtn" disabled={busy} onClick={t === 'tv' ? seenShow : seenMovie}>{busy ? 'Marcando…' : t === 'tv' && row?.status === 'assistindo' ? 'Marcar tudo' : 'Já vi'}</button>}
     </div>
   )
 }
