@@ -191,3 +191,8 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .center-t { text-align: center; padding: 12px 0; }
 .toast { position: fixed; left: 12px; right: 12px; bottom: calc(70px + var(--safe-b)); z-index: 40; background: #f2f3f5; color: #0b0c10; border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
 .toast .link { color: var(--accent); font-weight: 700; text-decoration: none; }
+.tvstatus { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--surface2); color: var(--muted); margin-top: 2px; }
+.tvstatus.s-ReturningSeries, .tvstatus.s-InProduction { background: rgba(61,214,140,.15); color: var(--ok); }
+.tvstatus.s-Canceled { background: var(--accent-soft); color: #ff8589; }
+.tvnext p { margin: 0 0 8px; }
+.tvnext p:last-child { margin: 0; }

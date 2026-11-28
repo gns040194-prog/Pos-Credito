@@ -5,6 +5,7 @@ import { useAsync } from '../useAsync'
 import { useStore, updateTitle, removeTitle, setEpisodes, setMeta } from '../store'
 import Together, { useGroupProgress } from '../components/Together'
 import Bubble from '../components/Bubble'
+import { summarize, STATUS_PT, fmtDate } from '../tvwatch'
 import { STATUS, Stars, Icon, HEART, BACK, CHECK, Spinner, ErrorBox, Poster } from '../components/ui'
 
 const today = () => new Date().toISOString().slice(0, 10)
@@ -77,9 +78,28 @@ export default function Details() {
           )}
           {d?.genres?.length > 0 && <p className="muted sm">{d.genres.map((g) => g.name).join(', ')}</p>}
           {d?.vote_count > 0 && <p className="sm">TMDB ★ {d.vote_average.toFixed(1)} <span className="muted">({d.vote_count} votos)</span></p>}
-          {type === 'tv' && d?.status && <p className="muted sm">{{ 'Returning Series': 'Em exibição', Ended: 'Finalizada', Canceled: 'Cancelada' }[d.status] || d.status}</p>}
+          {type === 'tv' && d?.status && <span className={`tvstatus s-${d.status.replace(/\s/g, '')}`}>{STATUS_PT[d.status] || d.status}</span>}
         </div>
       </div>
+
+      {type === 'tv' && d && (() => {
+        const tv = summarize(d)
+        if (!tv.next && !tv.nextSeason) return null
+        return (
+          <section className="box tvnext">
+            {tv.next && (
+              <p><span className="muted sm">Próximo episódio</span><br />
+                <strong>T{tv.next.s}E{tv.next.e}{tv.next.name && !/^Episódio \d+$/.test(tv.next.name) ? ` · ${tv.next.name}` : ''}</strong>
+                {tv.next.date && <span className="muted"> — {fmtDate(tv.next.date)}</span>}</p>
+            )}
+            {tv.nextSeason && (!tv.next || tv.nextSeason.n !== tv.next.s) && (
+              <p><span className="muted sm">Nova temporada</span><br />
+                <strong>Temporada {tv.nextSeason.n}</strong>
+                <span className="muted"> — {tv.nextSeason.date ? `estreia ${fmtDate(tv.nextSeason.date)}` : 'confirmada, ainda sem data'}</span></p>
+            )}
+          </section>
+        )
+      })()}
 
       <section className="box">
         <div className="chips wrap">

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Row, Card, Icon, BELL } from '../components/ui'
 import { GENRES, fetchList } from '../tmdb'
 import { suggestions } from '../suggest'
+import { followedShows } from '../tvwatch'
 import { useAsync } from '../useAsync'
 import { bubbleTop, fmtAvg, myRecommendations, dismissRecommendation, fromText } from '../bubble'
 import { useStore, useUnread } from '../store'
@@ -26,6 +27,8 @@ export default function Home() {
   const lf = useAsync(() => fetchList('lancamentos-filmes'), [])
   const ls = useAsync(() => fetchList('lancamentos-series'), [])
   const nTitles = Object.keys(titles).length
+  const nShows = Object.values(titles).filter((t) => t.media_type === 'tv' && (t.status === 'assistindo' || t.status === 'assistido')).length
+  const tw = useAsync(() => followedShows(), [nShows])
   const sg = useAsync(() => suggestions().then((l) => l.slice(0, 20)), [nTitles])
   const bt = useAsync(() => bubbleTop(), [])
   const rec = useAsync(() => myRecommendations(), [])
@@ -64,6 +67,8 @@ export default function Home() {
           </div>
         </section>
       )}
+      <Row title="Novidades das suas séries" items={tw.data?.news} type="tv" note={(it) => it.note} />
+      <Row title="Próximos episódios das suas séries" items={tw.data?.upcoming} type="tv" note={(it) => it.note} />
       <Row title="Sugeridos para você" items={sg.data} loading={sg.loading && !sg.data} more="/explorar/sugeridos" note={(it) => it.reason} />
       {recs.length > 0 && (
         <section className="row">
