@@ -50,7 +50,7 @@ export default function Import() {
     const chosen = st.found.filter((f) => !skip.has(f.key))
     const n = importTitles(chosen.map((f) => ({
       info: { media_type: f.it.media_type, tmdb_id: f.it.id, title: titleOf(f.it), poster_path: f.it.poster_path, genre_ids: f.it.genre_ids || (f.it.genres || []).map((g) => g.id), anime: isAnime(f.it) },
-      status: f.status, rating: f.rating,
+      status: f.status, rating: f.rating, date: f.date,
     })))
     let eps = 0
     for (const f of chosen) if (f.episodes?.length) {

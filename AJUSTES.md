@@ -17,6 +17,8 @@
 - [ ] Publicar o login do Google para qualquer pessoa (logo, política de privacidade e verificação do Google).
 
 ## Feito recentemente
+- [x] Etapa 3: estatísticas detalhadas (gêneros, países, streamings, atores) e Retrospectiva do ano com imagem para compartilhar. Data em que viu passa a ser guardada (coluna `watched_at` no `etapa2.sql`).
+- [x] Cidade, Início e spoiler sincronizados entre aparelhos (tabela `user_settings` no `etapa2.sql`).
 - [x] Etapa 2: listas personalizadas, "Vi de novo" e meia estrela (script `etapa2.sql`).
 - [x] Etapa 1: +1 episódio e proteção contra spoiler.
 - [x] Avisos diários de séries (7h): episódio novo hoje, temporada nova, cancelada/finalizada — função `series` + `series-diaria.sql`.

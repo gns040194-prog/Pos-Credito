@@ -8,7 +8,8 @@ let uid = null
 let userMeta = {}
 let noHalf = false
 const missingCols = new Set() // colunas que o banco ainda não tem
-const extras = (r) => { const o = {}; for (const c of ['genre_ids', 'anime', 'rewatch_count']) if (!missingCols.has(c)) o[c] = c === 'rewatch_count' ? r[c] || 0 : r[c] ?? null; return o }
+const EXTRA_COLS = ['genre_ids', 'anime', 'rewatch_count', 'watched_at']
+const extras = (r) => { const o = {}; for (const c of EXTRA_COLS) if (!missingCols.has(c)) o[c] = c === 'rewatch_count' ? r[c] || 0 : r[c] ?? null; return o }
 const missingFrom = (e) => (e?.message?.match(/'([a-z_]+)' column/) || [])[1]
 let state = empty()
 let syncing = false
@@ -87,7 +88,9 @@ export function updateTitle(info, patch, { share = true } = {}) {
   const prev = state.titles[key] || blank(info)
   const meta = {}
   for (const f of ['title', 'poster_path', 'runtime', 'total_episodes', 'genre_ids', 'anime']) if (info[f] != null) meta[f] = info[f]
-  const row = { ...prev, ...meta, ...patch, updated_at: new Date().toISOString() }
+  const now = new Date().toISOString()
+  const row = { ...prev, ...meta, ...patch, updated_at: now }
+  if (patch.status === 'assistido' && prev.status !== 'assistido') row.watched_at = now
   const titles = { ...state.titles, [key]: row }
   state = { ...state, titles }
   enqueue({ t: 'title', row })
@@ -103,13 +106,14 @@ export function importTitles(list) {
   const titles = { ...state.titles }
   const rows = []
   const now = new Date().toISOString()
-  for (const { info, status, rating } of list) {
+  for (const { info, status, rating, date } of list) {
     const key = keyOf(info.media_type, info.tmdb_id)
     const prev = titles[key]
     const keep = prev?.status && (RANK[prev.status] || 0) >= (RANK[status] || 0)
     const meta = {}
     for (const f of ['title', 'poster_path', 'genre_ids', 'anime']) if (info[f] != null) meta[f] = info[f]
     const row = { ...(prev || blank(info)), ...meta, status: keep ? prev.status : status, rating: prev?.rating ?? rating ?? null, updated_at: now }
+    if (row.status === 'assistido' && !row.watched_at) row.watched_at = date || null
     titles[key] = row
     rows.push(row)
   }
@@ -156,8 +160,9 @@ export function setEpisodes(showInfo, items, on, { share = true } = {}) {
   for (const it of items) {
     const k = epKey(it.season, it.episode)
     if (on && !cur[k]) {
-      cur[k] = { runtime: it.runtime || null, watched_at: now }
-      changed.push({ ...it, watched_at: now })
+      const at = it.watched_at || now
+      cur[k] = { runtime: it.runtime || null, watched_at: at }
+      changed.push({ ...it, watched_at: at })
     } else if (!on && cur[k]) {
       delete cur[k]
       changed.push(it)
@@ -212,7 +217,7 @@ async function flush() {
           ;({ error } = await supabase.from('user_titles').upsert(chunk.map((r) => ({ ...base(r), ...extras(r) }))))
           const col = error?.code === 'PGRST204' && missingFrom(error)
           if (col && !missingCols.has(col)) { missingCols.add(col); continue }
-          if (error?.code === 'PGRST204' && missingCols.size < 3) { ['genre_ids', 'anime', 'rewatch_count'].forEach((c) => missingCols.add(c)); continue }
+          if (error?.code === 'PGRST204' && missingCols.size < EXTRA_COLS.length) { EXTRA_COLS.forEach((c) => missingCols.add(c)); continue }
           if (error?.code === '22P02' && !noHalf) { noHalf = true; continue }
           break
         }
@@ -238,7 +243,7 @@ async function flush() {
         ;({ error } = await supabase.from('user_titles').upsert({ ...base, ...extras(op.row) }))
         const col = error?.code === 'PGRST204' && missingFrom(error)
         if (col && !missingCols.has(col)) { missingCols.add(col); continue }
-        if (error?.code === 'PGRST204' && missingCols.size < 3) { ['genre_ids', 'anime', 'rewatch_count'].forEach((c) => missingCols.add(c)); continue }
+        if (error?.code === 'PGRST204' && missingCols.size < EXTRA_COLS.length) { EXTRA_COLS.forEach((c) => missingCols.add(c)); continue }
         if (error?.code === '22P02' && /smallint/i.test(error.message || '') && !noHalf) { noHalf = true; base.rating = rating ? Math.round(rating) : rating; continue }
         break
       }

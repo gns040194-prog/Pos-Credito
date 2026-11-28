@@ -1,14 +1,73 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useStore } from '../store'
+import { img } from '../tmdb'
+import { watchedItems, summarize, useTitleMeta, fmtHours as fmtH, yearsWithData } from '../stats'
 
-const fmtH = (min) => {
-  const h = Math.floor(min / 60)
-  const d = Math.floor(h / 24)
-  return d >= 2 ? `${d} dias e ${h % 24} h` : `${h} h ${min % 60} min`
+const KINDS = [['tudo', 'Tudo'], ['filmes', 'Filmes'], ['series', 'Séries'], ['animes', 'Animes']]
+
+function Bars({ title, list, render }) {
+  if (!list.length) return null
+  const max = Math.max(...list.map((x) => x.n))
+  return (
+    <section className="dsec">
+      <h3>{title}</h3>
+      <ul className="hbars">
+        {list.map((x) => (
+          <li key={x.id}>
+            <span className="hlabel">{render ? render(x) : x.name}</span>
+            <span className="htrack"><i style={{ width: `${(x.n / max) * 100}%` }} /></span>
+            <span className="hval">{x.pct}%</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function Details() {
+  const titles = useStore((s) => s.titles)
+  const episodes = useStore((s) => s.episodes)
+  const groups = useStore((s) => s.groups)
+  const [kind, setKind] = useState('tudo')
+  const items = watchedItems(titles, episodes, { kind })
+  const { meta, pending } = useTitleMeta(watchedItems(titles, episodes).map((i) => i.t.key)) // busca uma vez para todas as abas
+  const S = summarize(items, meta, groups)
+  return (
+    <div className="sdetails">
+      <div className="chips" role="tablist">
+        {KINDS.map(([k, l]) => <button key={k} role="tab" aria-selected={kind === k} className={`chip ${kind === k ? 'on' : ''}`} onClick={() => setKind(k)}>{l}</button>)}
+      </div>
+      {!items.length ? <p className="muted sm">Nada assistido aqui ainda.</p> : <>
+        <Bars title="Gêneros que você mais vê" list={S.genres} />
+        <Bars title="Países de origem" list={S.countries} render={(x) => <>{x.flag} {x.name}</>} />
+        {kind !== 'filmes' && <Bars title="Onde passam suas séries" list={S.networks} />}
+        {S.people.length > 0 && (
+          <section className="dsec">
+            <h3>Quem mais aparece no que você vê</h3>
+            <div className="hscroll people">
+              {S.people.map((p) => (
+                <Link key={p.id} to={`/pessoa/${p.id}`} className="pcard">
+                  {p.f ? <img src={img(p.f, 'w185')} alt="" loading="lazy" /> : <span className="pph">{p.name[0]}</span>}
+                  <span className="xs">{p.name}</span>
+                  <span className="muted xs">{p.n} títulos</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+        {pending > 0 && <p className="muted xs">Carregando detalhes de {pending} título{pending > 1 ? 's' : ''}…</p>}
+      </>}
+    </div>
+  )
 }
 
 export function StatsPanel() {
   const titles = Object.values(useStore((s) => s.titles))
   const episodes = useStore((s) => s.episodes)
+  const allTitles = useStore((s) => s.titles)
+  const [open, setOpen] = useState(false)
+  const retro = yearsWithData(allTitles, episodes)[0] || null
 
   const movies = titles.filter((t) => t.media_type === 'movie' && t.status === 'assistido')
   const shows = titles.filter((t) => t.media_type === 'tv')
@@ -30,7 +89,7 @@ export function StatsPanel() {
   })
   const idx = Object.fromEntries(months.map((m, i) => [m.key, i]))
   allEps.forEach((e) => { const i = idx[e.watched_at?.slice(0, 7)]; if (i != null) months[i].eps++ })
-  movies.forEach((m) => { const i = idx[m.updated_at?.slice(0, 7)]; if (i != null) months[i].mov++ })
+  movies.forEach((m) => { const i = idx[(m.watched_at || m.updated_at)?.slice(0, 7)]; if (i != null) months[i].mov++ })
   const max = Math.max(1, ...months.map((m) => m.eps + m.mov))
 
 
@@ -61,6 +120,11 @@ export function StatsPanel() {
         ))}
       </div>
       <div className="legend xs"><span><i className="b-eps" /> Episódios</span><span><i className="b-mov" /> Filmes</span><span className="muted">últimos 6 meses</span></div>
+      {open && <Details />}
+      <div className="sfoot">
+        {(movies.length > 0 || allEps.length > 0) && <button className="link" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Menos detalhes ▴' : 'Mais detalhes ▾'}</button>}
+        {retro && <Link className="link" to={`/retrospectiva/${retro}`}>🎁 Retrospectiva {retro}</Link>}
+      </div>
     </div>
   )
 }

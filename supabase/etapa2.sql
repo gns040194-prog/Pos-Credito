@@ -14,3 +14,4 @@ alter table public.user_settings enable row level security;
 drop policy if exists "dono" on public.user_settings;
 create policy "dono" on public.user_settings for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 grant select, insert, update, delete on public.user_settings to authenticated;
+alter table public.user_titles add column if not exists watched_at timestamptz;

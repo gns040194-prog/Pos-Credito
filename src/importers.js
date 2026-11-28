@@ -41,6 +41,21 @@ export async function readFiles(files) {
   return out
 }
 
+/** Data do arquivo → ISO (aceita 2024-05-01, 01/05/2024, 5/1/24) */
+export function toISODate(s) {
+  s = String(s || '').trim()
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/)
+  if (m) return `${m[1]}-${m[2]}-${m[3]}T12:00:00.000Z`
+  m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})$/)
+  if (!m) return null
+  let [a, b, y] = [Number(m[1]), Number(m[2]), Number(m[3])]
+  if (y < 100) y += 2000
+  let d = a, mo = b // padrão brasileiro: dia/mês
+  if (b > 12) { d = b; mo = a } // formato americano: mês/dia
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return null
+  const iso = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}T12:00:00.000Z`
+  return new Date(iso) > new Date() ? null : iso
+}
 const year = (s) => (String(s || '').match(/\d{4}/) || [''])[0]
 const RANK = { quero: 1, abandonei: 2, assistindo: 2, assistido: 3 }
 
@@ -54,7 +69,7 @@ export function entriesIMDb(files) {
     for (const r of rows) {
       if (!/^tt\d+$/.test(r.Const)) continue
       const rating = Number(r['Your Rating'])
-      out.push({ kind: 'imdb', id: r.Const, label: `${r.Title}${r.Year ? ` (${r.Year})` : ''}`, status: watchlist ? 'quero' : 'assistido', rating: rating ? Math.max(0.5, Math.round(rating) / 2) : null })
+      out.push({ kind: 'imdb', id: r.Const, label: `${r.Title}${r.Year ? ` (${r.Year})` : ''}`, status: watchlist ? 'quero' : 'assistido', rating: rating ? Math.max(0.5, Math.round(rating) / 2) : null, date: watchlist ? null : toISODate(r['Date Rated']) })
     }
   }
   return out
@@ -64,14 +79,14 @@ export function entriesLetterboxd(files) {
   const out = []
   const pick = (re) => Object.entries(files).filter(([n]) => re.test(n.split('/').pop())).flatMap(([, r]) => r)
   const rated = new Map(pick(/^ratings\.csv$/i).map((r) => [`${r.Name}|${r.Year}`, Number(r.Rating)]))
-  const watched = [...pick(/^watched\.csv$/i), ...pick(/^diary\.csv$/i), ...pick(/^ratings\.csv$/i)]
+  const watched = [...pick(/^diary\.csv$/i), ...pick(/^watched\.csv$/i), ...pick(/^ratings\.csv$/i)]
   const seen = new Set()
   for (const r of watched) {
     const k = `${r.Name}|${r.Year}`
     if (!r.Name || seen.has(k)) continue
     seen.add(k)
     const rt = rated.get(k)
-    out.push({ kind: 'search', type: 'movie', query: r.Name, year: r.Year, label: `${r.Name}${r.Year ? ` (${r.Year})` : ''}`, status: 'assistido', rating: rt ? Math.max(0.5, Math.round(rt * 2) / 2) : null })
+    out.push({ kind: 'search', type: 'movie', query: r.Name, year: r.Year, label: `${r.Name}${r.Year ? ` (${r.Year})` : ''}`, status: 'assistido', rating: rt ? Math.max(0.5, Math.round(rt * 2) / 2) : null, date: toISODate(r['Watched Date'] || r.Date) })
   }
   for (const r of pick(/^watchlist\.csv$/i)) {
     const k = `${r.Name}|${r.Year}`
@@ -96,13 +111,13 @@ export function entriesNetflix(files) {
         const sn = Number((parts[i].match(/\d+/) || [])[0]) || null
         const ep = parts.slice(i + 1).join(': ')
         const s = shows.get(name) || { name, eps: [] }
-        s.eps.push({ season: /minis|limit|cole/i.test(parts[i]) ? 1 : sn, name: ep })
+        s.eps.push({ season: /minis|limit|cole/i.test(parts[i]) ? 1 : sn, name: ep, date: toISODate(r.Date) })
         shows.set(name, s)
-      } else if (!movies.has(r.Title)) movies.set(r.Title, { query: r.Title })
+      } else if (!movies.has(r.Title)) movies.set(r.Title, { query: r.Title, date: toISODate(r.Date) })
     }
   }
   return [
-    ...[...movies.values()].map((m) => ({ kind: 'search', type: 'multi', query: m.query, label: m.query, status: 'assistido', rating: null })),
+    ...[...movies.values()].map((m) => ({ kind: 'search', type: 'multi', query: m.query, label: m.query, status: 'assistido', rating: null, date: m.date })),
     ...[...shows.values()].map((s) => ({ kind: 'search', type: 'tv', query: s.name, label: `${s.name} (${s.eps.length} episódio${s.eps.length > 1 ? 's' : ''})`, status: 'assistindo', rating: null, netflixEps: s.eps })),
   ]
 }
@@ -141,7 +156,7 @@ async function matchOne(e) {
         const byName = new Map(s.episodes.map((x) => [norm(x.name), x.episode_number]))
         for (const x of e.netflixEps.filter((y) => y.season === sn)) {
           const n = byName.get(norm(x.name)) || Number((x.name.match(/(?:epis[oó]dio|episode|cap[ií]tulo|chapter)\s*(\d+)/i) || [])[1]) || null
-          if (n) episodes.push({ season: sn, episode: n })
+          if (n) episodes.push({ season: sn, episode: n, ...(x.date ? { watched_at: x.date } : {}) })
         }
       } catch { /* temporada não encontrada */ }
     }
@@ -166,8 +181,9 @@ export async function matchAll(entries, onProgress) {
           const key = `${m.it.media_type}:${m.it.id}`
           const prev = ok.get(key)
           const status = e.isEpisode || m.isEpisode ? 'assistindo' : e.status
-          if (!prev) ok.set(key, { key, it: m.it, status, rating: m.isEpisode ? null : e.rating, episodes: m.episodes || [], label: e.label })
+          if (!prev) ok.set(key, { key, it: m.it, status, rating: m.isEpisode ? null : e.rating, date: e.date || null, episodes: m.episodes || [], label: e.label })
           else {
+            if (e.date && (!prev.date || e.date > prev.date)) prev.date = e.date
             if (RANK[status] > RANK[prev.status]) prev.status = status
             if (!prev.rating && e.rating && !m.isEpisode) prev.rating = e.rating
             prev.episodes.push(...(m.episodes || []))

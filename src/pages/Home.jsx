@@ -11,7 +11,8 @@ import RateStrip from '../components/RateStrip'
 import NextEpCard from '../components/NextEpCard'
 import { useAsync } from '../useAsync'
 import { bubbleTop, fmtAvg, myRecommendations, dismissRecommendation, fromText } from '../bubble'
-import { useStore, useUnread, myId } from '../store'
+import { useStore, useUnread, myId, getSetting, setSetting } from '../store'
+import { retroYear, yearsWithData } from '../stats'
 
 const reasonText = (t) =>
   t.reason === 'genero' && t.genre_id ? (t.genre_id === 16 && t.anime ? 'Porque você curte anime' : `Porque você curte ${GENRES[t.genre_id] || 'esse gênero'}`)
@@ -127,10 +128,29 @@ export default function Home() {
         </Link>
         <Link to="/perfil" className="me" aria-label="Perfil e seus números"><Avatar id={myId() || ''} name={myName} size={40} /></Link>
       </header>
+      <RetroCard titles={titles} episodes={episodes} />
       {prefs.order.filter((id) => !prefs.hidden.includes(id)).map((id) => <Fragment key={id}>{section(id)}</Fragment>)}
       {offline && <div className="empty"><p>Sem conexão. Sua lista continua disponível em “Minha lista”.</p></div>}
       <button className="btn wide ghost custom" onClick={() => setEditing(true)}>⚙️ Personalizar início</button>
       {editing && <HomeCustomizer prefs={prefs} onChange={(p) => { setPrefs(p); savePrefs(p) }} onClose={() => setEditing(false)} />}
+    </div>
+  )
+}
+
+/** Cartão discreto da retrospectiva: dezembro até 15 de janeiro, some quando você fecha */
+function RetroCard({ titles, episodes }) {
+  const y = retroYear()
+  const [closed, setClosed] = useState(() => getSetting('retroVisto') === y)
+  if (!y || closed || !yearsWithData(titles, episodes).includes(y)) return null
+  const close = () => { setSetting('retroVisto', y); setClosed(true) }
+  return (
+    <div className="retrocard">
+      <Link to={`/retrospectiva/${y}`} onClick={close}>
+        <span aria-hidden="true">🎁</span>
+        <span className="grow"><strong>Sua retrospectiva {y} chegou</strong><span className="muted xs">Seu ano em filmes e séries</span></span>
+        <span className="chev">›</span>
+      </Link>
+      <button className="x" aria-label="Dispensar" onClick={close}>×</button>
     </div>
   )
 }
