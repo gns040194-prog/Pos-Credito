@@ -100,3 +100,29 @@ export async function matchWork(item) {
   cacheSet(key, { v })
   return v
 }
+
+/** Fotos de vários dubladores de uma vez: { page: url } */
+export async function dubPhotos(pages) {
+  const out = {}
+  const todo = []
+  for (const p of [...new Set(pages)]) {
+    const k = `poscredito:dubfoto:${p}`
+    const c = cacheGet(k, 30)
+    if (c) out[p] = c.v
+    else todo.push(p)
+  }
+  for (let i = 0; i < todo.length; i += 50) {
+    const chunk = todo.slice(i, i + 50)
+    const d = await api({ action: 'query', prop: 'pageimages', piprop: 'thumbnail', pithumbsize: '160', redirects: '1', titles: chunk.join('|') })
+    const redir = Object.fromEntries((d.query?.redirects || []).map((r) => [r.to, r.from]))
+    const norm2 = Object.fromEntries((d.query?.normalized || []).map((r) => [r.to, r.from]))
+    for (const p of d.query?.pages || []) {
+      const asked = norm2[redir[p.title] || p.title] || redir[p.title] || p.title
+      const url = p.thumbnail?.source || null
+      out[asked] = url
+      cacheSet(`poscredito:dubfoto:${asked}`, { v: url })
+    }
+    for (const p of chunk) if (!(p in out)) { out[p] = null; cacheSet(`poscredito:dubfoto:${p}`, { v: null }) }
+  }
+  return out
+}

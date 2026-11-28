@@ -56,7 +56,7 @@ export default function Dubber() {
     <div className="page">
       <div className="dtop"><button className="back static" onClick={() => nav(-1)} aria-label="Voltar"><Icon d={BACK} /></button></div>
       <div className="personhead">
-        {p.photo ? <img className="pphoto" src={p.photo} alt={p.name} /> : <Avatar id={p.page} name={p.name} size={92} />}
+        {p.photo ? <img className="pphoto" src={p.photo} alt={p.name} referrerPolicy="no-referrer" /> : <Avatar id={p.page} name={p.name} size={92} />}
         <div>
           <h1>{p.name}</h1>
           <p className="muted sm">Dublador(a){p.born ? ` · ${p.born}` : ''}</p>

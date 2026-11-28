@@ -313,3 +313,4 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .dubmore { width: 96px; aspect-ratio: auto; height: 110px; border: 1px dashed var(--line); background: var(--surface); }
 .dubgroup { margin-bottom: 20px; }
 .accent { color: #ff8589; }
+.dubphoto { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: center 20%; background: var(--surface2); flex: none; }
