@@ -4,6 +4,7 @@ import { Row, Card, Icon, BELL } from '../components/ui'
 import { GENRES, fetchList } from '../tmdb'
 import { suggestions } from '../suggest'
 import { followedShows } from '../tvwatch'
+import RateStrip from '../components/RateStrip'
 import { useAsync } from '../useAsync'
 import { bubbleTop, fmtAvg, myRecommendations, dismissRecommendation, fromText } from '../bubble'
 import { useStore, useUnread } from '../store'
@@ -70,6 +71,7 @@ export default function Home() {
       <Row title="Novidades das suas séries" items={tw.data?.news} type="tv" note={(it) => it.note} />
       <Row title="Próximos episódios das suas séries" items={tw.data?.upcoming} type="tv" note={(it) => it.note} />
       <Row title="Sugeridos para você" items={sg.data} loading={sg.loading && !sg.data} more="/explorar/sugeridos" note={(it) => it.reason} />
+      <RateStrip />
       {recs.length > 0 && (
         <section className="row">
           <h2>Indicados para você</h2>

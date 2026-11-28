@@ -196,3 +196,9 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .tvstatus.s-Canceled { background: var(--accent-soft); color: #ff8589; }
 .tvnext p { margin: 0 0 8px; }
 .tvnext p:last-child { margin: 0; }
+.rate-sub { margin: -6px 0 8px; }
+.ratecard { position: relative; width: 132px; flex: none; scroll-snap-align: start; display: flex; flex-direction: column; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
+.ratecard .poster { border-radius: 8px; }
+.ratecard .x { position: absolute; top: 12px; left: 12px; z-index: 1; width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(0,0,0,.72); color: #fff; font-size: 17px; line-height: 1; display: flex; align-items: center; justify-content: center; }
+.ratecard .stars { justify-content: space-between; }
+.ratecard .stars button { font-size: 21px; min-width: 0; min-height: 34px; padding: 0 1px; }
