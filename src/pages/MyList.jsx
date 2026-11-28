@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useStore } from '../store'
 import { Card } from '../components/ui'
 
@@ -15,7 +15,10 @@ const tabKey = 'poscredito:tab'
 export default function MyList() {
   const titles = useStore((s) => s.titles)
   const episodes = useStore((s) => s.episodes)
+  const [params] = useSearchParams()
   const [tab, setTab] = useState(() => {
+    const fromLink = params.get('aba')
+    if (fromLink && TABS.some(([id]) => id === fromLink)) return fromLink
     try { return localStorage.getItem(tabKey) || 'assistindo' } catch { return 'assistindo' }
   })
   const [type, setType] = useState('todos')

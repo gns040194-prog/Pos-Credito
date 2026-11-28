@@ -2,6 +2,7 @@
 import { CATEGORIES } from '../tmdb'
 export const HOME_SECTIONS = [
   ['continuar', 'Continuar assistindo'],
+  ['quero', 'Quero assistir'],
   ['novidades', 'Novidades das suas séries'],
   ['proximos', 'Próximos episódios das suas séries'],
   ['sugeridos', 'Sugeridos para você'],

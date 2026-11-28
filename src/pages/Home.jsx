@@ -25,6 +25,10 @@ export default function Home() {
     () => Object.values(titles).filter((t) => t.status === 'assistindo').sort((a, b) => b.updated_at.localeCompare(a.updated_at)),
     [titles],
   )
+  const wanted = useMemo(
+    () => Object.values(titles).filter((t) => t.status === 'quero').sort((a, b) => b.updated_at.localeCompare(a.updated_at)).slice(0, 20),
+    [titles],
+  )
   const tr = useAsync(() => fetchList('em-alta'), [], 'home:em-alta')
   const pm = useAsync(() => fetchList('filmes'), [], 'home:filmes')
   const pt = useAsync(() => fetchList('series'), [], 'home:series')
@@ -76,6 +80,7 @@ export default function Home() {
         </div>
       </section>
     ),
+    quero: <Row title="Quero assistir" items={wanted} quick={false} more="/lista?aba=quero" />,
     novidades: <Row title="Novidades das suas séries" items={tw.data?.news} type="tv" note={(it) => it.note} />,
     proximos: <Row title="Próximos episódios das suas séries" items={tw.data?.upcoming} type="tv" note={(it) => it.note} />,
     sugeridos: <Row title="Sugeridos para você" items={fresh(sg.data)} loading={sg.loading && !sg.data} more="/explorar/sugeridos" note={(it) => it.reason} />,
