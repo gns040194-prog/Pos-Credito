@@ -5,7 +5,7 @@ import { useSyncStatus } from '../store'
 export const STATUS = [
   { id: 'quero', label: 'Quero assistir' },
   { id: 'assistindo', label: 'Assistindo' },
-  { id: 'assistido', label: 'Assistido' },
+  { id: 'assistido', label: 'Já vi' },
   { id: 'abandonei', label: 'Abandonei' },
 ]
 export const statusLabel = (s) => STATUS.find((x) => x.id === s)?.label

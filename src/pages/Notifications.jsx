@@ -17,7 +17,7 @@ const ago = (iso) => {
 function text(n) {
   const who = displayName(n.actor_id)
   if (n.kind === 'episodes') return <><b>{who}</b> marcou {n.count} episódio{n.count > 1 ? 's' : ''} de <b>{n.title}</b> para você</>
-  if (n.kind === 'movie') return <><b>{who}</b> marcou <b>{n.title}</b> como assistido para você</>
+  if (n.kind === 'movie') return <><b>{who}</b> marcou <b>{n.title}</b> como “Já vi” para você</>
   if (n.kind === 'rec_watched') return <><b>{who}</b> assistiu <b>{n.title}</b>, que você indicou</>
   if (n.kind === 'joined') return <><b>{who}</b> entrou no Assistir junto de <b>{n.title}</b></>
   return n.message || n.title

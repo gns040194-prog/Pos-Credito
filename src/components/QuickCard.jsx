@@ -5,7 +5,7 @@ import { details, season, titleOf, typeOf } from '../tmdb'
 import { infoFrom, toItems } from '../pages/Details'
 import { toast } from './Toast'
 
-const BADGE = { assistido: '✓ Visto', assistindo: '▶ Vendo', quero: '☆ Quero', abandonei: '✕ Larguei' }
+const BADGE = { assistido: '✓ Já vi', assistindo: '▶ Vendo', quero: '☆ Quero', abandonei: '✕ Larguei' }
 
 /** Capa com selo do seu status e botão rápido "Já vi" */
 export default function QuickCard({ it, type, note }) {

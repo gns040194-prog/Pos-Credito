@@ -6,7 +6,7 @@ import { Card } from '../components/ui'
 const TABS = [
   ['assistindo', 'Assistindo'],
   ['quero', 'Quero assistir'],
-  ['assistido', 'Assistidos'],
+  ['assistido', 'Já vi'],
   ['abandonei', 'Abandonei'],
   ['fav', 'Favoritos'],
 ]
