@@ -322,3 +322,11 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .hcard .card { width: 100%; }
 .minicheck { position: absolute; top: 6px; left: 6px; z-index: 2; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.55); background: rgba(0,0,0,.6); color: #fff; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
 .minicheck:active { background: var(--ok); border-color: var(--ok); color: #06140c; }
+.custom { margin: 8px 0 4px; }
+.custlist { list-style: none; padding: 0; margin: 8px 0 12px; }
+.custlist li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.custlist li.off .grow { color: var(--muted); text-decoration: line-through; }
+.arrows { display: flex; flex-direction: column; gap: 2px; }
+.arrows button { width: 30px; height: 20px; border: 1px solid var(--line); background: var(--surface2); border-radius: 6px; font-size: 9px; color: var(--muted); padding: 0; }
+.arrows button:disabled { opacity: .3; }
+.custlist .switch { border: 1px solid var(--line); }

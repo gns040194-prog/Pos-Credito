@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
+import HomeCustomizer, { loadPrefs, savePrefs } from '../components/HomeCustomizer'
 import { Link } from 'react-router-dom'
 import { Row, Card, Icon, BELL, Avatar } from '../components/ui'
 import { GENRES, fetchList } from '../tmdb'
@@ -47,6 +48,60 @@ export default function Home() {
   }
   const offline = tr.error && pm.error
 
+  // O que você já viu (ou abandonou) não aparece nas fileiras do Início
+  const fresh = (list, type) => (list || []).filter((it) => {
+    const st = titles[`${it.media_type || type}:${it.id ?? it.tmdb_id}`]?.status
+    return st !== 'assistido' && st !== 'abandonei'
+  })
+  const [prefs, setPrefs] = useState(loadPrefs)
+  const [editing, setEditing] = useState(false)
+
+  const SECTIONS = {
+    continuar: watching.length > 0 && (
+      <section className="row">
+        <h2>Continuar assistindo</h2>
+        <div className="hscroll">
+          {watching.map((t) => {
+            const n = Object.keys(episodes[t.tmdb_id] || {}).length
+            return <Card key={t.key} it={t} type={t.media_type}
+              progress={t.media_type === 'tv' && t.total_episodes ? n / t.total_episodes : null} />
+          })}
+        </div>
+      </section>
+    ),
+    novidades: <Row title="Novidades das suas séries" items={tw.data?.news} type="tv" note={(it) => it.note} />,
+    proximos: <Row title="Próximos episódios das suas séries" items={tw.data?.upcoming} type="tv" note={(it) => it.note} />,
+    sugeridos: <Row title="Sugeridos para você" items={fresh(sg.data)} loading={sg.loading && !sg.data} more="/explorar/sugeridos" note={(it) => it.reason} />,
+    nota: <RateStrip />,
+    indicados: recs.length > 0 && (
+      <section className="row">
+        <h2>Indicados para você</h2>
+        <div className="hscroll">
+          {recs.map((t) => (
+            <div key={t.media_type + t.tmdb_id} className="recard">
+              <Card it={t} type={t.media_type} note={fromText(t.from_names)} />
+              <button className="x" aria-label={`Dispensar ${t.title}`} onClick={() => dismiss(t)}>×</button>
+            </div>
+          ))}
+        </div>
+      </section>
+    ),
+    bolha: bt.data?.length > 0 && (
+      <section className="row">
+        <h2>Bem avaliados pela sua bolha</h2>
+        <div className="hscroll">
+          {bt.data.map((t) => <Card key={t.media_type + t.tmdb_id} it={t} type={t.media_type} badge={`★ ${fmtAvg(t.avg_rating)}`} note={reasonText(t)} />)}
+        </div>
+      </section>
+    ),
+    'em-alta': !offline && <Row title="Em alta na semana" items={fresh(tr.data?.results)} loading={tr.loading} more="/explorar/em-alta" />,
+    'lancamentos-filmes': !offline && <Row title="Filmes em lançamento" items={fresh(lf.data?.results, 'movie')} type="movie" loading={lf.loading} more="/explorar/lancamentos-filmes" />,
+    'lancamentos-series': !offline && <Row title="Séries com episódios novos" items={fresh(ls.data?.results, 'tv')} type="tv" loading={ls.loading} more="/explorar/lancamentos-series" />,
+    filmes: !offline && <Row title="Filmes populares" items={fresh(pm.data?.results, 'movie')} type="movie" loading={pm.loading} more="/explorar/filmes" />,
+    series: !offline && <Row title="Séries populares" items={fresh(pt.data?.results, 'tv')} type="tv" loading={pt.loading} more="/explorar/series" />,
+    animes: !offline && <Row title="Animes populares" items={fresh(pa.data?.results, 'tv')} type="tv" loading={pa.loading} more="/explorar/animes" />,
+  }
+
   return (
     <div className="page">
       <header className="top brand">
@@ -58,55 +113,10 @@ export default function Home() {
         </Link>
         <Link to="/perfil" className="me" aria-label="Perfil e seus números"><Avatar id={myId() || ''} name={myName} size={40} /></Link>
       </header>
-      {watching.length > 0 && (
-        <section className="row">
-          <h2>Continuar assistindo</h2>
-          <div className="hscroll">
-            {watching.map((t) => {
-              const n = Object.keys(episodes[t.tmdb_id] || {}).length
-              return <Card key={t.key} it={t} type={t.media_type}
-                progress={t.media_type === 'tv' && t.total_episodes ? n / t.total_episodes : null} />
-            })}
-          </div>
-        </section>
-      )}
-      <Row title="Novidades das suas séries" items={tw.data?.news} type="tv" note={(it) => it.note} />
-      <Row title="Próximos episódios das suas séries" items={tw.data?.upcoming} type="tv" note={(it) => it.note} />
-      <Row title="Sugeridos para você" items={sg.data} loading={sg.loading && !sg.data} more="/explorar/sugeridos" note={(it) => it.reason} />
-      <RateStrip />
-      {recs.length > 0 && (
-        <section className="row">
-          <h2>Indicados para você</h2>
-          <div className="hscroll">
-            {recs.map((t) => (
-              <div key={t.media_type + t.tmdb_id} className="recard">
-                <Card it={t} type={t.media_type} note={fromText(t.from_names)} />
-                <button className="x" aria-label={`Dispensar ${t.title}`} onClick={() => dismiss(t)}>×</button>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-      {bt.data?.length > 0 && (
-        <section className="row">
-          <h2>Bem avaliados pela sua bolha</h2>
-          <div className="hscroll">
-            {bt.data.map((t) => <Card key={t.media_type + t.tmdb_id} it={t} type={t.media_type} badge={`★ ${fmtAvg(t.avg_rating)}`} note={reasonText(t)} />)}
-          </div>
-        </section>
-      )}
-      {offline ? (
-        <div className="empty"><p>Sem conexão. Sua lista continua disponível em “Minha lista”.</p></div>
-      ) : (
-        <>
-          <Row title="Em alta na semana" items={tr.data?.results} loading={tr.loading} more="/explorar/em-alta" />
-          <Row title="Filmes em lançamento" items={lf.data?.results} type="movie" loading={lf.loading} more="/explorar/lancamentos-filmes" />
-          <Row title="Séries com episódios novos" items={ls.data?.results} type="tv" loading={ls.loading} more="/explorar/lancamentos-series" />
-          <Row title="Filmes populares" items={pm.data?.results} type="movie" loading={pm.loading} more="/explorar/filmes" />
-          <Row title="Séries populares" items={pt.data?.results} type="tv" loading={pt.loading} more="/explorar/series" />
-          <Row title="Animes populares" items={pa.data?.results} type="tv" loading={pa.loading} more="/explorar/animes" />
-        </>
-      )}
+      {prefs.order.filter((id) => !prefs.hidden.includes(id)).map((id) => <Fragment key={id}>{SECTIONS[id]}</Fragment>)}
+      {offline && <div className="empty"><p>Sem conexão. Sua lista continua disponível em “Minha lista”.</p></div>}
+      <button className="btn wide ghost custom" onClick={() => setEditing(true)}>⚙️ Personalizar início</button>
+      {editing && <HomeCustomizer prefs={prefs} onChange={(p) => { setPrefs(p); savePrefs(p) }} onClose={() => setEditing(false)} />}
     </div>
   )
 }
