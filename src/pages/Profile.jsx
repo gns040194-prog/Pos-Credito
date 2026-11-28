@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../supabase'
 import PushToggle from '../components/PushToggle'
@@ -36,7 +36,12 @@ export default function Profile({ user }) {
   const [nick, setNick] = useState('')
   const [bubbleOpen, setBubbleOpen] = useState(false)
   const [cityOpen, setCityOpen] = useState(false)
-  const city = getCity()
+  const [city, setCityState] = useState(getCity)
+  useEffect(() => {
+    const f = () => { setCityState(getCity()); setSpoiler(spoilerProtection()) }
+    window.addEventListener('poscredito:cidade', f); window.addEventListener('poscredito:spoiler', f)
+    return () => { window.removeEventListener('poscredito:cidade', f); window.removeEventListener('poscredito:spoiler', f) }
+  }, [])
   const [spoiler, setSpoiler] = useState(spoilerProtection)
 
   async function saveNick(e) {

@@ -1,8 +1,8 @@
 // Cinemas (via função "cinemas" no Supabase, que consulta o Ingresso.com)
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config'
+import { getSetting, setSetting } from './store'
 
 const FN = `${SUPABASE_URL}/functions/v1/cinemas`
-const K_CITY = 'poscredito:cidade'
 const mem = new Map()
 
 async function call(params) {
@@ -13,11 +13,9 @@ async function call(params) {
   return r.json()
 }
 
-export function getCity() {
-  try { return JSON.parse(localStorage.getItem(K_CITY) || 'null') } catch { return null }
-}
+export function getCity() { return getSetting('cidade') || null }
 export function setCity(c) {
-  try { localStorage.setItem(K_CITY, JSON.stringify(c)) } catch { /* ignora */ }
+  setSetting('cidade', c)
   window.dispatchEvent(new Event('poscredito:cidade'))
 }
 

@@ -1,6 +1,7 @@
 // Personalizar o Início: mostrar/esconder e reordenar as fileiras (salvo no aparelho)
 import { useRef, useState } from 'react'
 import { CATEGORIES } from '../tmdb'
+import { getSetting, setSetting } from '../store'
 export const HOME_SECTIONS = [
   ['continuar', 'Continuar assistindo'],
   ['quero', 'Quero assistir'],
@@ -21,12 +22,11 @@ export const HOME_SECTIONS = [
   ['animes', 'Animes populares'],
   ...CATEGORIES.map((c) => [`cat:${c.key}`, `Categoria: ${c.name}`]),
 ]
-const K = 'poscredito:inicio'
 const ids = HOME_SECTIONS.map(([id]) => id)
 
 export function loadPrefs() {
   try {
-    const p = JSON.parse(localStorage.getItem(K) || 'null')
+    const p = getSetting('inicio')
     if (p?.order) {
       // inclui fileiras novas que surgirem em versões futuras
       const order = p.order.filter((id) => ids.includes(id))
@@ -45,7 +45,7 @@ export function loadPrefs() {
 }
 const defaults = () => ({ order: ids, hidden: ids.filter((id) => id.startsWith('cat:')) })
 export function savePrefs(p) {
-  try { localStorage.setItem(K, JSON.stringify(p)) } catch { /* ignora */ }
+  setSetting('inicio', p)
   window.dispatchEvent(new Event('poscredito:inicio'))
 }
 

@@ -193,7 +193,11 @@ async function flush() {
   while (state.outbox.length) {
     const op = state.outbox[0]
     let error
-    if (op.t === 'list' || op.t === 'unlist' || op.t === 'listAdd' || op.t === 'listRemove') {
+    if (op.t === 'settings') {
+      const r = await supabase.from('user_settings').upsert({ user_id: uid, settings: settingsNow(), updated_at: new Date().toISOString() })
+      if (r.error && isNetErr(r.error)) error = r.error
+      else if (r.error) console.warn('configurações', r.error) // tabela ainda não criada: fica no aparelho
+    } else if (op.t === 'list' || op.t === 'unlist' || op.t === 'listAdd' || op.t === 'listRemove') {
       const r = op.t === 'list' ? await supabase.from('user_lists').upsert({ ...op.l, user_id: uid })
         : op.t === 'unlist' ? await supabase.from('user_lists').delete().eq('user_id', uid).eq('id', op.id)
         : op.t === 'listAdd' ? await supabase.from('user_list_items').upsert({ ...op.it, user_id: uid })
@@ -329,6 +333,12 @@ async function pullSocial() {
     for (const it of LI.data) (listItems[it.list_id] ||= {})[`${it.media_type}:${it.tmdb_id}`] = it
     state = { ...state, lists, listItems }
   }
+  const S = await supabase.from('user_settings').select('settings, updated_at').eq('user_id', uid).maybeSingle()
+  if (!S.error && !state.outbox.some((o) => o.t === 'settings')) {
+    const local = settingsNow()
+    if (S.data && new Date(S.data.updated_at).getTime() > (local.at || 0)) applyRemoteSettings(S.data.settings, new Date(S.data.updated_at).getTime())
+    else if (!S.data && Object.keys(local).some((k) => k !== 'at')) { enqueue({ t: 'settings' }); persist() } // primeira vez: envia o que já está no aparelho
+  }
   const f = await supabase.from('favorite_people').select('kind, ref, name, photo').eq('user_id', uid)
   const favs = f.error ? state.favs : Object.fromEntries(f.data.map((x) => [`${x.kind}:${x.ref}`, x]))
   set({ ...state, groups, notifs: n.data, names, favs: state.outbox.some((o) => o.t === 'fav' || o.t === 'unfav') ? state.favs : favs })
@@ -346,6 +356,38 @@ export function toggleFav(f) {
   sync()
   return !!favs[k]
 }
+// ---------- Configurações sincronizadas (cidade, Início, spoiler) ----------
+const K_SET = 'poscredito:config'
+const OLD_KEYS = { cidade: 'poscredito:cidade', inicio: 'poscredito:inicio', spoiler: 'poscredito:spoiler' }
+function settingsNow() {
+  let s = null
+  try { s = JSON.parse(localStorage.getItem(K_SET) || 'null') } catch { /* ignora */ }
+  if (!s) {
+    // migra o que estava salvo só no aparelho
+    s = { at: 0 }
+    try {
+      const c = localStorage.getItem(OLD_KEYS.cidade); if (c) s.cidade = JSON.parse(c)
+      const i = localStorage.getItem(OLD_KEYS.inicio); if (i) s.inicio = JSON.parse(i)
+      const sp = localStorage.getItem(OLD_KEYS.spoiler); if (sp != null) s.spoiler = sp !== '0'
+      localStorage.setItem(K_SET, JSON.stringify(s))
+    } catch { /* ignora */ }
+  }
+  return s
+}
+function applyRemoteSettings(remote, at) {
+  try { localStorage.setItem(K_SET, JSON.stringify({ ...remote, at })) } catch { /* ignora */ }
+  ;['poscredito:cidade', 'poscredito:inicio', 'poscredito:spoiler'].forEach((e) => window.dispatchEvent(new Event(e)))
+}
+export function getSetting(key) { return settingsNow()[key] }
+export function setSetting(key, value) {
+  const s = { ...settingsNow(), [key]: value, at: Date.now() }
+  try { localStorage.setItem(K_SET, JSON.stringify(s)) } catch { /* ignora */ }
+  if (uid) {
+    if (!state.outbox.some((o) => o.t === 'settings')) enqueue({ t: 'settings' })
+    persist(); sync()
+  }
+}
+
 // ---------- Listas personalizadas ----------
 const newId = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16) }))
 export function createList(name, emoji = null) {

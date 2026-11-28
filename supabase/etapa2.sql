@@ -9,3 +9,8 @@ create policy "dono" on public.user_lists for all to authenticated using (auth.u
 drop policy if exists "dono" on public.user_list_items;
 create policy "dono" on public.user_list_items for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id and exists (select 1 from public.user_lists l where l.id = list_id and l.user_id = auth.uid()));
 grant select, insert, update, delete on public.user_lists, public.user_list_items to authenticated;
+create table if not exists public.user_settings (user_id uuid primary key default auth.uid() references auth.users on delete cascade, settings jsonb not null default '{}'::jsonb, updated_at timestamptz not null default now());
+alter table public.user_settings enable row level security;
+drop policy if exists "dono" on public.user_settings;
+create policy "dono" on public.user_settings for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+grant select, insert, update, delete on public.user_settings to authenticated;
