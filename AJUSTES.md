@@ -8,7 +8,6 @@
 ## Ideias adiadas
 - [ ] Notificação no celular quando sair **episódio novo** ou quando uma série for **renovada/cancelada**
   (precisa de uma tarefa automática diária no Supabase).
-- [ ] Revisar o layout da **página dos filmes** (hoje segue o mesmo da série, sem episódios).
 - [ ] Gerar **.apk** para instalar como app Android e, no futuro, publicar na **Google Play**.
 - [ ] **Importar histórico** de outros apps (TV Time, Letterboxd).
 - [ ] Barra de busca no topo do Início (atalho para a Busca).
@@ -20,6 +19,7 @@
 - [ ] Publicar o login do Google para qualquer pessoa (logo, política de privacidade e verificação do Google).
 
 ## Feito recentemente
+- [x] Página dos filmes: Quero assistir/Já vi, classificação indicativa, estreia no Brasil, diretor, trailer, onde assistir no alto, sinopse com "ler mais" e coleção/franquia.
 - [x] Perfil novo com "Seus números" dentro; bolinha do perfil no topo do Início; menu com Início, Buscar e Minha lista.
 - [x] Voltar de um título mantém a lista e a posição da rolagem.
 - [x] Busca nova: categorias, filtros de tipo/categoria/época, "Já vi" nas capas, rolagem infinita.

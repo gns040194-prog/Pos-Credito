@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { details, season as fetchSeason, img, titleOf, yearOf, isAnime } from '../tmdb'
+import { details, season as fetchSeason, img, titleOf, yearOf, isAnime, brRelease, trailerOf } from '../tmdb'
+import Collection from '../components/Collection'
 import { useAsync } from '../useAsync'
 import { useStore, updateTitle, removeTitle, setEpisodes, setMeta } from '../store'
 import { useGroupProgress, TogetherLine } from '../components/Together'
@@ -37,6 +38,7 @@ export default function Details() {
   const [sheet, setSheet] = useState(false)
   const [menu, setMenu] = useState(false)
   const [noteOpen, setNoteOpen] = useState(false)
+  const [moreSyn, setMoreSyn] = useState(false)
   const { progress } = useGroupProgress(type === 'tv' ? id : 0)
   useEffect(() => {
     if (q.data && row && !row.genre_ids) setMeta(row.key, { genre_ids: (q.data.genres || []).map((g) => g.id), anime: isAnime(q.data) })
@@ -52,6 +54,22 @@ export default function Details() {
   const total = d?.number_of_episodes || row?.total_episodes
   const seasons = (d?.seasons || []).filter((s) => s.season_number > 0).concat((d?.seasons || []).filter((s) => s.season_number === 0))
   const prov = d?.['watch/providers']?.results?.BR
+  const trailer = type === 'movie' && d ? trailerOf(d) : null
+
+  const provBox = prov && (prov.flatrate || prov.rent || prov.buy) ? (
+        <section className="box">
+          <h2>Onde assistir no Brasil</h2>
+          {[['flatrate', 'Streaming'], ['rent', 'Alugar'], ['buy', 'Comprar']].map(([k, l]) => prov[k] && (
+            <div key={k} className="prov">
+              <span className="muted sm">{l}</span>
+              <div className="provlogos">
+                {prov[k].map((p) => <img key={p.provider_id} src={img(p.logo_path, 'w92')} alt={p.provider_name} title={p.provider_name} />)}
+              </div>
+            </div>
+          ))}
+          <p className="muted xs">Dados de disponibilidade: JustWatch</p>
+        </section>
+  ) : null
 
   async function markSeasons(list, on) {
     setBusy(on ? 'Marcando…' : 'Desmarcando…')
@@ -98,6 +116,21 @@ export default function Details() {
             </p>
           )}
           {d?.genres?.length > 0 && <p className="muted sm">{d.genres.map((g) => g.name).join(', ')}</p>}
+          {type === 'movie' && d && (() => {
+            const dir = (d.credits?.crew || []).filter((c) => c.job === 'Director').map((c) => c.name).slice(0, 2).join(', ')
+            const { cert, date } = brRelease(d)
+            return (
+              <>
+                {dir && <p className="muted sm">Direção: {dir}</p>}
+                {(cert || date) && (
+                  <p className="sm certrow">
+                    {cert && <span className={`cert c-${cert}`} title="Classificação indicativa">{cert}</span>}
+                    {date && <span className="muted">{date > new Date().toISOString().slice(0, 10) ? 'Estreia' : 'Estreou'} no Brasil em {new Date(date + 'T12:00').toLocaleDateString('pt-BR')}</span>}
+                  </p>
+                )}
+              </>
+            )
+          })()}
           {d?.vote_count > 0 && <p className="sm">TMDB ★ {d.vote_average.toFixed(1).replace('.', ',')} <span className="muted">({d.vote_count} votos)</span></p>}
           {d && <BubbleLine info={info} />}
           {type === 'tv' && d?.status && <span className={`tvstatus s-${d.status.replace(/\s/g, '')}`}>{STATUS_PT[d.status] || d.status}</span>}
@@ -105,11 +138,16 @@ export default function Details() {
       </div>
 
       <div className="statusgrid">
-        {STATUS.map((st) => (
+        {STATUS.filter((st) => type === 'tv' || st.id === 'quero' || st.id === 'assistido' || row?.status === st.id).map((st) => (
           <button key={st.id} className={`chip ${row?.status === st.id ? 'on' : ''}`}
             onClick={() => upd({ status: row?.status === st.id ? null : st.id })}>{st.label}</button>
         ))}
       </div>
+
+      {trailer && (
+        <a className="btn wide trailer" href={trailer} target="_blank" rel="noreferrer">▶ Ver trailer</a>
+      )}
+      {type === 'movie' && provBox}
 
       {(row?.status === 'assistido' || row?.status === 'abandonei' || row?.rating || row?.notes) && (
         <section className="box rated">
@@ -186,22 +224,16 @@ export default function Details() {
         </section>
       )}
 
-      {d?.overview && <section className="box"><h2>Sinopse</h2><p>{d.overview}</p></section>}
-
-      {prov && (prov.flatrate || prov.rent || prov.buy) && (
+      {d?.overview && (
         <section className="box">
-          <h2>Onde assistir no Brasil</h2>
-          {[['flatrate', 'Streaming'], ['rent', 'Alugar'], ['buy', 'Comprar']].map(([k, l]) => prov[k] && (
-            <div key={k} className="prov">
-              <span className="muted sm">{l}</span>
-              <div className="provlogos">
-                {prov[k].map((p) => <img key={p.provider_id} src={img(p.logo_path, 'w92')} alt={p.provider_name} title={p.provider_name} />)}
-              </div>
-            </div>
-          ))}
-          <p className="muted xs">Dados de disponibilidade: JustWatch</p>
+          <h2>Sinopse</h2>
+          <p className={moreSyn ? '' : 'clamp'}>{d.overview}</p>
+          {d.overview.length > 220 && <button className="link" onClick={() => setMoreSyn(!moreSyn)}>{moreSyn ? 'ler menos' : 'ler mais'}</button>}
         </section>
       )}
+      {type === 'movie' && d?.belongs_to_collection && <Collection col={d.belongs_to_collection} currentId={d.id} />}
+
+      {type === 'tv' && provBox}
 
       {d?.credits?.cast?.length > 0 && (
         <section className="box">

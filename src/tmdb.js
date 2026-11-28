@@ -33,7 +33,27 @@ export const searchMulti = (query, page = 1) =>
 export const trending = () => tmdb('/trending/all/week')
 export const popular = (type) => tmdb(`/${type}/popular`, { region: 'BR' })
 export const details = (type, id) =>
-  tmdb(`/${type}/${id}`, { append_to_response: 'credits,watch/providers' + (type === 'tv' ? '' : ',release_dates') })
+  tmdb(`/${type}/${id}`, {
+    append_to_response: 'credits,watch/providers' + (type === 'tv' ? '' : ',release_dates,videos'),
+    ...(type === 'tv' ? {} : { include_video_language: 'pt,en,null' }),
+  })
+export const collection = (id) => tmdb(`/collection/${id}`)
+
+/** Classificação indicativa e estreia no Brasil */
+export function brRelease(d) {
+  const br = d.release_dates?.results?.find((r) => r.iso_3166_1 === 'BR')?.release_dates || []
+  const cert = br.find((r) => r.certification)?.certification || null
+  const theatrical = br.find((r) => r.type === 3) || br.find((r) => r.type === 2) || br.find((r) => r.type === 4) || br[0]
+  return { cert, date: theatrical?.release_date?.slice(0, 10) || null }
+}
+
+/** Melhor trailer do YouTube (prefere português) */
+export function trailerOf(d) {
+  const v = (d.videos?.results || []).filter((x) => x.site === 'YouTube' && (x.type === 'Trailer' || x.type === 'Teaser'))
+  const pick = v.find((x) => x.iso_639_1 === 'pt' && x.type === 'Trailer') || v.find((x) => x.iso_639_1 === 'pt') ||
+    v.find((x) => x.type === 'Trailer' && x.official) || v.find((x) => x.type === 'Trailer') || v[0]
+  return pick ? `https://www.youtube.com/watch?v=${pick.key}` : null
+}
 export const season = (id, n) => tmdb(`/tv/${id}/season/${n}`)
 
 // Anime = animação de origem japonesa
