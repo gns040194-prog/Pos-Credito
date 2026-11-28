@@ -36,10 +36,11 @@ async function vapid() {
 }
 
 function message(n: Record<string, any>, who: string) {
+  if (n.kind === 'rec_watched') return `${who} assistiu, e foi você quem indicou 🍿`
   if (n.kind === 'episodes') return `${who} marcou ${n.count} episódio${n.count > 1 ? 's' : ''} para você — toque para conferir`
   if (n.kind === 'movie') return `${who} marcou o filme como assistido para você`
   if (n.kind === 'joined') return `${who} entrou no Assistir junto`
-  return 'Novo aviso'
+  return n.message || 'Novo aviso'
 }
 
 Deno.serve(async (req) => {

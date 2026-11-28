@@ -47,3 +47,17 @@ export async function removeFromBubble(other) {
 
 export const shareUrl = (sid) => `${location.origin}${location.pathname}#/indicacao/${sid}`
 export const fmtAvg = (n) => Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+
+export async function myRecommendations() {
+  const { data, error } = await supabase.rpc('my_recommendations')
+  if (error) throw error
+  return data
+}
+
+export async function dismissRecommendation(type, id) {
+  const { error } = await supabase.rpc('dismiss_recommendation', { p_media: type, p_tmdb: Number(id) })
+  if (error) throw error
+}
+
+export const fromText = (names) =>
+  !names?.length ? '' : names.length === 1 ? `Indicado por ${names[0]}` : `Indicado por ${names[0]} e mais ${names.length - 1}`

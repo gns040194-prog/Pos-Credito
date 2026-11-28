@@ -1,9 +1,9 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Row, Card, Icon, BELL } from '../components/ui'
 import { trending, popular, popularAnime, GENRES } from '../tmdb'
 import { useAsync } from '../useAsync'
-import { bubbleTop, fmtAvg } from '../bubble'
+import { bubbleTop, fmtAvg, myRecommendations, dismissRecommendation, fromText } from '../bubble'
 import { useStore, useUnread } from '../store'
 
 const reasonText = (t) =>
@@ -23,6 +23,18 @@ export default function Home() {
   const pt = useAsync(() => popular('tv'), [])
   const pa = useAsync(() => popularAnime(), [])
   const bt = useAsync(() => bubbleTop(), [])
+  const rec = useAsync(() => myRecommendations(), [])
+  const [hidden, setHidden] = useState(() => new Set())
+  const recs = (rec.data || []).filter((t) => {
+    const k = `${t.media_type}:${t.tmdb_id}`
+    const st = titles[k]?.status
+    return !hidden.has(k) && st !== 'assistido' && st !== 'abandonei'
+  })
+  async function dismiss(t) {
+    const k = `${t.media_type}:${t.tmdb_id}`
+    setHidden((h) => new Set(h).add(k))
+    try { await dismissRecommendation(t.media_type, t.tmdb_id) } catch { setHidden((h) => { const n = new Set(h); n.delete(k); return n }) }
+  }
   const offline = tr.error && pm.error
 
   return (
@@ -44,6 +56,19 @@ export default function Home() {
               return <Card key={t.key} it={t} type={t.media_type}
                 progress={t.media_type === 'tv' && t.total_episodes ? n / t.total_episodes : null} />
             })}
+          </div>
+        </section>
+      )}
+      {recs.length > 0 && (
+        <section className="row">
+          <h2>Indicados para você</h2>
+          <div className="hscroll">
+            {recs.map((t) => (
+              <div key={t.media_type + t.tmdb_id} className="recard">
+                <Card it={t} type={t.media_type} note={fromText(t.from_names)} />
+                <button className="x" aria-label={`Dispensar ${t.title}`} onClick={() => dismiss(t)}>×</button>
+              </div>
+            ))}
           </div>
         </section>
       )}
