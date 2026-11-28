@@ -14,7 +14,10 @@ const ago = (iso) => {
   return d < 7 ? `há ${d} dia${d > 1 ? 's' : ''}` : new Date(iso).toLocaleDateString('pt-BR')
 }
 
+const SERIES = { new_episode: '📺', new_season: '🎉', show_ended: '🏁', show_canceled: '✖️' }
+
 function text(n) {
+  if (SERIES[n.kind]) return <><b>{n.title}</b> — {n.message}</>
   const who = displayName(n.actor_id)
   if (n.kind === 'episodes') return <><b>{who}</b> marcou {n.count} episódio{n.count > 1 ? 's' : ''} de <b>{n.title}</b> para você</>
   if (n.kind === 'movie') return <><b>{who}</b> marcou <b>{n.title}</b> como “Já vi” para você</>
@@ -44,7 +47,7 @@ export default function Notifications() {
         {notifs.map((n) => (
           <li key={n.id} className={n.read_at ? '' : 'new'}>
             <Link to={`/t/${n.media_type}/${n.tmdb_id}`}>
-              <Avatar id={n.actor_id || ''} name={displayName(n.actor_id)} size={34} />
+              {SERIES[n.kind] ? <span className="sysav" aria-hidden="true">{SERIES[n.kind]}</span> : <Avatar id={n.actor_id || ''} name={displayName(n.actor_id)} size={34} />}
               <div className="grow">
                 <span className="sm">{text(n)}</span>
                 <span className="muted xs">{ago(n.created_at)}{n.kind === 'episodes' ? ' · toque para conferir e desmarcar se não viu' : ''}</span>

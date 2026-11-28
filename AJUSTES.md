@@ -1,13 +1,11 @@
 # Lista de ajustes do Pós-Crédito
 
 ## Para fazer
-- [ ] **Atualizar a função `push` no Supabase**: o texto da notificação de filme passa de "assistido" para "Já vi".
+- [ ] **Atualizar a função `push` no Supabase** (texto "Já vi", aviso de indicação assistida e avisos de séries).
   Supabase → Edge Functions → push → Code → colar o código de `supabase/functions/push/index.ts` → Deploy
   (depois conferir se "Verify JWT" continua desligado).
 
 ## Ideias adiadas
-- [ ] Notificação no celular quando sair **episódio novo** ou quando uma série for **renovada/cancelada**
-  (precisa de uma tarefa automática diária no Supabase).
 - [ ] Gerar **.apk** para instalar como app Android e, no futuro, publicar na **Google Play**.
 - [ ] Importar do **TV Time** (precisa de um arquivo de exemplo do export deles para acertar o formato).
 - [ ] Barra de busca no topo do Início (atalho para a Busca).
@@ -19,6 +17,7 @@
 - [ ] Publicar o login do Google para qualquer pessoa (logo, política de privacidade e verificação do Google).
 
 ## Feito recentemente
+- [x] Avisos diários de séries (7h): episódio novo hoje, temporada nova, cancelada/finalizada — função `series` + `series-diaria.sql`.
 - [x] Cinemas: fileira "Em cartaz nos cinemas" e redes que passam o filme na sua cidade (via função "cinemas" e Ingresso.com).
 - [x] Personalizar início com arrastar e soltar; botões fixos.
 - [x] Importar de outro app: IMDb (notas, watchlist e episódios), Letterboxd (.zip) e Netflix (histórico, com episódios), com tela de conferência.

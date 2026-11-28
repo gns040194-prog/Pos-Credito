@@ -36,6 +36,7 @@ async function vapid() {
 }
 
 function message(n: Record<string, any>, who: string) {
+  if (['new_episode', 'new_season', 'show_ended', 'show_canceled'].includes(n.kind)) return n.message
   if (n.kind === 'rec_watched') return `${who} assistiu, e foi você quem indicou 🍿`
   if (n.kind === 'episodes') return `${who} marcou ${n.count} episódio${n.count > 1 ? 's' : ''} para você — toque para conferir`
   if (n.kind === 'movie') return `${who} marcou o filme como “Já vi” para você`
@@ -59,7 +60,7 @@ Deno.serve(async (req) => {
     const payload = JSON.stringify({
       title: n.title || 'Pós-Crédito',
       body: message(n, p?.nickname || 'Alguém'),
-      tag: `pc-${n.group_id}-${n.kind}`,
+      tag: `pc-${n.group_id || n.tmdb_id}-${n.kind}`,
       url: `${APP_URL}#/t/${n.media_type}/${n.tmdb_id}`,
     })
     webpush.setVapidDetails(APP_URL, pub, priv)

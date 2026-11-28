@@ -1,0 +1,10 @@
+create table if not exists public.show_state (show_id integer primary key, status text, next_season integer, notified_ep text, updated_at timestamptz not null default now());
+alter table public.show_state enable row level security;
+revoke all on public.show_state from anon, authenticated;
+grant all on public.show_state to service_role;
+grant select on public.user_titles, public.app_secrets to service_role;
+grant select, insert on public.notifications to service_role;
+insert into public.app_secrets (name, value) values ('cron_key', gen_random_uuid()::text) on conflict (name) do nothing;
+create extension if not exists pg_cron;
+select cron.unschedule('series-diaria') where exists (select 1 from cron.job where jobname = 'series-diaria');
+select cron.schedule('series-diaria', '0 10 * * *', $$ select net.http_post(url := 'https://nkbhczojcednyzczbbkv.supabase.co/functions/v1/series', body := '{}'::jsonb, headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-key', (select value from public.app_secrets where name = 'cron_key'))) $$);
