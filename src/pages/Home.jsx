@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Row, Card, Icon, BELL } from '../components/ui'
 import { trending, popular, popularAnime } from '../tmdb'
 import { useAsync } from '../useAsync'
+import { bubbleTop, fmtAvg } from '../bubble'
 import { useStore, useUnread } from '../store'
 
 export default function Home() {
@@ -17,6 +18,7 @@ export default function Home() {
   const pm = useAsync(() => popular('movie'), [])
   const pt = useAsync(() => popular('tv'), [])
   const pa = useAsync(() => popularAnime(), [])
+  const bt = useAsync(() => bubbleTop(), [])
   const offline = tr.error && pm.error
 
   return (
@@ -38,6 +40,14 @@ export default function Home() {
               return <Card key={t.key} it={t} type={t.media_type}
                 progress={t.media_type === 'tv' && t.total_episodes ? n / t.total_episodes : null} />
             })}
+          </div>
+        </section>
+      )}
+      {bt.data?.length > 0 && (
+        <section className="row">
+          <h2>Bem avaliados pela sua bolha</h2>
+          <div className="hscroll">
+            {bt.data.map((t) => <Card key={t.media_type + t.tmdb_id} it={t} type={t.media_type} badge={`★ ${fmtAvg(t.avg_rating)}`} />)}
           </div>
         </section>
       )}

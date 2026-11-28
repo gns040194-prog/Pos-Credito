@@ -174,3 +174,6 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .nickform { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
 .nickform input { flex: 1; min-width: 0; height: 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface2); padding: 0 12px; font-size: 16px; }
 .pushbanner { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 12px; }
+.bubble .between { align-items: center; margin-bottom: 6px; }
+.bstats { display: flex; flex-direction: column; gap: 4px; }
+.bavg { font-size: 18px; font-weight: 700; color: #f5c451; }

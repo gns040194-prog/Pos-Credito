@@ -1,5 +1,6 @@
 import { supabase } from '../supabase'
 import PushToggle from '../components/PushToggle'
+import BubbleSettings from '../components/BubbleSettings'
 import { disablePush } from '../push'
 import { useState } from 'react'
 import { useStore, useSyncStatus, sync, getState, setNickname } from '../store'
@@ -54,6 +55,7 @@ export default function Profile({ user }) {
         </form>
       </section>
       <PushToggle />
+      <BubbleSettings />
       <section className="box">
         <h2>Sincronização</h2>
         <p className="sm">

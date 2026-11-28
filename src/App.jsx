@@ -14,18 +14,19 @@ import Stats from './pages/Stats'
 import Profile from './pages/Profile'
 import Notifications from './pages/Notifications'
 import Invite from './pages/Invite'
+import Recommendation from './pages/Recommendation'
 
 // Guarda o convite aberto antes do login (o login com Google perde o # do endereço)
 const INV = 'poscredito:convite'
-const m = location.hash.match(/#\/convite\/([0-9a-f-]{36})/i)
-if (m) try { localStorage.setItem(INV, m[1]) } catch { /* ignora */ }
+const m = location.hash.match(/#\/(convite|indicacao)\/([0-9a-f-]{36})/i)
+if (m) try { localStorage.setItem(INV, `${m[1]}/${m[2]}`) } catch { /* ignora */ }
 
 function PendingInvite() {
   const nav = useNavigate()
   useEffect(() => {
     let gid = null
     try { gid = localStorage.getItem(INV); localStorage.removeItem(INV) } catch { /* ignora */ }
-    if (gid && !location.hash.includes(gid)) nav(`/convite/${gid}`)
+    if (gid && !location.hash.includes(gid.split('/').pop())) nav(`/${gid.includes('/') ? gid : `convite/${gid}`}`)
   }, [nav])
   return null
 }
@@ -85,6 +86,7 @@ export default function App() {
           <Route path="/t/:type/:id" element={<Details />} />
           <Route path="/avisos" element={<Notifications />} />
           <Route path="/convite/:gid" element={<Invite />} />
+          <Route path="/indicacao/:sid" element={<Recommendation />} />
           <Route path="/t/tv/:id/temporada/:n" element={<Season />} />
         </Routes>
       </main>

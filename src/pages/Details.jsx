@@ -4,6 +4,7 @@ import { details, season as fetchSeason, img, titleOf, yearOf } from '../tmdb'
 import { useAsync } from '../useAsync'
 import { useStore, updateTitle, removeTitle, setEpisodes } from '../store'
 import Together, { useGroupProgress } from '../components/Together'
+import Bubble from '../components/Bubble'
 import { STATUS, Stars, Icon, HEART, BACK, CHECK, Spinner, ErrorBox, Poster } from '../components/ui'
 
 const today = () => new Date().toISOString().slice(0, 10)
@@ -94,6 +95,7 @@ export default function Details() {
         )}
       </section>
 
+      {d && <Bubble info={info} />}
       {d && <Together info={info} progress={progress} />}
 
       {type === 'tv' && (
