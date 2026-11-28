@@ -33,8 +33,6 @@ export function BottomNav() {
     ['/', 'Início', I.home],
     ['/buscar', 'Buscar', I.search],
     ['/lista', 'Minha lista', I.list],
-    ['/stats', 'Números', I.stats],
-    ['/perfil', 'Perfil', I.user],
   ]
   return (
     <nav className="bottomnav">

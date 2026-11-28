@@ -6,7 +6,7 @@ const fmtH = (min) => {
   return d >= 2 ? `${d} dias e ${h % 24} h` : `${h} h ${min % 60} min`
 }
 
-export default function Stats() {
+export function StatsPanel() {
   const titles = Object.values(useStore((s) => s.titles))
   const episodes = useStore((s) => s.episodes)
 
@@ -33,40 +33,38 @@ export default function Stats() {
   movies.forEach((m) => { const i = idx[m.updated_at?.slice(0, 7)]; if (i != null) months[i].mov++ })
   const max = Math.max(1, ...months.map((m) => m.eps + m.mov))
 
-  const tiles = [
-    ['Tempo assistido', fmtH(movieMin + epMin)],
-    ['Filmes assistidos', movies.length],
-    ['Episódios assistidos', allEps.length],
-    ['Séries concluídas', shows.filter((t) => t.status === 'assistido').length],
-    ['Séries em andamento', shows.filter((t) => t.status === 'assistindo').length],
-    ['Sua nota média', avg],
-  ]
 
+  const series = shows.filter((t) => t.status === 'assistido').length
+  const going = shows.filter((t) => t.status === 'assistindo').length
   return (
-    <div className="page">
-      <header className="top"><h1>Seus números</h1></header>
-      <div className="tiles">
-        {tiles.map(([l, v]) => (
-          <div key={l} className="tile"><span className="muted sm">{l}</span><strong>{v}</strong></div>
+    <div className="stats">
+      <div className="shero">
+        <span className="muted xs">TEMPO ASSISTIDO</span>
+        <strong>{fmtH(movieMin + epMin)}</strong>
+        <span className="muted xs">{rated.length ? `Sua nota média ★ ${String(avg).replace('.', ',')}` : 'Dê notas para ver sua média'}{going ? ` · ${going} série${going > 1 ? 's' : ''} em andamento` : ''}</span>
+      </div>
+      <div className="stiles">
+        <div><strong>{movies.length}</strong><span>{movies.length === 1 ? 'filme' : 'filmes'}</span></div>
+        <div><strong>{allEps.length}</strong><span>{allEps.length === 1 ? 'episódio' : 'episódios'}</span></div>
+        <div><strong>{series}</strong><span>{series === 1 ? 'série completa' : 'séries completas'}</span></div>
+      </div>
+      <div className="bars" role="img" aria-label="Episódios e filmes assistidos por mês">
+        {months.map((m) => (
+          <div key={m.key} className="barcol">
+            <span className="xs">{m.eps + m.mov || ''}</span>
+            <div className="bar">
+              <div className="b-mov" style={{ height: `${(m.mov / max) * 100}%` }} />
+              <div className="b-eps" style={{ height: `${(m.eps / max) * 100}%` }} />
+            </div>
+            <span className="muted xs">{m.label}</span>
+          </div>
         ))}
       </div>
-      <section className="box">
-        <h2>Últimos 6 meses</h2>
-        <div className="bars" role="img" aria-label="Episódios e filmes assistidos por mês">
-          {months.map((m) => (
-            <div key={m.key} className="barcol">
-              <span className="xs">{m.eps + m.mov || ''}</span>
-              <div className="bar">
-                <div className="b-mov" style={{ height: `${(m.mov / max) * 100}%` }} />
-                <div className="b-eps" style={{ height: `${(m.eps / max) * 100}%` }} />
-              </div>
-              <span className="muted xs">{m.label}</span>
-            </div>
-          ))}
-        </div>
-        <div className="legend xs"><span><i className="b-eps" /> Episódios</span><span><i className="b-mov" /> Filmes</span></div>
-        <p className="muted xs">Filmes contam no mês em que foram marcados como assistidos.</p>
-      </section>
+      <div className="legend xs"><span><i className="b-eps" /> Episódios</span><span><i className="b-mov" /> Filmes</span><span className="muted">últimos 6 meses</span></div>
     </div>
   )
+}
+
+export default function Stats() {
+  return <div className="page"><header className="top"><h1>Seus números</h1></header><StatsPanel /></div>
 }

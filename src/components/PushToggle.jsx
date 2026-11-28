@@ -7,7 +7,7 @@ const ERR = {
   function: 'O servidor de notificações ainda não foi configurado.',
 }
 
-export default function PushToggle({ compact }) {
+export default function PushToggle({ compact, row }) {
   const [st, setSt] = useState('loading')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState(null)
@@ -23,6 +23,18 @@ export default function PushToggle({ compact }) {
   }
 
   if (st === 'loading' || (compact && (st === 'on' || st === 'unsupported'))) return null
+  if (row)
+    return (
+      <li>
+        <button className="srow" disabled={busy || st === 'unsupported'} onClick={st === 'on' ? off : on} role="switch" aria-checked={st === 'on'}>
+          <span className="sicon" aria-hidden="true">🔔</span>
+          <span className="grow"><span className="stitle">Notificações no celular</span>
+            <span className="muted xs">{st === 'denied' ? 'Bloqueadas nas configurações do Android' : st === 'unsupported' ? 'Não disponível neste navegador' : 'Avisos do Assistir junto e das indicações'}</span></span>
+          <span className={`switch ${st === 'on' ? 'on' : ''}`} aria-hidden="true"><i /></span>
+        </button>
+        {msg && <p className="err xs" style={{ padding: '0 14px 10px' }}>{msg}</p>}
+      </li>
+    )
   if (compact)
     return (
       <div className="pushbanner">

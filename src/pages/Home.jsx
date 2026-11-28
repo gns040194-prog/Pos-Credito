@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Row, Card, Icon, BELL } from '../components/ui'
+import { Row, Card, Icon, BELL, Avatar } from '../components/ui'
 import { GENRES, fetchList } from '../tmdb'
 import { suggestions } from '../suggest'
 import { followedShows } from '../tvwatch'
 import RateStrip from '../components/RateStrip'
 import { useAsync } from '../useAsync'
 import { bubbleTop, fmtAvg, myRecommendations, dismissRecommendation, fromText } from '../bubble'
-import { useStore, useUnread } from '../store'
+import { useStore, useUnread, myId } from '../store'
 
 const reasonText = (t) =>
   t.reason === 'genero' && t.genre_id ? (t.genre_id === 16 && t.anime ? 'Porque você curte anime' : `Porque você curte ${GENRES[t.genre_id] || 'esse gênero'}`)
@@ -17,6 +17,7 @@ export default function Home() {
   const titles = useStore((s) => s.titles)
   const episodes = useStore((s) => s.episodes)
   const unread = useUnread()
+  const myName = useStore((s) => s.names[myId()]) || '?'
   const watching = useMemo(
     () => Object.values(titles).filter((t) => t.status === 'assistindo').sort((a, b) => b.updated_at.localeCompare(a.updated_at)),
     [titles],
@@ -55,6 +56,7 @@ export default function Home() {
           <Icon d={BELL} />
           {unread > 0 && <span className="dot">{unread > 9 ? '9+' : unread}</span>}
         </Link>
+        <Link to="/perfil" className="me" aria-label="Perfil e seus números"><Avatar id={myId() || ''} name={myName} size={40} /></Link>
       </header>
       {watching.length > 0 && (
         <section className="row">

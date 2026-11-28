@@ -1,29 +1,43 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { supabase } from '../supabase'
 import PushToggle from '../components/PushToggle'
 import BubbleSettings from '../components/BubbleSettings'
 import { disablePush } from '../push'
-import { useState } from 'react'
 import { useStore, useSyncStatus, sync, getState, setNickname } from '../store'
+import { StatsPanel } from './Stats'
+import { Avatar, Icon, BACK } from '../components/ui'
+
+const PEN = 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'
+
+function Row({ icon, title, sub, onClick, danger, right, children }) {
+  return (
+    <li>
+      <button className={`srow ${danger ? 'danger' : ''}`} onClick={onClick}>
+        <span className="sicon" aria-hidden="true">{icon}</span>
+        <span className="grow"><span className="stitle">{title}</span>{sub && <span className="muted xs">{sub}</span>}</span>
+        {right}
+      </button>
+      {children}
+    </li>
+  )
+}
 
 export default function Profile({ user }) {
+  const nav = useNavigate()
   const lastSync = useStore((s) => s.lastSync)
   const pending = useStore((s) => s.outbox.length)
   const status = useSyncStatus()
-  const myName = useStore((s) => s.names[user.id]) || ''
-  const [nick, setNick] = useState(null)
-  const [saved, setSaved] = useState(false)
+  const myName = useStore((s) => s.names[user.id]) || user.email.split('@')[0]
+  const [editing, setEditing] = useState(false)
+  const [nick, setNick] = useState('')
+  const [bubbleOpen, setBubbleOpen] = useState(false)
+
   async function saveNick(e) {
     e.preventDefault()
-    try {
-      await setNickname(nick ?? myName)
-      setSaved(true)
-      setNick(null)
-      setTimeout(() => setSaved(false), 2000)
-    } catch {
-      alert('Precisa de internet para salvar o apelido.')
-    }
+    if (!nick.trim()) return setEditing(false)
+    try { await setNickname(nick); setEditing(false) } catch { alert('Precisa de internet para salvar o apelido.') }
   }
-
   async function wipe() {
     if (!confirm('Apagar TODOS os seus dados (lista, notas e episódios)? Isso não pode ser desfeito.')) return
     await supabase.from('watched_episodes').delete().eq('user_id', user.id)
@@ -39,42 +53,44 @@ export default function Profile({ user }) {
     a.download = 'pos-credito-backup.json'
     a.click()
   }
+  const syncText = status === 'offline' ? 'Sem internet — tudo salvo no aparelho' : status === 'error' ? 'Falha ao sincronizar — toque para tentar' :
+    status === 'syncing' ? 'Sincronizando…' : pending ? `${pending} alteração(ões) aguardando` : lastSync ? `Tudo certo · ${new Date(lastSync).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : 'Tudo certo'
 
   return (
-    <div className="page">
-      <header className="top"><h1>Perfil</h1></header>
-      <section className="box">
-        <p className="muted sm">Conectado como</p>
-        <p><strong>{user.email}</strong></p>
-        <form className="nickform" onSubmit={saveNick}>
-          <label className="muted sm" htmlFor="nick">Apelido (aparece para quem assiste junto com você)</label>
-          <div className="row-h">
-            <input id="nick" maxLength={30} value={nick ?? myName} onChange={(e) => setNick(e.target.value)} placeholder="Seu apelido" />
-            <button className="btn" disabled={nick === null || !nick.trim()}>{saved ? 'Salvo!' : 'Salvar'}</button>
-          </div>
-        </form>
-      </section>
-      <PushToggle />
-      <BubbleSettings />
-      <section className="box">
-        <h2>Sincronização</h2>
-        <p className="sm">
-          {status === 'offline' ? 'Sem internet. Suas alterações estão salvas no aparelho.' :
-            status === 'error' ? 'Houve uma falha ao sincronizar.' :
-            status === 'syncing' ? 'Sincronizando…' : 'Tudo sincronizado.'}
-        </p>
-        {pending > 0 && <p className="muted sm">{pending} alteração(ões) aguardando envio.</p>}
-        {lastSync && <p className="muted xs">Última sincronização: {new Date(lastSync).toLocaleString('pt-BR')}</p>}
-        <button className="btn" onClick={sync}>Sincronizar agora</button>
-      </section>
-      <section className="box">
-        <h2>Seus dados</h2>
-        <div className="btnrow">
-          <button className="btn" onClick={exportData}>Baixar cópia (backup)</button>
-          <button className="btn ghost danger" onClick={wipe}>Apagar meus dados</button>
-        </div>
-      </section>
-      <button className="btn wide" onClick={async () => { await disablePush(); supabase.auth.signOut() }}>Sair</button>
+    <div className="page profile">
+      <div className="dtop"><button className="back static" onClick={() => nav(-1)} aria-label="Voltar"><Icon d={BACK} /></button></div>
+
+      <div className="phero">
+        <Avatar id={user.id} name={myName} size={76} />
+        {editing ? (
+          <form className="nickedit" onSubmit={saveNick}>
+            <input autoFocus maxLength={30} value={nick} onChange={(e) => setNick(e.target.value)} placeholder="Seu apelido" aria-label="Apelido" />
+            <button className="btn sm primary">Salvar</button>
+          </form>
+        ) : (
+          <button className="pname" onClick={() => { setNick(myName); setEditing(true) }} aria-label="Editar apelido">
+            {myName} <Icon d={PEN} size={16} />
+          </button>
+        )}
+        <span className="muted xs">{user.email}</span>
+        <span className="muted xs">Seu apelido aparece para quem assiste junto com você</span>
+      </div>
+
+      <h2 className="ptitle">Seus números</h2>
+      <StatsPanel />
+
+      <ul className="settings">
+        <PushToggle row />
+        <Row icon="🫧" title="Sua bolha" sub="Quem você indicou e quem te indicou" onClick={() => setBubbleOpen(!bubbleOpen)}
+          right={<span className={`chev ${bubbleOpen ? 'open' : ''}`}>›</span>}>
+          {bubbleOpen && <div className="sexpand"><BubbleSettings embedded /></div>}
+        </Row>
+        <Row icon="🔄" title="Sincronizar" sub={syncText} onClick={sync} />
+        <Row icon="💾" title="Baixar cópia dos meus dados" sub="Arquivo de backup" onClick={exportData} />
+        <Row icon="🗑️" title="Apagar meus dados" danger onClick={wipe} />
+        <Row icon="↩️" title="Sair" danger onClick={async () => { await disablePush(); supabase.auth.signOut() }} />
+      </ul>
+
       <footer className="credits">
         <img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" height="14" />
         <p className="muted xs">Este app usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.</p>
