@@ -368,3 +368,12 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .missing ul { padding-left: 18px; max-height: 240px; overflow: auto; }
 .impbtn { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(70px + var(--safe-b)); width: calc(100% - 32px); max-width: 520px; margin: 0; z-index: 25; box-shadow: 0 8px 30px rgba(0,0,0,.6); }
 .impgrid { margin-bottom: 140px; }
+.custsub { margin-top: -6px; }
+.custhead { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 14px 0 4px; }
+.custlist li { background: var(--surface); position: relative; }
+.custlist li.dragging { z-index: 5; background: var(--surface2); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.handle { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 22px; color: var(--muted); touch-action: none; cursor: grab; user-select: none; flex: none; }
+.rmv { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface2); font-size: 20px; line-height: 1; color: #ff8589; flex: none; }
+.addchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.custbtns { position: sticky; bottom: 0; background: var(--surface); padding-top: 10px; margin-top: 16px; }
+.custlist, .custlist * { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
