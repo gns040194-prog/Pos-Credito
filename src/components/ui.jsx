@@ -1,6 +1,7 @@
 import { Link, NavLink } from 'react-router-dom'
 import { img, titleOf, yearOf, typeOf } from '../tmdb'
 import { useSyncStatus } from '../store'
+import { HomeCard as QuickHome } from './QuickCard'
 
 export const STATUS = [
   { id: 'quero', label: 'Quero assistir' },
@@ -79,7 +80,7 @@ export function Card({ it, type, badge, progress, note }) {
   )
 }
 
-export function Row({ title, items, type, loading, more, note }) {
+export function Row({ title, items, type, loading, more, note, quick = true }) {
   if (!loading && !items?.length) return null
   return (
     <section className="row">
@@ -89,7 +90,7 @@ export function Row({ title, items, type, loading, more, note }) {
       </div>
       <div className="hscroll">
         {loading && Array.from({ length: 6 }).map((_, i) => <div key={i} className="card skel" />)}
-        {items?.map((it) => <Card key={(it.media_type || type) + (it.id ?? it.tmdb_id)} it={it} type={type} note={note?.(it)} />)}
+        {items?.map((it) => (quick && it.id ? <QuickHome key={(it.media_type || type) + it.id} it={it} type={type} note={note?.(it)} /> : <Card key={(it.media_type || type) + (it.id ?? it.tmdb_id)} it={it} type={type} note={note?.(it)} />))}
         {more && !loading && (
           <Link to={more} className="card moretile"><span>Ver mais</span><span aria-hidden="true">→</span></Link>
         )}

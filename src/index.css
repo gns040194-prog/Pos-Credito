@@ -318,3 +318,7 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .segtop button { padding: 7px 14px; font-size: 13.5px; }
 .efilters { margin: 0 0 14px; }
 .row-h .h-sm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hcard { position: relative; flex: none; width: 112px; scroll-snap-align: start; }
+.hcard .card { width: 100%; }
+.minicheck { position: absolute; top: 6px; left: 6px; z-index: 2; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.55); background: rgba(0,0,0,.6); color: #fff; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+.minicheck:active { background: var(--ok); border-color: var(--ok); color: #06140c; }

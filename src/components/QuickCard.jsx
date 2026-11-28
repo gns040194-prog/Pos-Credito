@@ -76,3 +76,37 @@ export default function QuickCard({ it, type, note }) {
     </div>
   )
 }
+
+/** Capa compacta do Início: selo de status + botão pequeno no canto */
+export function HomeCard({ it, type, note, progress }) {
+  const t = typeOf(it, type)
+  const key = `${t}:${it.id}`
+  const row = useStore((s) => s.titles[key])
+  const date = it.release_date || it.first_air_date || ''
+  const soon = !date || date > new Date().toISOString().slice(0, 10)
+  const done = row?.status === 'assistido' || (t === 'tv' && row?.status === 'assistindo') || (soon && row?.status)
+
+  function mark(e) {
+    e.preventDefault()
+    const prev = row?.status ? { status: row.status } : null
+    const status = soon ? 'quero' : t === 'movie' ? 'assistido' : 'assistindo'
+    updateTitle({ media_type: t, tmdb_id: it.id, title: titleOf(it), poster_path: it.poster_path, genre_ids: it.genre_ids }, { status })
+    if (!soon) details(t, it.id).then((d) => {
+      const { runtime, total_episodes, genre_ids, anime, poster_path } = infoFrom(d, t)
+      setMeta(key, { runtime, total_episodes, genre_ids, anime, poster_path: poster_path || it.poster_path })
+    }, () => {})
+    const msg = soon ? `“${titleOf(it)}” em Quero assistir` : t === 'movie' ? `“${titleOf(it)}” marcado como visto` : `“${titleOf(it)}” em Assistindo — marque os episódios quando quiser`
+    toast(msg, { label: 'Desfazer', fn: () => (prev ? updateTitle({ media_type: t, tmdb_id: it.id }, prev) : removeTitle(t, it.id)) })
+  }
+
+  return (
+    <div className="hcard">
+      <Card it={it} type={type} badge={BADGE[row?.status]} note={note} progress={progress} />
+      {!done && (
+        <button className="minicheck" onClick={mark} aria-label={soon ? `Quero assistir ${titleOf(it)}` : t === 'movie' ? `Já vi ${titleOf(it)}` : `Assistindo ${titleOf(it)}`}>
+          {soon ? '☆' : '✓'}
+        </button>
+      )}
+    </div>
+  )
+}
