@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { listCache } from '../scrollMemory'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { Spinner, ErrorBox } from '../components/ui'
 import QuickCard from '../components/QuickCard'
 import { searchTyped, CATEGORIES, DECADES, catLink } from '../tmdb'
@@ -13,7 +14,10 @@ export default function Search() {
   const cat = params.get('cat') || ''
   const decade = params.get('decada') || ''
   const [q, setQ] = useState(query)
-  const [st, setSt] = useState({ items: [], page: 0, total: 1, loading: false, error: null })
+  const url = useLocation().pathname + useLocation().search
+  const cached = useRef(listCache.get(url))
+  const [st, setSt] = useState(() => (cached.current ? { ...cached.current, loading: false, error: null } : { items: [], page: 0, total: 1, loading: false, error: null }))
+  useEffect(() => { listCache.set(url, st) }, [url, st])
   const busy = useRef(false)
   const sentinel = useRef(null)
 
@@ -56,6 +60,7 @@ export default function Search() {
 
   useEffect(() => {
     busy.current = false
+    if (cached.current) { cached.current = null; return } // voltou: mantém resultados
     if (query) load(true)
     else setSt({ items: [], page: 0, total: 1, loading: false, error: null })
   }, [query, type, cat, decade]) // eslint-disable-line react-hooks/exhaustive-deps

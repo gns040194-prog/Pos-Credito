@@ -21,18 +21,18 @@ export default function Home() {
     () => Object.values(titles).filter((t) => t.status === 'assistindo').sort((a, b) => b.updated_at.localeCompare(a.updated_at)),
     [titles],
   )
-  const tr = useAsync(() => fetchList('em-alta'), [])
-  const pm = useAsync(() => fetchList('filmes'), [])
-  const pt = useAsync(() => fetchList('series'), [])
-  const pa = useAsync(() => fetchList('animes'), [])
-  const lf = useAsync(() => fetchList('lancamentos-filmes'), [])
-  const ls = useAsync(() => fetchList('lancamentos-series'), [])
+  const tr = useAsync(() => fetchList('em-alta'), [], 'home:em-alta')
+  const pm = useAsync(() => fetchList('filmes'), [], 'home:filmes')
+  const pt = useAsync(() => fetchList('series'), [], 'home:series')
+  const pa = useAsync(() => fetchList('animes'), [], 'home:animes')
+  const lf = useAsync(() => fetchList('lancamentos-filmes'), [], 'home:lancamentos-filmes')
+  const ls = useAsync(() => fetchList('lancamentos-series'), [], 'home:lancamentos-series')
   const nTitles = Object.keys(titles).length
   const nShows = Object.values(titles).filter((t) => t.media_type === 'tv' && (t.status === 'assistindo' || t.status === 'assistido')).length
-  const tw = useAsync(() => followedShows(), [nShows])
-  const sg = useAsync(() => suggestions().then((l) => l.slice(0, 20)), [nTitles])
-  const bt = useAsync(() => bubbleTop(), [])
-  const rec = useAsync(() => myRecommendations(), [])
+  const tw = useAsync(() => followedShows(), [nShows], 'home:tv')
+  const sg = useAsync(() => suggestions().then((l) => l.slice(0, 20)), [nTitles], 'home:sug')
+  const bt = useAsync(() => bubbleTop(), [], 'home:bolha')
+  const rec = useAsync(() => myRecommendations(), [], 'home:indicados')
   const [hidden, setHidden] = useState(() => new Set())
   const recs = (rec.data || []).filter((t) => {
     const k = `${t.media_type}:${t.tmdb_id}`

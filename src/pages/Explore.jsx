@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { listCache } from '../scrollMemory'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { LISTS, DECADES, MOVIE_GENRES, TV_GENRES, GENRES, fetchList, catByKey } from '../tmdb'
 import { suggestions } from '../suggest'
 import QuickCard from '../components/QuickCard'
@@ -17,8 +18,11 @@ export default function Explore() {
   const c = catByKey(params.get('cat') || '')
   const L0 = sug ? { title: 'Sugeridos para você', type: 'all' } : LISTS[list]
   const L = c && L0 ? { ...L0, title: c.name } : L0
-  const [st, setSt] = useState({ items: [], page: 0, total: 1, loading: false, error: null })
+  const url = useLocation().pathname + useLocation().search
+  const cached = useRef(listCache.get(url))
+  const [st, setSt] = useState(() => (cached.current ? { ...cached.current, loading: false, error: null } : { items: [], page: 0, total: 1, loading: false, error: null }))
   const all = useRef([])
+  useEffect(() => { listCache.set(url, { ...st, all: all.current }) }, [url, st])
   const busy = useRef(false)
   const sentinel = useRef(null)
 
@@ -49,11 +53,16 @@ export default function Explore() {
   }, [list, genre, decade, sug])
 
   useEffect(() => {
-    window.scrollTo(0, 0)
-    setSt({ items: [], page: 0, total: 1, loading: false, error: null })
     busy.current = false
+    if (cached.current) {
+      // voltou para esta lista: mantém o que já estava carregado
+      if (sug && cached.current.all) all.current = cached.current.all
+      cached.current = null
+      return
+    }
+    setSt({ items: [], page: 0, total: 1, loading: false, error: null })
     load(1)
-  }, [load])
+  }, [load]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // carrega mais ao chegar perto do fim
   useEffect(() => {

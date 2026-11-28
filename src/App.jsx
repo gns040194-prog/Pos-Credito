@@ -17,6 +17,7 @@ import Invite from './pages/Invite'
 import Recommendation from './pages/Recommendation'
 import Explore from './pages/Explore'
 import Toaster from './components/Toast'
+import { ScrollManager } from './scrollMemory'
 
 // Guarda o convite aberto antes do login (o login com Google perde o # do endereço)
 const INV = 'poscredito:convite'
@@ -33,13 +34,6 @@ function PendingInvite() {
   return null
 }
 
-function ScrollTop() {
-  const { pathname } = useLocation()
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
-  return null
-}
 
 export default function App() {
   const [session, setSession] = useState(undefined)
@@ -75,7 +69,7 @@ export default function App() {
 
   return (
     <HashRouter>
-      <ScrollTop />
+      <ScrollManager />
       <PendingInvite />
       <SyncBadge />
       <main>
