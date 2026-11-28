@@ -18,5 +18,9 @@
 - [ ] Publicar o login do Google para qualquer pessoa (logo, política de privacidade e verificação do Google).
 
 ## Feito recentemente
+- [x] Voltar de um título mantém a lista e a posição da rolagem.
+- [x] Busca nova: categorias, filtros de tipo/categoria/época, "Já vi" nas capas, rolagem infinita.
+- [x] "Já vi" em séries marca todos os episódios lançados; fileira "Dê sua nota".
+- [x] Sugeridos para você, "Ver mais", lançamentos e acompanhamento de séries (próximos episódios e novidades).
 - [x] Status "Assistido" renomeado para "Já vi".
 - [x] Página do título compacta (episódios no topo, status 2×2, compartilhar no topo).
