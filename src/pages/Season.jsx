@@ -6,6 +6,7 @@ import { useStore, setEpisodes } from '../store'
 import { Icon, BACK, CHECK, Spinner, ErrorBox } from '../components/ui'
 import { infoFrom, toItems, aired } from './Details'
 import { useGroupProgress, WhoWatched } from '../components/Together'
+import { spoilerProtection } from '../prefs'
 
 export default function Season() {
   const { id, n } = useParams()
@@ -17,6 +18,8 @@ export default function Season() {
   const [sel, setSel] = useState(() => new Set())
   const [open, setOpen] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [reveal, setReveal] = useState(() => new Set())
+  const spoilerOn = spoilerProtection()
   const { progress } = useGroupProgress(id)
 
   if (q.loading || show.loading) return <div className="page"><Spinner /></div>
@@ -25,6 +28,7 @@ export default function Season() {
   const info = infoFrom(show.data, 'tv')
   const list = q.data.episodes
   const k = (e) => `${e.season_number}-${e.episode_number}`
+  const hide = (e) => spoilerOn && !eps[k(e)]
   const item = (e) => ({ season: e.season_number, episode: e.episode_number, runtime: e.runtime })
   const seen = list.filter((e) => eps[k(e)]).length
   const allSeen = seen === list.filter(aired).length && seen > 0
@@ -79,7 +83,7 @@ export default function Season() {
           return (
             <li key={e.id} className={`ep ${on ? 'seen' : ''} ${chosen ? 'chosen' : ''}`}>
               <button className="epmain" onClick={() => (select ? toggleSel(e) : setOpen(open === e.id ? null : e.id))}>
-                {e.still_path ? <img src={img(e.still_path, 'w300')} alt="" loading="lazy" /> : <div className="still ph" />}
+                {e.still_path ? <img src={img(e.still_path, 'w300')} alt="" loading="lazy" className={hide(e) ? 'spoil' : ''} /> : <div className="still ph" />}
                 <div className="grow">
                   <strong>{e.episode_number}. {e.name}</strong>
                   <WhoWatched progress={progress} k={k(e)} />
@@ -96,7 +100,9 @@ export default function Season() {
               )}
               {open === e.id && !select && (
                 <div className="epmore">
-                  {e.overview && <p className="sm">{e.overview}</p>}
+                  {e.overview && (hide(e) && !reveal.has(e.id)
+                    ? <button className="link" onClick={() => setReveal(new Set(reveal).add(e.id))}>Mostrar resumo (pode ter spoiler)</button>
+                    : <p className="sm">{e.overview}</p>)}
                   {!future && <button className="btn sm" disabled={busy} onClick={() => upTo(e)}>Marcar até aqui (inclui temporadas anteriores)</button>}
                 </div>
               )}

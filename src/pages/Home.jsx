@@ -8,6 +8,7 @@ import { GENRES, fetchList } from '../tmdb'
 import { suggestions } from '../suggest'
 import { followedShows } from '../tvwatch'
 import RateStrip from '../components/RateStrip'
+import NextEpCard from '../components/NextEpCard'
 import { useAsync } from '../useAsync'
 import { bubbleTop, fmtAvg, myRecommendations, dismissRecommendation, fromText } from '../bubble'
 import { useStore, useUnread, myId } from '../store'
@@ -73,11 +74,7 @@ export default function Home() {
       <section className="row">
         <h2>Continuar assistindo</h2>
         <div className="hscroll">
-          {watching.map((t) => {
-            const n = Object.keys(episodes[t.tmdb_id] || {}).length
-            return <Card key={t.key} it={t} type={t.media_type}
-              progress={t.media_type === 'tv' && t.total_episodes ? n / t.total_episodes : null} />
-          })}
+          {watching.map((t) => (t.media_type === 'tv' ? <NextEpCard key={t.key} t={t} /> : <Card key={t.key} it={t} type={t.media_type} />))}
         </div>
       </section>
     ),
