@@ -90,36 +90,36 @@ export default function Explore() {
         <div className="row-h">
           <button className="back static" onClick={() => nav(-1)} aria-label="Voltar"><Icon d={BACK} /></button>
           <h1 className="h-sm grow">{L.title}</h1>
+          {c && c.movie && c.tv && (
+            <div className="seg segtop">
+              <button className={list === 'filmes' ? 'on' : ''} onClick={() => nav(`/explorar/filmes?genero=${c.movie}&cat=${c.key}${decade ? `&decada=${decade}` : ''}`, { replace: true })}>Filmes</button>
+              <button className={list === 'series' ? 'on' : ''} onClick={() => nav(`/explorar/series?genero=${c.tv}&cat=${c.key}${decade ? `&decada=${decade}` : ''}`, { replace: true })}>Séries</button>
+            </div>
+          )}
         </div>
-        {c && c.movie && c.tv && (
-          <div className="seg">
-            <button className={list === 'filmes' ? 'on' : ''} onClick={() => nav(`/explorar/filmes?genero=${c.movie}&cat=${c.key}${decade ? `&decada=${decade}` : ''}`, { replace: true })}>Filmes</button>
-            <button className={list === 'series' ? 'on' : ''} onClick={() => nav(`/explorar/series?genero=${c.tv}&cat=${c.key}${decade ? `&decada=${decade}` : ''}`, { replace: true })}>Séries</button>
-          </div>
-        )}
+      </header>
         {filters && c && (
-          <div className="filters2">
+        <div className="filters2 efilters">
+          <select value={decade} onChange={(e) => setF('decada', e.target.value)} aria-label="Época">
+            {DECADES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+        </div>
+      )}
+      {filters && !c && (
+        <div className="filters2 efilters">
+          <div className="chips">
+            <button className={`chip ${!genre ? 'on' : ''}`} onClick={() => setF('genero', '')}>Todos</button>
+            {genres.filter((g) => g !== L.baseGenre).map((g) => (
+              <button key={g} className={`chip ${String(g) === genre ? 'on' : ''}`} onClick={() => setF('genero', String(g))}>{GENRES[g]}</button>
+            ))}
+          </div>
+          {!L.recent && (
             <select value={decade} onChange={(e) => setF('decada', e.target.value)} aria-label="Época">
               {DECADES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
-          </div>
-        )}
-        {filters && !c && (
-          <div className="filters2">
-            <div className="chips">
-              <button className={`chip ${!genre ? 'on' : ''}`} onClick={() => setF('genero', '')}>Todos</button>
-              {genres.filter((g) => g !== L.baseGenre).map((g) => (
-                <button key={g} className={`chip ${String(g) === genre ? 'on' : ''}`} onClick={() => setF('genero', String(g))}>{GENRES[g]}</button>
-              ))}
-            </div>
-            {!L.recent && (
-              <select value={decade} onChange={(e) => setF('decada', e.target.value)} aria-label="Época">
-                {DECADES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-              </select>
-            )}
-          </div>
-        )}
-      </header>
+          )}
+        </div>
+      )}
       {sug && st.page > 0 && !st.items.length && (
         <div className="empty"><p>Marque e avalie alguns títulos que você já viu para receber sugestões.</p></div>
       )}
