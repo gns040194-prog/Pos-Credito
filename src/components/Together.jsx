@@ -34,37 +34,39 @@ async function share(title, url) {
   window.open(`https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`, '_blank')
 }
 
-export default function Together({ info, progress }) {
+export async function inviteTogether(info, group) {
+  const gid = group?.ids[0] || (await createInvite(info))
+  await share(info.title, inviteUrl(gid))
+}
+
+/** Linha compacta "Assistindo junto com Ⓐ Ⓑ" (abre o menu de compartilhar) */
+export function TogetherLine({ info, progress, onOpen }) {
+  const group = useGroup(`${info.media_type}:${info.tmdb_id}`)
+  const myEps = useStore((s) => s.episodes[info.tmdb_id]) || {}
+  useStore((s) => s.names)
+  if (!group?.members.length) return null
+  const ahead = group.members.some((uid) => progress[uid] && [...progress[uid]].some((k) => !myEps[k]))
+  return (
+    <button className="togline" onClick={onOpen}>
+      <Icon d={USERS} size={18} />
+      <span className="grow">Assistindo junto com <b>{group.members.map(displayName).join(', ')}</b></span>
+      <span className="avs">{group.members.slice(0, 3).map((uid) => <Avatar key={uid} id={uid} name={displayName(uid)} size={22} />)}</span>
+      {ahead && <span className="pill">Igualar</span>}
+    </button>
+  )
+}
+
+/** Lista de quem assiste junto, com Igualar e Sair (dentro do menu de compartilhar) */
+export function TogetherMembers({ info, progress, onDone }) {
   const key = `${info.media_type}:${info.tmdb_id}`
   const group = useGroup(key)
   const myEps = useStore((s) => s.episodes[info.tmdb_id]) || {}
   useStore((s) => s.names)
-  const [busy, setBusy] = useState(false)
-  const [copied, setCopied] = useState(false)
+  if (!group?.members.length) return null
 
-  async function invite() {
-    setBusy(true)
-    try {
-      const gid = group?.ids[0] || (await createInvite(info))
-      await share(info.title, inviteUrl(gid))
-    } catch {
-      alert('Precisa de internet para criar o convite.')
-    }
-    setBusy(false)
-  }
-  async function copy() {
-    try {
-      const gid = group?.ids[0] || (await createInvite(info))
-      await navigator.clipboard.writeText(inviteUrl(gid))
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      alert('Não foi possível copiar o link.')
-    }
-  }
   async function leave() {
     if (!confirm(`Sair do Assistir junto de "${info.title}"? Seus episódios marcados continuam na sua lista.`)) return
-    try { await leaveGroup(key) } catch { alert('Precisa de internet para sair do grupo.') }
+    try { await leaveGroup(key); onDone?.() } catch { alert('Precisa de internet para sair do grupo.') }
   }
   function equalize(uid) {
     const missing = [...(progress[uid] || [])].filter((k) => !myEps[k])
@@ -74,22 +76,9 @@ export default function Together({ info, progress }) {
     setEpisodes(info, items, true, { share: false })
   }
 
-  if (!group?.members.length)
-    return (
-      <section className="box together">
-        <div className="row-h"><Icon d={USERS} size={20} /><h2 className="nomb">Assistir junto</h2></div>
-        <p className="muted sm">Convide alguém: quando um marcar {info.media_type === 'tv' ? 'um episódio' : 'o filme'}, marca para o outro também, com aviso.</p>
-        <div className="btnrow">
-          <button className="btn primary" disabled={busy} onClick={invite}>{busy ? 'Criando…' : 'Convidar pelo WhatsApp'}</button>
-          <button className="btn ghost" onClick={copy}>{copied ? 'Link copiado!' : 'Copiar link'}</button>
-        </div>
-        {group && <p className="muted xs">Convite criado — aguardando alguém entrar.</p>}
-      </section>
-    )
-
   return (
-    <section className="box together">
-      <div className="row-h"><Icon d={USERS} size={20} /><h2 className="nomb">Assistindo junto</h2></div>
+    <div className="sheetsec">
+      <p className="muted xs">ASSISTINDO JUNTO</p>
       <ul className="members">
         {group.members.map((uid) => {
           const theirs = progress[uid]
@@ -106,12 +95,8 @@ export default function Together({ info, progress }) {
           )
         })}
       </ul>
-      <div className="btnrow">
-        <button className="btn ghost sm" disabled={busy} onClick={invite}>Convidar mais</button>
-        <button className="btn ghost sm" onClick={copy}>{copied ? 'Copiado!' : 'Copiar link'}</button>
-        <button className="link danger" onClick={leave}>Sair</button>
-      </div>
-    </section>
+      <button className="link danger" onClick={leave}>Sair do Assistir junto</button>
+    </div>
   )
 }
 

@@ -3,8 +3,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { details, season as fetchSeason, img, titleOf, yearOf, isAnime } from '../tmdb'
 import { useAsync } from '../useAsync'
 import { useStore, updateTitle, removeTitle, setEpisodes, setMeta } from '../store'
-import Together, { useGroupProgress } from '../components/Together'
-import Bubble from '../components/Bubble'
+import { useGroupProgress, TogetherLine } from '../components/Together'
+import BubbleLine from '../components/Bubble'
+import ShareSheet, { SHARE_ICON } from '../components/ShareSheet'
 import { summarize, STATUS_PT, fmtDate } from '../tvwatch'
 import { STATUS, Stars, Icon, HEART, BACK, CHECK, Spinner, ErrorBox, Poster } from '../components/ui'
 
@@ -33,6 +34,9 @@ export default function Details() {
   const eps = useStore((s) => s.episodes[id])
   const q = useAsync(() => details(type, id), [type, id])
   const [busy, setBusy] = useState(null)
+  const [sheet, setSheet] = useState(false)
+  const [menu, setMenu] = useState(false)
+  const [noteOpen, setNoteOpen] = useState(false)
   const { progress } = useGroupProgress(type === 'tv' ? id : 0)
   useEffect(() => {
     if (q.data && row && !row.genre_ids) setMeta(row.key, { genre_ids: (q.data.genres || []).map((g) => g.id), anime: isAnime(q.data) })
@@ -63,7 +67,24 @@ export default function Details() {
   return (
     <div className="page details">
       {d?.backdrop_path && <div className="backdrop" style={{ backgroundImage: `url(${img(d.backdrop_path, 'w780')})` }} />}
-      <button className="back" onClick={() => nav(-1)} aria-label="Voltar"><Icon d={BACK} /></button>
+      <div className="dtop">
+        <button className="back" onClick={() => nav(-1)} aria-label="Voltar"><Icon d={BACK} /></button>
+        <div className="topbtns">
+          <button className={`back ${row?.favorite ? 'favon' : ''}`} aria-pressed={!!row?.favorite} aria-label="Favorito"
+            onClick={() => upd({ favorite: !row?.favorite })}><Icon d={HEART} size={20} fill={row?.favorite ? 'currentColor' : 'none'} /></button>
+          {d && <button className="back" aria-label="Compartilhar" onClick={() => setSheet(true)}><Icon d={SHARE_ICON} size={20} fill="currentColor" /></button>}
+          {row && (
+            <div className="menuwrap">
+              <button className="back" onClick={() => setMenu(!menu)} aria-label="Mais opções" aria-expanded={menu}>⋮</button>
+              {menu && (
+                <div className="menu" role="menu">
+                  <button role="menuitem" className="danger" onClick={() => { setMenu(false); confirm('Remover da sua lista? Os episódios marcados também serão apagados.') && removeTitle(type, id) }}>Remover da minha lista</button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
       <div className="dhead">
         <Poster path={info.poster_path} alt={info.title} />
         <div>
@@ -77,11 +98,32 @@ export default function Details() {
             </p>
           )}
           {d?.genres?.length > 0 && <p className="muted sm">{d.genres.map((g) => g.name).join(', ')}</p>}
-          {d?.vote_count > 0 && <p className="sm">TMDB ★ {d.vote_average.toFixed(1)} <span className="muted">({d.vote_count} votos)</span></p>}
+          {d?.vote_count > 0 && <p className="sm">TMDB ★ {d.vote_average.toFixed(1).replace('.', ',')} <span className="muted">({d.vote_count} votos)</span></p>}
+          {d && <BubbleLine info={info} />}
           {type === 'tv' && d?.status && <span className={`tvstatus s-${d.status.replace(/\s/g, '')}`}>{STATUS_PT[d.status] || d.status}</span>}
         </div>
       </div>
 
+      <div className="statusgrid">
+        {STATUS.map((st) => (
+          <button key={st.id} className={`chip ${row?.status === st.id ? 'on' : ''}`}
+            onClick={() => upd({ status: row?.status === st.id ? null : st.id })}>{st.label}</button>
+        ))}
+      </div>
+
+      {(row?.status === 'assistido' || row?.status === 'abandonei' || row?.rating || row?.notes) && (
+        <section className="box rated">
+          <div className="ratingrow"><span className="muted sm">Sua nota</span><Stars value={row?.rating} onChange={(rating) => upd({ rating })} /></div>
+          {row?.notes || noteOpen ? (
+            <textarea placeholder="Suas anotações…" defaultValue={row?.notes || ''} key={key} autoFocus={noteOpen && !row?.notes}
+              onBlur={(e) => e.target.value !== (row?.notes || '') && upd({ notes: e.target.value })} rows={2} />
+          ) : (
+            <button className="link" onClick={() => setNoteOpen(true)}>+ Anotação</button>
+          )}
+        </section>
+      )}
+
+      {d && <TogetherLine info={info} progress={progress} onOpen={() => setSheet(true)} />}
       {type === 'tv' && d && (() => {
         const tv = summarize(d)
         if (!tv.next && !tv.nextSeason) return null
@@ -101,27 +143,6 @@ export default function Details() {
         )
       })()}
 
-      <section className="box">
-        <div className="chips wrap">
-          {STATUS.map((s) => (
-            <button key={s.id} className={`chip ${row?.status === s.id ? 'on' : ''}`}
-              onClick={() => upd({ status: row?.status === s.id ? null : s.id })}>{s.label}</button>
-          ))}
-          <button className={`chip fav ${row?.favorite ? 'on' : ''}`} aria-pressed={!!row?.favorite}
-            onClick={() => upd({ favorite: !row?.favorite })}><Icon d={HEART} size={16} fill={row?.favorite ? 'currentColor' : 'none'} /> Favorito</button>
-        </div>
-        <div className="ratingrow"><span className="muted sm">Sua nota</span><Stars value={row?.rating} onChange={(rating) => upd({ rating })} /></div>
-        <textarea placeholder="Suas anotações…" defaultValue={row?.notes || ''} key={key + (row ? 'r' : 'n')}
-          onBlur={(e) => e.target.value !== (row?.notes || '') && upd({ notes: e.target.value })} rows={2} />
-        {row && (
-          <button className="link danger" onClick={() => confirm('Remover da sua lista? Os episódios marcados também serão apagados.') && removeTitle(type, id)}>
-            Remover da minha lista
-          </button>
-        )}
-      </section>
-
-      {d && <Bubble info={info} />}
-      {d && <Together info={info} progress={progress} />}
 
       {type === 'tv' && (
         <section className="box">
@@ -196,6 +217,7 @@ export default function Details() {
           </div>
         </section>
       )}
+      {d && <ShareSheet info={info} progress={progress} open={sheet} onClose={() => setSheet(false)} />}
     </div>
   )
 }

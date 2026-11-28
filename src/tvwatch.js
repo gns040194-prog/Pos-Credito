@@ -16,10 +16,12 @@ export const STATUS_PT = {
 export function summarize(d) {
   const t = today()
   const regular = (d.seasons || []).filter((s) => s.season_number > 0)
-  const upcoming = regular.find((s) => !s.air_date || s.air_date > t)
   const last = d.last_episode_to_air
-  const nextSeason = upcoming && (!last || upcoming.season_number > last.season_number)
-    ? { n: upcoming.season_number, date: upcoming.air_date || null } : null
+  const ended = d.status === 'Ended' || d.status === 'Canceled'
+  const lastAired = Math.max(0, last?.season_number || 0, ...regular.filter((s) => s.air_date && s.air_date <= t).map((s) => s.season_number))
+  // temporada nova = depois da última já exibida, com estreia futura ou ainda sem data
+  const upcoming = regular.find((s) => s.season_number > lastAired && (!s.air_date || s.air_date > t))
+  const nextSeason = !ended && lastAired > 0 && upcoming ? { n: upcoming.season_number, date: upcoming.air_date || null } : null
   const ne = d.next_episode_to_air
   return {
     status: d.status,
