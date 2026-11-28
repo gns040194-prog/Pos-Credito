@@ -306,3 +306,10 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .person { color: inherit; }
 .pcard { width: 84px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; scroll-snap-align: start; }
 .pcard img { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; background: var(--surface2); }
+.dubrow { gap: 12px; }
+.dubcard { width: 108px; flex: none; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; color: inherit; scroll-snap-align: start; }
+.dubcard strong { font-size: 13px; line-height: 1.2; margin-top: 4px; }
+.dubcard .xs { line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dubmore { width: 96px; aspect-ratio: auto; height: 110px; border: 1px dashed var(--line); background: var(--surface); }
+.dubgroup { margin-bottom: 20px; }
+.accent { color: #ff8589; }

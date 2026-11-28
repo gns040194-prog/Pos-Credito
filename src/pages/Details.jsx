@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { details, season as fetchSeason, img, titleOf, yearOf, isAnime, brRelease, trailerOf } from '../tmdb'
 import Collection from '../components/Collection'
+import DubCast from '../components/DubCast'
 import { useAsync } from '../useAsync'
 import { useStore, updateTitle, removeTitle, setEpisodes, setMeta } from '../store'
 import { useGroupProgress, TogetherLine } from '../components/Together'
@@ -250,6 +251,7 @@ export default function Details() {
           </div>
         </section>
       )}
+      {d && <DubCast d={d} type={type} />}
       {d && <ShareSheet info={info} progress={progress} open={sheet} onClose={() => setSheet(false)} />}
     </div>
   )
