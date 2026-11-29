@@ -519,3 +519,75 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .auth .terms a { color: var(--text); text-decoration: underline; }
 .sublu { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 22px 0 0; text-decoration: none; }
 .sublu img { display: block; }
+
+/* ===== Telas grandes (tablet deitado e computador) — o celular não muda ===== */
+.sarrow { position: fixed; z-index: 15; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: rgba(21,23,29,.92);
+  color: var(--text); font-size: 28px; line-height: 1; padding-bottom: 4px; box-shadow: 0 6px 20px rgba(0,0,0,.5); cursor: pointer; backdrop-filter: blur(8px); }
+.sarrow:hover { background: var(--accent); border-color: var(--accent); }
+
+@media (min-width: 768px) {
+  main { max-width: 1240px; }
+  .page { padding: 0 32px 24px; }
+  .top { margin: 0 -32px; padding-left: 32px; padding-right: 32px; }
+  .hscroll { margin: 0 -32px; padding: 0 32px 6px; scroll-padding-inline: 32px; gap: 14px; }
+  .hscroll .card, .hcard { width: 150px; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px 14px; }
+  h1 { font-size: 28px; }
+  h2 { font-size: 19px; }
+  .row { margin: 10px 0 28px; }
+  .cardtitle { font-size: 14px; }
+  .cardsub { font-size: 12.5px; }
+  .person { width: 104px; font-size: 13px; }
+  .box .hscroll { margin: 0 -14px; padding: 0 14px 6px; scroll-padding-inline: 14px; }
+
+  /* Barra de navegação vira uma pílula flutuante centralizada */
+  .bottomnav { left: 50%; right: auto; bottom: calc(14px + var(--safe-b)); transform: translateX(-50%); width: 380px; border: 1px solid var(--line);
+    border-radius: 20px; padding-bottom: 0; box-shadow: 0 10px 40px rgba(0,0,0,.55); }
+  .bottomnav a { font-size: 11.5px; padding: 9px 0 8px; }
+  main { padding-bottom: 110px; }
+
+  /* Janelas (cidade, listas, personalizar…) viram caixas no centro */
+  .sheetwrap { align-items: center; }
+  .sheet { border-radius: 20px; max-height: 82vh; }
+  .sheet.custsheet { height: 82vh; max-height: 82vh; }
+  .sheet .grab { display: none; }
+
+  /* Retrospectiva em formato de story no centro da tela */
+  .retro { align-items: center; background: radial-gradient(60% 60% at 50% 40%, #1b1d26, #050507); }
+  .rtop, .rtrack { width: min(100%, 460px); left: auto; right: auto; }
+  .rtop { position: relative; }
+  .rtrack { flex: 1; max-height: 860px; margin: 0 0 24px; border-radius: 24px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  .rtop { margin-top: 12px; padding: 0 0 10px; }
+}
+
+@media (min-width: 1024px) {
+  .hscroll .card, .hcard { width: 168px; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
+
+  /* Página do filme/série: capa grande, fundo largo e duas colunas */
+  .details .backdrop { left: 50%; right: auto; width: 100vw; transform: translateX(-50%); height: 520px; opacity: .5;
+    mask-image: linear-gradient(#000 40%, transparent); -webkit-mask-image: linear-gradient(#000 40%, transparent); }
+  .dhead { gap: 28px; margin: 150px 0 28px; }
+  .dhead .poster { width: 220px; border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+  .dhead h1 { font-size: 38px; line-height: 1.1; margin-bottom: 8px; }
+  .dhead p { font-size: 15px; margin-bottom: 5px; }
+  .dbody { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: start; }
+  .dmine { position: sticky; top: 16px; }
+  .statusgrid { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+
+  /* Temporada: episódios em duas colunas */
+  .eplist { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
+
+  /* Perfil em duas colunas: você e seus números | configurações */
+  .pcols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  .pcols .phero { margin-top: 8px; }
+  .pcols .pcol:last-child .sgroup:first-child .sgtitle { margin-top: 8px; }
+  .profile:not(:has(.pcols)) { max-width: 720px; margin: 0 auto; }
+  .legal article { font-size: 16px; }
+}
+
+@media (min-width: 1440px) {
+  main { max-width: 1360px; }
+  .hscroll .card, .hcard { width: 180px; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+}

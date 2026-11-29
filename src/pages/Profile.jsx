@@ -36,6 +36,8 @@ export default function Profile({ user }) {
     <div className="page profile">
       <div className="dtop"><button className="back static" onClick={() => nav(-1)} aria-label="Voltar"><Icon d={BACK} /></button></div>
 
+      <div className="pcols">
+      <div className="pcol">
       <div className="phero">
         <Avatar id={user.id} name={myName} size={76} />
         {editing ? (
@@ -55,6 +57,8 @@ export default function Profile({ user }) {
       <h2 className="ptitle">Seus números</h2>
       <StatsPanel />
 
+      </div>
+      <div className="pcol">
       <Group title="Preferências">
         <PushToggle row />
         <Row icon="🙈" title="Proteção contra spoiler" sub="Desfoca imagens e esconde resumos de episódios que você não viu"
@@ -74,6 +78,8 @@ export default function Profile({ user }) {
         <Row icon="ℹ️" title="Sobre" sub="Tutorial, privacidade e termos" onClick={() => nav('/sobre')} chevron />
       </Group>
 
+      </div>
+      </div>
       {cityOpen && <CityPicker onClose={() => setCityOpen(false)} />}
     </div>
   )

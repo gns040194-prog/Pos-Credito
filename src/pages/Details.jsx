@@ -93,7 +93,7 @@ export default function Details() {
 
   return (
     <div className="page details">
-      {d?.backdrop_path && <div className="backdrop" style={{ backgroundImage: `url(${img(d.backdrop_path, 'w780')})` }} />}
+      {d?.backdrop_path && <div className="backdrop" style={{ backgroundImage: `url(${img(d.backdrop_path, window.innerWidth >= 1024 ? 'w1280' : 'w780')})` }} />}
       <div className="dtop">
         <button className="back" onClick={() => nav(-1)} aria-label="Voltar"><Icon d={BACK} /></button>
         <div className="topbtns">
@@ -146,6 +146,8 @@ export default function Details() {
         </div>
       </div>
 
+      <div className="dbody">
+      <div className="dcol dmine">
       <div className="statusgrid">
         {STATUS.filter((st) => type === 'tv' || st.id === 'quero' || st.id === 'assistido' || row?.status === st.id).map((st) => (
           <button key={st.id} className={`chip ${row?.status === st.id ? 'on' : ''}`}
@@ -241,6 +243,8 @@ export default function Details() {
         </section>
       )}
 
+      </div>
+      <div className="dcol dinfo">
       {d?.overview && (
         <section className="box">
           <h2>Sinopse</h2>
@@ -267,6 +271,8 @@ export default function Details() {
         </section>
       )}
       {d && <DubCast d={d} type={type} />}
+      </div>
+      </div>
       {listsOpen && <ListSheet it={{ media_type: type, tmdb_id: Number(id), title: info.title, poster_path: info.poster_path }} onClose={() => setListsOpen(false)} />}
       {d && <ShareSheet info={info} progress={progress} open={sheet} onClose={() => setSheet(false)} />}
     </div>

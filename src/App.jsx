@@ -25,6 +25,7 @@ import Account from './pages/Account'
 import About from './pages/About'
 import Legal from './pages/Legal'
 import Toaster from './components/Toast'
+import ScrollArrows from './components/ScrollArrows'
 import { ScrollManager } from './scrollMemory'
 import Onboarding, { tutorialSeen } from './components/Onboarding'
 import { getState, subscribe } from './store'
@@ -140,6 +141,7 @@ export default function App() {
       </main>
       {tutorial && <Onboarding onDone={() => setTutorial(false)} />}
       <Toaster />
+      <ScrollArrows />
       <BottomNav />
     </HashRouter>
   )
