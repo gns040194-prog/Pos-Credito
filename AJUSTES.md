@@ -1,5 +1,12 @@
 # Lista de ajustes do Pós-Crédito
 
+## Marca: Sublu
+- **S.U.B.L.U.: Simples, Útil, Bonito, Leve e Único.** É a regra para todo app da marca.
+- História: palavra que nasceu na época de escola, ninguém sabe de onde, e ficou.
+- Slogan: *Sublu: apps simples, úteis e bonitos.*
+- Plano: domínio da marca (ex.: `sublu.com.br`), Pós-Crédito em `poscredito.sublu.com.br`, e-mail `contato@sublu.com.br`, desenvolvedor "Sublu" na Play Store.
+- [ ] Conferir `sublu` no registro.br e no INPI → comprar domínio → página da Sublu → mudar endereço do app → APK.
+
 ## Para fazer
 - [ ] **Atualizar a função `push` no Supabase** (texto "Já vi", aviso de indicação assistida e avisos de séries).
   Supabase → Edge Functions → push → Code → colar o código de `supabase/functions/push/index.ts` → Deploy
