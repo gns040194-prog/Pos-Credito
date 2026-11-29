@@ -9,6 +9,8 @@
 - [ ] Próximo: APK.
 
 ## Para fazer
+- [ ] **"Apoie o desenvolvimento" (pronto, DESLIGADO):** aguardar resposta do TMDB (e-mail para sales@themoviedb.org sobre doações voluntárias). Se liberarem: em `src/config.js` → `SUPPORT.enabled: true` + `pixKey` (+ nome e cidade do recebedor). No app da Play Store fica escondido até confirmar as regras de pagamento do Google.
+- [ ] Painel da Sublu (`sublu.com.br/painel`), canal de sugestões e pesquisa de satisfação: responder as perguntas 1–9 antes de começar.
 - [ ] Celulares: entrar por `https://poscredito.sublu.com.br`, instalar de novo, reativar notificações e apagar o ícone antigo.
 - [ ] Testar o e-mail `contato@sublu.com.br` (ImprovMX com "Forwarding" verde).
 - [ ] Depois que todos usarem o endereço novo: tirar `https://gns040194-prog.github.io/pos-credito/` das Redirect URLs do Supabase.

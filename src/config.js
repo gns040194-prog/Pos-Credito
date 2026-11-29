@@ -9,3 +9,22 @@ export const isConfigured = Boolean(TMDB_TOKEN && SUPABASE_URL && SUPABASE_ANON_
 
 // Contato do app (política de privacidade e "Fale conosco"). Deixe vazio até ter o e-mail.
 export const CONTACT_EMAIL = 'contato@sublu.com.br'
+
+// "Apoie o desenvolvimento" — DESLIGADO até o TMDB responder sobre doações (uso não comercial).
+// Para ligar: enabled: true e preencher a chave Pix. Na versão da Play Store fica escondido de qualquer jeito.
+export const SUPPORT = {
+  enabled: import.meta.env.VITE_APOIE === '1', // ← trocar por true quando liberar
+  pixKey: import.meta.env.VITE_APOIE_PIX || '', // ← chave Pix (ex.: contato@sublu.com.br, CPF/CNPJ ou aleatória)
+  pixName: 'Sublu', // nome do recebedor (aparece no app do banco)
+  pixCity: 'SAO PAULO', // cidade do recebedor
+  suggested: [5, 10, 20], // valores sugeridos (R$)
+}
+
+/** Aberto pelo app da Play Store (TWA)? Lá o "Apoie" não aparece por causa das regras de pagamento do Google. */
+export function isStoreApp() {
+  try {
+    if (document.referrer.startsWith('android-app://')) sessionStorage.setItem('poscredito:twa', '1')
+    return sessionStorage.getItem('poscredito:twa') === '1'
+  } catch { return false }
+}
+export const supportVisible = () => SUPPORT.enabled && !!SUPPORT.pixKey && !isStoreApp()

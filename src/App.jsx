@@ -22,6 +22,8 @@ import Import from './pages/Import'
 import ListPage from './pages/ListPage'
 import Retro from './pages/Retro'
 import Juntos from './pages/Juntos'
+import Support from './pages/Support'
+import { supportVisible } from './config'
 import Match from './pages/Match'
 import Account from './pages/Account'
 import About from './pages/About'
@@ -135,6 +137,7 @@ export default function App() {
           <Route path="/lista/:id" element={<ListPage />} />
           <Route path="/retrospectiva/:ano" element={<Retro />} />
           <Route path="/juntos" element={<Juntos />} />
+          {supportVisible() && <Route path="/apoie" element={<Support />} />}
           <Route path="/juntos/:sid" element={<Match />} />
           <Route path="/conta" element={<Account user={session.user} />} />
           <Route path="/sobre" element={<About />} />
