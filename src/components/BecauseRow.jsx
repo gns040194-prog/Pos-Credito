@@ -4,7 +4,7 @@ import { tmdb, titleOf } from '../tmdb'
 import { useStore } from '../store'
 import QuickCard from './QuickCard'
 
-const K = 'poscredito:porque:v1'
+const K = 'poscredito:porque:v2'
 const TTL = 7 * 864e5
 const norm = (s = '') => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 const readCache = () => { try { return JSON.parse(localStorage.getItem(K) || '{}') } catch { return {} } }
@@ -18,32 +18,47 @@ function writeCache(key, items) {
 async function build(type, d) {
   const pool = new Map()
   const add = (it, from) => { if (it.id !== d.id && !pool.has(it.id)) pool.set(it.id, { it: { ...it, media_type: type }, from }) }
-  const [recs, search, studio] = await Promise.allSettled([
+  // criadores da série (ou diretores do filme): o que eles fizeram é o lugar mais provável dos spin-offs
+  const makers = type === 'tv' ? (d.created_by || []).slice(0, 3).map((c) => c.id) : []
+  const [recs, search, ...byMaker] = await Promise.allSettled([
     tmdb(`/${type}/${d.id}/recommendations`),
     tmdb(`/search/${type}`, { query: d.original_name || d.original_title || d.name || d.title }),
-    d.production_companies?.[0] ? tmdb(`/discover/${type}`, { with_companies: String(d.production_companies[0].id), sort_by: type === 'tv' ? 'first_air_date.desc' : 'primary_release_date.desc' }) : Promise.reject(),
+    ...makers.map((pid) => tmdb(`/person/${pid}/${type === 'tv' ? 'tv' : 'movie'}_credits`)),
   ])
   const base = [norm(d.name || d.title), norm(d.original_name || d.original_title)].filter((x) => x.length > 2)
   const titleMatch = (it) => [norm(titleOf(it)), norm(it.original_name || it.original_title)].some((n) => base.some((b) => n !== b && (n.startsWith(b + ' ') || n.endsWith(' ' + b))))
   if (recs.status === 'fulfilled') recs.value.results.forEach((it) => add(it, 'rec'))
   if (search.status === 'fulfilled') search.value.results.filter(titleMatch).slice(0, 4).forEach((it) => add(it, 'nome'))
-  if (studio.status === 'fulfilled') studio.value.results.slice(0, 6).forEach((it) => add(it, 'estudio'))
+  for (const r of byMaker) {
+    if (r.status !== 'fulfilled') continue
+    const seen = new Set()
+    for (const it of [...(r.value.crew || []), ...(r.value.cast || [])]) {
+      const date = it.first_air_date || it.release_date || ''
+      const parent = d.first_air_date || d.release_date || ''
+      if (seen.has(it.id) || (date && parent && date < parent)) continue // só o que veio depois
+      seen.add(it.id)
+      add(it, 'criador')
+    }
+  }
 
   // confere spin-off pelos detalhes (criadores e estúdio em comum) — só nos mais prováveis
   const creators = new Set((d.created_by || []).map((c) => c.id))
   const companies = new Set((d.production_companies || []).map((c) => c.id))
-  const check = [...pool.values()].filter((c) => c.from !== 'rec' || [...pool.values()].indexOf(c) < 6).slice(0, 12)
+  const all = [...pool.values()]
+  const check = [...all.filter((c) => c.from === 'criador' || c.from === 'nome').slice(0, 14), ...all.filter((c) => c.from === 'rec').slice(0, 4)]
   const det = await Promise.allSettled(check.map((c) => tmdb(`/${type}/${c.it.id}`)))
   det.forEach((r, i) => {
     if (r.status !== 'fulfilled') return
     const x = r.value
     const sharedCreator = (x.created_by || []).some((c) => creators.has(c.id))
     const sharedCompany = (x.production_companies || []).some((c) => companies.has(c.id))
-    check[i].spin = sharedCreator || (titleMatch(x) && sharedCompany)
+    // spin-off: mesmo criador E mesmo estúdio, ou nome derivado E mesmo estúdio
+    check[i].spin = type === 'tv' ? sharedCompany && (sharedCreator || titleMatch(x) || check[i].from === 'criador') : sharedCompany && titleMatch(x)
     check[i].it = { ...check[i].it, ...pick(x), media_type: type }
   })
   const list = [...pool.values()].filter((c) => c.spin || c.from === 'rec')
-  list.sort((a, b) => (b.spin ? 1 : 0) - (a.spin ? 1 : 0))
+  const when = (c) => c.it.first_air_date || c.it.release_date || '9999'
+  list.sort((a, b) => (b.spin ? 1 : 0) - (a.spin ? 1 : 0) || (a.spin && b.spin ? when(a).localeCompare(when(b)) : 0))
   return list.slice(0, 16).map((c) => ({ ...c.it, spin: !!c.spin }))
 }
 const pick = (x) => ({ id: x.id, title: x.title, name: x.name, poster_path: x.poster_path, release_date: x.release_date, first_air_date: x.first_air_date, genre_ids: (x.genres || []).map((g) => g.id), overview: x.overview })

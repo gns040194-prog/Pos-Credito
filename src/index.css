@@ -185,7 +185,10 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .seeall { color: var(--accent); font-size: 13px; font-weight: 600; padding: 4px 0; }
 .moretile { width: 112px; flex: none; aspect-ratio: 2/3; border-radius: 10px; border: 1px dashed var(--line); background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--accent); font-weight: 700; font-size: 14px; }
 .qcard { display: flex; flex-direction: column; gap: 6px; }
-.qbtn { min-height: 32px; width: 100%; }
+.qcard > .card { flex: 1; }
+.qbtn { min-height: 32px; width: 100%; margin-top: auto; }
+.hscroll > .qcard { flex: none; }
+.hscroll .qcard { align-self: stretch; }
 .filters2 { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .filters2 select { align-self: flex-start; }
 .center-t { text-align: center; padding: 12px 0; }
