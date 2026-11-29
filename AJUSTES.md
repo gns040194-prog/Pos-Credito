@@ -18,7 +18,7 @@
 
 ## Ideias adiadas
 - [ ] Gerar **.apk** e publicar na **Google Play** (previsão: meados do próximo mês; US$ 25 da conta de desenvolvedor).
-- [ ] **Calendário** de lançamentos e episódios das suas séries.
+- [x] **Calendário** (Início → "Ver calendário" e Minha lista → aba Calendário): episódios, estreias do Quero assistir, temporadas novas e campanhas; 60 dias + "Saiu esta semana", filtros, 👥 e Google Agenda.
 - [ ] **Widget** na tela do celular (depois do APK).
 - [ ] Importar do **TV Time** (precisa de um arquivo de exemplo do export deles para acertar o formato).
 - [ ] **"Colar lista" no Importar**: colar o texto do histórico da Crunchyroll (ou qualquer lista de nomes) → reconhecer animes/episódios → conferir e importar. Crunchyroll não tem exportação oficial; evitar ferramentas que pedem o token da conta. Alternativa completa: pedido de dados pela LGPD.
