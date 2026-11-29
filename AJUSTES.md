@@ -9,8 +9,6 @@
 - [ ] Próximo: APK.
 
 ## Para fazer
-- [ ] **Rodar `supabase/cenas.sql`** (votos anônimos "Tinha cena pós-créditos?").
-- [ ] **Rodar `supabase/convites.sql`** (prévia pública dos links de indicação, Assistir junto e Escolher juntos para quem ainda não tem conta).
 - [ ] **"Apoie o desenvolvimento" (pronto, DESLIGADO):** aguardar resposta do TMDB (e-mail formal enviado em 29/11/2026 para sales@themoviedb.org, assinado "Guilherme Nogueira, Owner, Sublu"). Se liberarem: em `src/config.js` → `SUPPORT.enabled: true` + `pixKey` (+ nome e cidade do recebedor). No app da Play Store fica escondido até confirmar as regras de pagamento do Google.
 - [ ] **Painel:** falta adicionar `https://sublu.com.br/painel/**` nas Redirect URLs e reenviar a função `push` (script e chave já feitos).
 - [ ] Celulares: entrar por `https://poscredito.sublu.com.br`, instalar de novo, reativar notificações e apagar o ícone antigo.
@@ -37,7 +35,7 @@
 - [x] Links para quem não tem conta: prévia do título (capa, sinopse, trailer, nota, quem convidou) + "Criar conta grátis"; depois do cadastro o título já entra no Quero assistir. Quem tem conta vai direto ao título com "Indicado por…".
 - [x] "Porque você assistiu" agora mostra só as recomendações do TMDB. **Decisão: sem selo de spin-off** — o TMDB não tem esse dado e todas as regras de adivinhação (criador, estúdio, elenco) erravam em algum caso (ex.: The Tick em The Boys). Continuações de filmes seguem na caixa da coleção (dado oficial).
 - [x] Painel da Sublu (`sublu.com.br/painel`, seletor de projeto), "Sugestões e problemas" no app (status + aviso quando vira "Feita"), pesquisa de satisfação (0–10, após 14 dias, no máx. a cada 90) e registro diário de uso; política de privacidade atualizada.
-- [x] Supabase em dia (29/11/2026): `etapa2.sql`, `eventos.sql`, `juntos.sql`, funções `cinemas`, `series` e `push`; Site URL = `https://poscredito.sublu.com.br/`.
+- [x] Supabase em dia (29/11/2026): `etapa2.sql`, `eventos.sql`, `juntos.sql`, `painel.sql`, `convites.sql`, `cenas.sql`, funções `cinemas`, `series` e `push`; Site URL = `https://poscredito.sublu.com.br/`.
 - [x] Série toda assistida: caixa de episódios recolhe ("Ver episódios ▾") e aparece "Porque você assistiu X" com spin-offs primeiro (mesmos criadores, ou nome + estúdio); gêneros de séries em português.
 - [x] Aba **Juntos**: Escolher juntos (arrastar capas, match quando todos curtem, grupo até 8, filtros de tipo/gênero/streaming, ↑ já vi), Assistindo junto (filmes, séries e animes) e a bolha.
 - [x] Campanhas (Semana do Cinema): cartão no Início 7 dias antes, fileira própria durante (com ×), linha no quadro dos cinemas e aviso no sininho no 1º dia (função `series`).
