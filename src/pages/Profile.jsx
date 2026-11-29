@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PushToggle from '../components/PushToggle'
-import BubbleSettings from '../components/BubbleSettings'
 import { useStore, setNickname } from '../store'
 import { Row, Group } from '../components/Settings'
 import { StatsPanel } from './Stats'
@@ -17,7 +16,6 @@ export default function Profile({ user }) {
   const myName = useStore((s) => s.names[user.id]) || user.email.split('@')[0]
   const [editing, setEditing] = useState(false)
   const [nick, setNick] = useState('')
-  const [bubbleOpen, setBubbleOpen] = useState(false)
   const [cityOpen, setCityOpen] = useState(false)
   const [city, setCityState] = useState(getCity)
   useEffect(() => {
@@ -68,10 +66,7 @@ export default function Profile({ user }) {
         <Row icon="⚙️" title="Personalizar início" sub="Ordem e fileiras da tela inicial" onClick={() => nav('/', { state: { personalizar: true } })} chevron />
       </Group>
       <Group title="Social">
-        <Row icon="🫧" title="Sua bolha" sub="Quem você indicou e quem te indicou" onClick={() => setBubbleOpen(!bubbleOpen)}
-          right={<span className={`chev ${bubbleOpen ? 'open' : ''}`}>›</span>}>
-          {bubbleOpen && <div className="sexpand"><BubbleSettings embedded /></div>}
-        </Row>
+        <Row icon="🫧" title="Juntos" sub="Sua bolha, escolher juntos e o que vocês assistem junto" onClick={() => nav('/juntos')} chevron />
       </Group>
       <Group>
         <Row icon="👤" title="Minha conta" sub="Dados, backup, sair e excluir conta" onClick={() => nav('/conta')} chevron />

@@ -613,3 +613,49 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .eventrow .hscroll { margin: 0; padding: 0 10px 4px; scroll-padding-inline: 10px; }
 .eventrow .x { width: 36px; height: 36px; background: none; border: 0; color: var(--muted); font-size: 20px; }
 .evline { margin: 2px 0 10px; padding: 8px 10px; border-radius: 10px; background: rgba(245,196,81,.1); border: 1px solid rgba(245,196,81,.25); }
+/* ===== Juntos ===== */
+.mstart { width: 100%; display: flex; align-items: center; gap: 14px; text-align: left; padding: 16px; margin: 4px 0 18px; border-radius: 18px; color: var(--text);
+  border: 1px solid rgba(229,72,77,.4); background: linear-gradient(110deg, rgba(229,72,77,.22), rgba(245,196,81,.10)); }
+.mstartic { font-size: 34px; }
+.mstart .grow { display: flex; flex-direction: column; gap: 2px; }
+.mstart strong { font-size: 17px; }
+.mstart .chev, .srow .chev { color: var(--muted); font-size: 22px; }
+.srow .avs, .match .avs { display: flex; }
+.srow .avs > * + *, .match .avs > * + * { margin-left: -8px; }
+a.srow { color: inherit; text-decoration: none; }
+.newmatch .custbody .sgtitle { margin: 16px 0 8px; }
+.newmatch .chip.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.newmatch .chip .avatar { margin-left: -6px; }
+/* Baralho */
+.match .top .grow { display: flex; flex-direction: column; min-width: 0; }
+.mdeck { position: relative; height: min(68vh, 620px); max-width: 420px; margin: 8px auto 0; }
+.mcard { position: absolute; inset: 0 0 34px; border-radius: 22px; overflow: hidden; background: var(--surface); box-shadow: 0 16px 40px rgba(0,0,0,.55);
+  touch-action: none; user-select: none; cursor: grab; display: flex; flex-direction: column; justify-content: flex-end; }
+.mcard.anim { transition: transform .22s ease-out; }
+.mcard > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.mcard.behind { transform: scale(.95) translateY(10px); filter: brightness(.6); }
+.minfo { position: relative; padding: 70px 16px 8px; background: linear-gradient(transparent, rgba(0,0,0,.85) 40%); display: flex; flex-direction: column; gap: 2px; }
+.minfo strong { font-size: 22px; line-height: 1.15; }
+.minfo p { margin: 6px 0 0; font-size: 14px; line-height: 1.4; color: #e6e7ea; }
+.clamp3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.mbtns { position: relative; display: flex; justify-content: center; gap: 18px; padding: 8px 0 16px; background: rgba(0,0,0,.85); }
+.mb { width: 58px; height: 58px; border-radius: 50%; border: 2px solid; background: rgba(11,12,16,.8); font-size: 24px; color: var(--text); }
+.mb.nope { border-color: #9aa1ad; } .mb.like { border-color: var(--accent); color: var(--accent); } .mb.seen { width: 46px; height: 46px; margin-top: 6px; border-color: #5eb0ef; font-size: 18px; }
+.mstamp { position: absolute; top: 28px; z-index: 2; font-size: 30px; font-weight: 900; letter-spacing: .08em; padding: 4px 12px; border: 4px solid; border-radius: 10px; pointer-events: none; }
+.mstamp.like { left: 18px; color: #3dd68c; border-color: #3dd68c; transform: rotate(-14deg); }
+.mstamp.nope { right: 18px; color: #ff6b5b; border-color: #ff6b5b; transform: rotate(14deg); }
+.mstamp.seen { left: 50%; transform: translateX(-50%); color: #5eb0ef; border-color: #5eb0ef; }
+.mhint { position: absolute; bottom: 4px; left: 0; right: 0; text-align: center; }
+.mwait, .mend, .mdone { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 28px 8px; }
+.mdone .rkick { color: var(--muted); }
+.mmatches { margin: 4px 0 8px; }
+.mthumb { flex: none; width: 54px; padding: 0; border: 2px solid var(--accent); border-radius: 8px; overflow: hidden; background: none; }
+.mthumb img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; }
+.malmost { list-style: none; padding: 0; margin: 0; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.malmost li { display: flex; align-items: center; gap: 10px; }
+.malmost img { width: 36px; border-radius: 6px; }
+.mpop { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; max-width: 420px; }
+.mpop img { width: 150px; border-radius: 14px; box-shadow: 0 14px 40px rgba(0,0,0,.6); }
+.mpop strong { font-size: 20px; }
+.mpopk { font-size: 26px; font-weight: 900; background: linear-gradient(90deg, #ff6b5b, #f5c451); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (min-width: 768px) { .bottomnav { width: 460px; } }

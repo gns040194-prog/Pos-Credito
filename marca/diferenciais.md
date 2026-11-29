@@ -20,6 +20,7 @@ Nenhum concorrente tem os dois juntos:
 ## 💑 Feito para assistir junto
 - **Assistir junto:** quem marca o episódio, marca para os dois, com aviso.
 - **A bolha:** indicações entre amigos e "gosto parecido", sem feed público, seguidores ou exposição.
+- **Escolher juntos:** acabou o "o que a gente vai assistir hoje?". Cada um arrasta as capas (← não · ↑ já vi · curti →) e o que todos curtirem vira match, já entrando no Quero assistir e no Assistir junto do grupo.
 
 ## 🎬 Tudo num lugar só
 Filmes, séries e animes no mesmo app (Letterboxd é só filme, Serializd só série, MyAnimeList só anime).

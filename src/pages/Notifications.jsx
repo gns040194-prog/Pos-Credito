@@ -14,7 +14,7 @@ const ago = (iso) => {
   return d < 7 ? `há ${d} dia${d > 1 ? 's' : ''}` : new Date(iso).toLocaleDateString('pt-BR')
 }
 
-const SERIES = { new_episode: '📺', new_season: '🎉', show_ended: '🏁', show_canceled: '✖️', movie_release: '🎬', show_premiere: '🍿', event: '🎟️' }
+const SERIES = { new_episode: '📺', new_season: '🎉', show_ended: '🏁', show_canceled: '✖️', movie_release: '🎬', show_premiere: '🍿', event: '🎟️', match_invite: '🍿', match: '💘', match_chosen: '🎬', match_joined: '👋' }
 
 function text(n) {
   if (SERIES[n.kind]) return <><b>{n.title}</b> — {n.message}</>
@@ -46,7 +46,7 @@ export default function Notifications() {
       <ul className="notifs">
         {notifs.map((n) => (
           <li key={n.id} className={n.read_at ? '' : 'new'}>
-            <Link to={n.tmdb_id ? `/t/${n.media_type}/${n.tmdb_id}` : '/'}>
+            <Link to={n.link || (n.tmdb_id ? `/t/${n.media_type}/${n.tmdb_id}` : '/')}>
               {SERIES[n.kind] ? <span className="sysav" aria-hidden="true">{SERIES[n.kind]}</span> : <Avatar id={n.actor_id || ''} name={displayName(n.actor_id)} size={34} />}
               <div className="grow">
                 <span className="sm">{text(n)}</span>

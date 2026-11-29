@@ -21,6 +21,8 @@ import Dubber from './pages/Dubber'
 import Import from './pages/Import'
 import ListPage from './pages/ListPage'
 import Retro from './pages/Retro'
+import Juntos from './pages/Juntos'
+import Match from './pages/Match'
 import Account from './pages/Account'
 import About from './pages/About'
 import Legal from './pages/Legal'
@@ -32,7 +34,7 @@ import { getState, subscribe } from './store'
 
 // Guarda o convite aberto antes do login (o login com Google perde o # do endereço)
 const INV = 'poscredito:convite'
-const m = location.hash.match(/#\/(convite|indicacao)\/([0-9a-f-]{36})/i)
+const m = location.hash.match(/#\/(convite|indicacao|juntos)\/([0-9a-f-]{36})/i)
 if (m) try { localStorage.setItem(INV, `${m[1]}/${m[2]}`) } catch { /* ignora */ }
 
 function PendingInvite() {
@@ -132,6 +134,8 @@ export default function App() {
           <Route path="/importar" element={<Import />} />
           <Route path="/lista/:id" element={<ListPage />} />
           <Route path="/retrospectiva/:ano" element={<Retro />} />
+          <Route path="/juntos" element={<Juntos />} />
+          <Route path="/juntos/:sid" element={<Match />} />
           <Route path="/conta" element={<Account user={session.user} />} />
           <Route path="/sobre" element={<About />} />
           <Route path="/privacidade" element={<Legal doc="privacidade" />} />

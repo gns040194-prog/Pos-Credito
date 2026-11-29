@@ -61,7 +61,7 @@ Deno.serve(async (req) => {
       title: n.title || 'Pós-Crédito',
       body: message(n, p?.nickname || 'Alguém'),
       tag: `pc-${n.group_id || n.tmdb_id}-${n.kind}`,
-      url: n.tmdb_id ? `${APP_URL}#/t/${n.media_type}/${n.tmdb_id}` : APP_URL,
+      url: n.link ? `${APP_URL}#${n.link}` : n.tmdb_id ? `${APP_URL}#/t/${n.media_type}/${n.tmdb_id}` : APP_URL,
     })
     webpush.setVapidDetails('mailto:contato@sublu.com.br', pub, priv)
 

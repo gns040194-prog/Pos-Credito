@@ -18,6 +18,7 @@ const I = {
   list: 'M5 4h14v17l-7-4-7 4z',
   stats: 'M5 20V10m7 10V4m7 16v-7',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0',
+  together: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
 }
 export function Icon({ d, size = 22, fill = 'none' }) {
   return (
@@ -34,6 +35,7 @@ export function BottomNav() {
   const items = [
     ['/', 'Início', I.home],
     ['/buscar', 'Buscar', I.search],
+    ['/juntos', 'Juntos', I.together],
     ['/lista', 'Minha lista', I.list],
   ]
   return (

@@ -8,6 +8,7 @@
 - [ ] Conferir `sublu` no registro.br e no INPI → comprar domínio → página da Sublu → mudar endereço do app → APK.
 
 ## Para fazer
+- [ ] **Rodar `supabase/juntos.sql`** (Escolher juntos: baralho, votos, match) e reenviar a função `push` (abre o link certo dos avisos).
 - [ ] **Rodar `supabase/eventos.sql`** (tabela de campanhas, ex.: Semana do Cinema) e cadastrar cada edição no Table Editor quando a FENEEC anunciar.
 - [ ] **Reenviar a função `series` no Supabase** (avisos de estreia de filmes e séries do "Quero assistir").
 - [ ] **Atualizar a função `push` no Supabase** (texto "Já vi", aviso de indicação assistida e avisos de séries).
@@ -31,6 +32,7 @@
 - [ ] Preencher `CONTACT_EMAIL` em `src/config.js` quando o e-mail do app existir (ativa o "Fale conosco" e o contato na política).
 
 ## Feito recentemente
+- [x] Aba **Juntos**: Escolher juntos (arrastar capas, match quando todos curtem, grupo até 8, filtros de tipo/gênero/streaming, ↑ já vi), Assistindo junto (filmes, séries e animes) e a bolha.
 - [x] Campanhas (Semana do Cinema): cartão no Início 7 dias antes, fileira própria durante (com ×), linha no quadro dos cinemas e aviso no sininho no 1º dia (função `series`).
 - [x] Pré-estreia: "Já vi" na página do filme libera 7 dias antes da estreia no Brasil.
 - [x] Lançamentos: capa cinza com faixa "EM BREVE · data" para o que ainda não estreou; selo "🎬 Nos cinemas" até 60 dias (pela cidade, se escolhida); aviso no sininho no dia da estreia (função `series` → reenviar no Supabase).
