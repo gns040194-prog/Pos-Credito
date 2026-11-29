@@ -8,6 +8,7 @@
 - [ ] Conferir `sublu` no registro.br e no INPI → comprar domínio → página da Sublu → mudar endereço do app → APK.
 
 ## Para fazer
+- [ ] **Reenviar a função `series` no Supabase** (avisos de estreia de filmes e séries do "Quero assistir").
 - [ ] **Atualizar a função `push` no Supabase** (texto "Já vi", aviso de indicação assistida e avisos de séries).
   Supabase → Edge Functions → push → Code → colar o código de `supabase/functions/push/index.ts` → Deploy
   (depois conferir se "Verify JWT" continua desligado).
@@ -27,6 +28,7 @@
 - [ ] Preencher `CONTACT_EMAIL` em `src/config.js` quando o e-mail do app existir (ativa o "Fale conosco" e o contato na política).
 
 ## Feito recentemente
+- [x] Lançamentos: capa cinza com faixa "EM BREVE · data" para o que ainda não estreou; selo "🎬 Nos cinemas" até 60 dias (pela cidade, se escolhida); aviso no sininho no dia da estreia (função `series` → reenviar no Supabase).
 - [x] Etapa 4: Perfil em blocos (Preferências, Social, Minha conta, Sobre), excluir conta (função `delete_my_account` no `etapa2.sql`), política de privacidade e termos (abertos sem login em `#/privacidade` e `#/termos`).
 - [x] Etapa 3: estatísticas detalhadas (gêneros, países, streamings, atores) e Retrospectiva do ano com imagem para compartilhar. Data em que viu passa a ser guardada (coluna `watched_at` no `etapa2.sql`).
 - [x] Cidade, Início e spoiler sincronizados entre aparelhos (tabela `user_settings` no `etapa2.sql`).

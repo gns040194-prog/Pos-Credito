@@ -66,10 +66,9 @@ export default function QuickCard({ it, type, note }) {
     setBusy(false)
   }
 
-  const soonNote = soon ? (date ? `Estreia ${new Date(date + 'T12:00').toLocaleDateString('pt-BR')}` : 'Ainda sem data') : null
   return (
     <div className="qcard">
-      <Card it={it} type={type} badge={BADGE[row?.status] || (soon ? 'Em breve' : null)} note={[note, soonNote].filter(Boolean).join(' · ') || null} />
+      <Card it={it} type={type} badge={BADGE[row?.status]} note={note} />
       {soon
         ? !row?.status && <button className="btn sm qbtn" onClick={wantIt}>Quero assistir</button>
         : !done && <button className="btn sm qbtn" disabled={busy} onClick={t === 'tv' ? seenShow : seenMovie}>{busy ? 'Marcando…' : t === 'tv' && row?.status === 'assistindo' ? 'Marcar tudo' : 'Já vi'}</button>}

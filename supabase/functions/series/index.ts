@@ -1,5 +1,6 @@
 // Função "series" do Pós-Crédito (Supabase Edge Function) — roda todo dia de manhã (pg_cron)
 // Confere as séries acompanhadas e cria avisos: episódio novo hoje, temporada nova, cancelada/finalizada.
+// Também avisa quem tem em "Quero assistir": filme que estreou hoje nos cinemas e série que estreia hoje.
 // Os avisos viram notificação no celular pelo gatilho que já existe (função "push").
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
@@ -83,11 +84,50 @@ Deno.serve(async (req) => {
     }
     await Promise.all(Array.from({ length: 5 }, worker))
     if (upserts.length) await db.from('show_state').upsert(upserts)
+
+    // Estreias de hoje para quem tem em "Quero assistir"
+    const wanted = new Map<string, { type: string; id: number; title: string; users: string[] }>()
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await db.from('user_titles').select('user_id, media_type, tmdb_id, title').eq('status', 'quero').range(from, from + 999)
+      if (error) throw error
+      for (const r of data) {
+        const k = `${r.media_type}:${r.tmdb_id}`
+        const w = wanted.get(k) || { type: r.media_type, id: r.tmdb_id, title: r.title, users: [] }
+        w.users.push(r.user_id)
+        wanted.set(k, w)
+      }
+      if (data.length < 1000) break
+    }
+    const { data: already } = await db.from('notifications').select('user_id, tmdb_id, kind')
+      .in('kind', ['movie_release', 'show_premiere']).gte('created_at', `${today}T03:00:00Z`)
+    const sent = new Set((already || []).map((n: any) => `${n.user_id}:${n.kind}:${n.tmdb_id}`))
+    const list = [...wanted.values()]
+    let j = 0
+    async function premieres() {
+      while (j < list.length) {
+        const w = list[j++]
+        const path = w.type === 'movie' ? `/movie/${w.id}?language=pt-BR&append_to_response=release_dates` : `/tv/${w.id}?language=pt-BR`
+        const r = await fetch(`${TMDB}${path}`, { headers: { Authorization: `Bearer ${token}`, accept: 'application/json' } })
+        if (!r.ok) continue
+        const d = await r.json()
+        let kind = '', message = ''
+        if (w.type === 'movie') {
+          const brd = d.release_dates?.results?.find((x: any) => x.iso_3166_1 === 'BR')?.release_dates || []
+          const th = (brd.find((x: any) => x.type === 3) || brd.find((x: any) => x.type === 2))?.release_date?.slice(0, 10)
+          const dig = brd.find((x: any) => x.type === 4)?.release_date?.slice(0, 10)
+          if (th === today) { kind = 'movie_release'; message = 'Estreou hoje nos cinemas 🍿' }
+          else if (!th && (dig || d.release_date) === today) { kind = 'movie_release'; message = 'Estreia hoje' }
+        } else if (d.first_air_date === today) { kind = 'show_premiere'; message = 'Estreia hoje' }
+        if (!kind) continue
+        for (const u of w.users) if (!sent.has(`${u}:${kind}:${w.id}`)) notes.push({ user_id: u, kind, media_type: w.type, tmdb_id: w.id, title: d.title || d.name || w.title, message })
+      }
+    }
+    await Promise.all(Array.from({ length: 5 }, premieres))
     for (let k = 0; k < notes.length; k += 500) {
       const { error } = await db.from('notifications').insert(notes.slice(k, k + 500))
       if (error) throw error
     }
-    return json({ series: ids.length, avisos: notes.length })
+    return json({ series: ids.length, quero: list.length, avisos: notes.length })
   } catch (e) {
     console.error(e)
     return json({ erro: (e as Error).message }, 500)

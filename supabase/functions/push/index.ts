@@ -36,7 +36,7 @@ async function vapid() {
 }
 
 function message(n: Record<string, any>, who: string) {
-  if (['new_episode', 'new_season', 'show_ended', 'show_canceled'].includes(n.kind)) return n.message
+  if (['new_episode', 'new_season', 'show_ended', 'show_canceled', 'movie_release', 'show_premiere'].includes(n.kind)) return n.message
   if (n.kind === 'rec_watched') return `${who} assistiu, e foi você quem indicou 🍿`
   if (n.kind === 'episodes') return `${who} marcou ${n.count} episódio${n.count > 1 ? 's' : ''} para você — toque para conferir`
   if (n.kind === 'movie') return `${who} marcou o filme como “Já vi” para você`
