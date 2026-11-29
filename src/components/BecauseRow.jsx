@@ -4,7 +4,7 @@ import { tmdb, titleOf } from '../tmdb'
 import { useStore } from '../store'
 import QuickCard from './QuickCard'
 
-const K = 'poscredito:porque:v4'
+const K = 'poscredito:porque:v5'
 const TTL = 7 * 864e5
 const norm = (s = '') => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 const readCache = () => { try { return JSON.parse(localStorage.getItem(K) || '{}') } catch { return {} } }
@@ -25,7 +25,11 @@ async function build(type, d) {
     : (d.credits?.crew || []).filter((c) => c.job === 'Director').slice(0, 2).map((c) => c.id)
   const q = d.original_name || d.original_title || d.name || d.title
   const qPt = d.name || d.title
-  const castOf = (x) => (x?.cast || []).slice(0, 30).map((c) => c.id)
+  // elenco principal da obra original: série = 20 com mais episódios (mín. 3); filme = 10 de maior destaque
+  const mainCast = (x) => type === 'tv'
+    ? [...(x?.cast || [])].filter((c) => (c.total_episode_count ?? 99) >= 3).sort((a, b) => (b.total_episode_count || 0) - (a.total_episode_count || 0)).slice(0, 20).map((c) => c.id)
+    : [...(x?.cast || [])].sort((a, b) => (a.order ?? 99) - (b.order ?? 99)).slice(0, 10).map((c) => c.id)
+  const castOf = (x) => (x?.cast || []).slice(0, 80).map((c) => c.id)
   const [pc, recs, sTv, sMovie, sTv2, sMovie2, ...byMaker] = await Promise.allSettled([
     tmdb(`/${type}/${d.id}/${type === 'tv' ? 'aggregate_credits' : 'credits'}`),
     tmdb(`/${type}/${d.id}/recommendations`),
@@ -50,7 +54,7 @@ async function build(type, d) {
   }
 
   // confere pelos detalhes: estúdio em comum (e criador, em séries) — só nos mais prováveis
-  const parentCast = new Set(pc.status === 'fulfilled' ? castOf(pc.value) : castOf(d.credits))
+  const parentCast = new Set(pc.status === 'fulfilled' ? mainCast(pc.value) : mainCast(d.credits))
   const companies = new Set((d.production_companies || []).map((c) => c.id))
   const all = [...pool.values()]
   const check = [...all.filter((c) => c.from === 'nome').slice(0, 10), ...all.filter((c) => c.from === 'criador').slice(0, 10), ...all.filter((c) => c.from === 'rec').slice(0, 4)]
@@ -60,7 +64,7 @@ async function build(type, d) {
     const x = r.value, c = check[i]
     const sharedCompany = (x.production_companies || []).some((p) => companies.has(p.id))
     const sharedCast = castOf(x.aggregate_credits || x.credits).some((id) => parentCast.has(id))
-    // spin-off = mesmo estúdio + (nome derivado OU elenco em comum). Só "mesmo criador" não basta (pode ser outra obra dele).
+    // spin-off = mesmo estúdio + (nome derivado OU alguém do ELENCO PRINCIPAL da original aparece). Figurante em comum não conta.
     c.spin = sharedCompany && (titleMatch(x) || sharedCast)
     c.it = { ...c.it, ...pick(x), media_type: c.it.media_type }
   })
