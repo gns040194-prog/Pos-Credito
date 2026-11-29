@@ -23,6 +23,8 @@ import ListPage from './pages/ListPage'
 import Retro from './pages/Retro'
 import Juntos from './pages/Juntos'
 import Support from './pages/Support'
+import Feedback from './pages/Feedback'
+import { pingToday } from './feedback'
 import { supportVisible } from './config'
 import Match from './pages/Match'
 import Account from './pages/Account'
@@ -96,7 +98,7 @@ export default function App() {
     return () => window.removeEventListener('poscredito:tutorial', open)
   }, [])
   useEffect(() => {
-    if (uid) loadUser(session.user)
+    if (uid) { loadUser(session.user); pingToday().catch(() => {}) }
     else clearUser()
   }, [uid]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -137,6 +139,7 @@ export default function App() {
           <Route path="/lista/:id" element={<ListPage />} />
           <Route path="/retrospectiva/:ano" element={<Retro />} />
           <Route path="/juntos" element={<Juntos />} />
+          <Route path="/sugestoes" element={<Feedback />} />
           {supportVisible() && <Route path="/apoie" element={<Support />} />}
           <Route path="/juntos/:sid" element={<Match />} />
           <Route path="/conta" element={<Account user={session.user} />} />

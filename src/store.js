@@ -35,7 +35,7 @@ function set(next, { save = true } = {}) {
 
 export function loadUser(user) {
   uid = user.id
-  userMeta = { email: user.email, name: user.user_metadata?.full_name || user.user_metadata?.name }
+  userMeta = { email: user.email, name: user.user_metadata?.full_name || user.user_metadata?.name, created: user.created_at }
   try {
     state = { ...empty(), ...JSON.parse(localStorage.getItem(storageKey()) || '{}') }
   } catch {
@@ -56,6 +56,8 @@ export const useStore = (sel) => useSyncExternalStore(subscribe, () => sel(state
 export const useSyncStatus = () => useSyncExternalStore(subscribe, () => syncStatus)
 export const getState = () => state
 export const myId = () => uid
+/** Dias desde que a conta foi criada */
+export const accountDays = () => (userMeta.created ? (Date.now() - new Date(userMeta.created).getTime()) / 864e5 : 0)
 
 const keyOf = (type, id) => `${type}:${id}`
 const epKey = (s, e) => `${s}-${e}`

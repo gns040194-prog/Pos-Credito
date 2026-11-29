@@ -14,7 +14,7 @@ const ago = (iso) => {
   return d < 7 ? `há ${d} dia${d > 1 ? 's' : ''}` : new Date(iso).toLocaleDateString('pt-BR')
 }
 
-const SERIES = { new_episode: '📺', new_season: '🎉', show_ended: '🏁', show_canceled: '✖️', movie_release: '🎬', show_premiere: '🍿', event: '🎟️', match_invite: '🍿', match: '💘', match_chosen: '🎬', match_joined: '👋' }
+const SERIES = { new_episode: '📺', new_season: '🎉', show_ended: '🏁', show_canceled: '✖️', movie_release: '🎬', show_premiere: '🍿', event: '🎟️', match_invite: '🍿', match: '💘', match_chosen: '🎬', match_joined: '👋', feedback: '💡', feedback_done: '🎉' }
 
 function text(n) {
   if (SERIES[n.kind]) return <><b>{n.title}</b> — {n.message}</>

@@ -2,7 +2,7 @@
 import { CONTACT_EMAIL } from '../config'
 import { Icon, BACK } from '../components/ui'
 
-const UPDATED = '29 de novembro de 2026'
+const UPDATED = '29 de novembro de 2026 (uso do app, sugestões e pesquisa)'
 const contact = CONTACT_EMAIL
   ? <>pelo e-mail <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></>
   : <>pelo próprio app (Perfil → Sobre)</>
@@ -21,6 +21,8 @@ function Privacy() {
       <li><b>Preferências:</b> cidade escolhida para os cinemas, organização do Início e proteção contra spoiler.</li>
       <li><b>Recursos sociais:</b> grupos de “Assistir junto”, sua bolha e indicações que você envia ou recebe.</li>
       <li><b>Notificações:</b> se você ativar, guardamos o endereço técnico que o navegador cria para enviar avisos ao seu aparelho.</li>
+      <li><b>Uso do app:</b> um único registro por dia em que você abre o app, dizendo só que houve uso, se o app está instalado e o tipo de aparelho (Android, iPhone ou computador). Não registramos o que você vê nem por quanto tempo.</li>
+      <li><b>Sugestões e pesquisa:</b> as mensagens que você enviar em “Sugestões e problemas” e, se responder, a nota de satisfação (0 a 10) com comentário opcional.</li>
     </ul>
     <p><b>Não coletamos</b> sua localização por GPS, seus contatos, fotos ou arquivos. Não há anúncios, não usamos rastreadores de publicidade e <b>não vendemos seus dados</b>.</p>
 
@@ -30,6 +32,8 @@ function Privacy() {
       <li>Mostrar estatísticas, retrospectiva e sugestões baseadas no que você assiste.</li>
       <li>Fazer funcionar o “Assistir junto”, a bolha e as indicações.</li>
       <li>Enviar avisos que você ativou (episódio novo, temporada nova, indicações).</li>
+      <li>Entender, em <b>números gerais</b> (ex.: quantas pessoas usaram na semana), se o app está sendo útil e o que melhorar. Ninguém olha o uso individual de uma pessoa.</li>
+      <li>Responder e acompanhar as suas sugestões.</li>
     </ul>
     <p>A base legal é a execução do serviço que você pediu ao criar a conta (art. 7º, V, da LGPD) e, para as notificações, o seu consentimento, que você pode retirar a qualquer momento.</p>
 

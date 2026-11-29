@@ -14,6 +14,7 @@ import { bubbleTop, fmtAvg, myRecommendations, dismissRecommendation, fromText }
 import { useStore, useUnread, myId, getSetting, setSetting } from '../store'
 import { retroYear, yearsWithData } from '../stats'
 import { useEvent, isHidden, hide, span, fmtDay } from '../events'
+import SatisfactionCard from '../components/SatisfactionCard'
 
 const reasonText = (t) =>
   t.reason === 'genero' && t.genre_id ? (t.genre_id === 16 && t.anime ? 'Porque você curte anime' : `Porque você curte ${GENRES[t.genre_id] || 'esse gênero'}`)
@@ -133,6 +134,7 @@ export default function Home() {
         <Link to="/perfil" className="me" aria-label="Perfil e seus números"><Avatar id={myId() || ''} name={myName} size={40} /></Link>
       </header>
       <RetroCard titles={titles} episodes={episodes} />
+      <SatisfactionCard />
       <EventBlock items={fresh(cn.data?.results, 'movie')} loading={cn.loading} offline={offline} />
       {prefs.order.filter((id) => !prefs.hidden.includes(id)).map((id) => <Fragment key={id}>{section(id)}</Fragment>)}
       {offline && <div className="empty"><p>Sem conexão. Sua lista continua disponível em “Minha lista”.</p></div>}

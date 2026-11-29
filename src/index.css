@@ -674,3 +674,16 @@ a.srow { color: inherit; text-decoration: none; }
 .support .chip.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 .pixcode { margin: 10px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--surface2); color: var(--muted); word-break: break-all; font-family: ui-monospace, monospace; user-select: all; }
 .center-t { text-align: center; }
+/* Sugestões e pesquisa */
+.feedback .box { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.feedback .chip.on, .satcard .chip.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.fbtext { width: 100%; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--text); padding: 10px 12px; font: inherit; font-size: 15px; resize: vertical; }
+.fbitem { padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.fbitem p { margin: 0; }
+.fbst { align-self: flex-start; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--surface2); color: var(--muted); }
+.fbst.st-plan { color: #5eb0ef; background: rgba(94,176,239,.12); } .fbst.st-feita { color: #3dd68c; background: rgba(61,214,140,.12); } .fbst.st-nao { color: #9aa1ad; }
+.satcard .satin { padding: 14px 44px 14px 14px; display: flex; flex-direction: column; gap: 10px; font-size: 14.5px; }
+.satnums { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; }
+.satnums button { aspect-ratio: 1; min-width: 0; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-weight: 700; font-size: 13px; padding: 0; }
+.satnums button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.satlbl { display: flex; justify-content: space-between; margin-top: -6px; }

@@ -10,7 +10,7 @@
 
 ## Para fazer
 - [ ] **"Apoie o desenvolvimento" (pronto, DESLIGADO):** aguardar resposta do TMDB (e-mail para sales@themoviedb.org sobre doações voluntárias). Se liberarem: em `src/config.js` → `SUPPORT.enabled: true` + `pixKey` (+ nome e cidade do recebedor). No app da Play Store fica escondido até confirmar as regras de pagamento do Google.
-- [ ] Painel da Sublu (`sublu.com.br/painel`), canal de sugestões e pesquisa de satisfação: responder as perguntas 1–9 antes de começar.
+- [ ] **Ativar o painel:** rodar `supabase/painel.sql` (trocando SEU_EMAIL_AQUI), adicionar `https://sublu.com.br/painel/**` nas Redirect URLs, colar a chave anon em `sublu/painel/projetos.js`, reenviar a função `push`.
 - [ ] Celulares: entrar por `https://poscredito.sublu.com.br`, instalar de novo, reativar notificações e apagar o ícone antigo.
 - [ ] Testar o e-mail `contato@sublu.com.br` (ImprovMX com "Forwarding" verde).
 - [ ] Depois que todos usarem o endereço novo: tirar `https://gns040194-prog.github.io/pos-credito/` das Redirect URLs do Supabase.
@@ -34,6 +34,7 @@
 - [ ] Preencher `CONTACT_EMAIL` em `src/config.js` quando o e-mail do app existir (ativa o "Fale conosco" e o contato na política).
 
 ## Feito recentemente
+- [x] Painel da Sublu (`sublu.com.br/painel`, seletor de projeto), "Sugestões e problemas" no app (status + aviso quando vira "Feita"), pesquisa de satisfação (0–10, após 14 dias, no máx. a cada 90) e registro diário de uso; política de privacidade atualizada.
 - [x] Supabase em dia (29/11/2026): `etapa2.sql`, `eventos.sql`, `juntos.sql`, funções `cinemas`, `series` e `push`; Site URL = `https://poscredito.sublu.com.br/`.
 - [x] Série toda assistida: caixa de episódios recolhe ("Ver episódios ▾") e aparece "Porque você assistiu X" com spin-offs primeiro (mesmos criadores, ou nome + estúdio); gêneros de séries em português.
 - [x] Aba **Juntos**: Escolher juntos (arrastar capas, match quando todos curtem, grupo até 8, filtros de tipo/gênero/streaming, ↑ já vi), Assistindo junto (filmes, séries e animes) e a bolha.
