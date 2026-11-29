@@ -294,6 +294,7 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .colrow { gap: 12px; }
 .colitem { width: 112px; flex: none; position: relative; scroll-snap-align: start; }
 .colitem .qcard { width: 100%; }
+.hscroll .colitem .card, .hscroll .recard .card, .hscroll .hcard .card { width: 100%; }
 .colnum { position: absolute; top: 6px; left: 6px; z-index: 1; width: 22px; height: 22px; border-radius: 50%; background: rgba(0,0,0,.75); font-size: 11.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 .colitem.current .poster { outline: 2px solid var(--accent); outline-offset: 2px; }
 .personhead { display: flex; gap: 16px; align-items: center; margin: 8px 0 16px; }
@@ -530,7 +531,8 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
   .page { padding: 0 32px 24px; }
   .top { margin: 0 -32px; padding-left: 32px; padding-right: 32px; }
   .hscroll { margin: 0 -32px; padding: 0 32px 6px; scroll-padding-inline: 32px; gap: 14px; }
-  .hscroll .card, .hcard { width: 150px; }
+  .hscroll .card, .hcard, .recard, .colitem, .moretile { width: 150px; }
+  .dubcard { width: 120px; }
   .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px 14px; }
   h1 { font-size: 28px; }
   h2 { font-size: 19px; }
@@ -561,7 +563,7 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 }
 
 @media (min-width: 1024px) {
-  .hscroll .card, .hcard { width: 168px; }
+  .hscroll .card, .hcard, .recard, .colitem, .moretile { width: 168px; }
   .grid { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
 
   /* Página do filme/série: capa grande, fundo largo e duas colunas */
@@ -588,6 +590,6 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 
 @media (min-width: 1440px) {
   main { max-width: 1360px; }
-  .hscroll .card, .hcard { width: 180px; }
+  .hscroll .card, .hcard, .recard, .colitem, .moretile { width: 180px; }
   .grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
 }
