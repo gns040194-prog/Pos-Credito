@@ -90,18 +90,18 @@ export function useRelease(type, id, it = {}) {
     if (need) request(key, async () => { cache[key] = { ...(await fetchInfo(type, id)), at: Date.now() }; save() })
   }, [key, need]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (seen) return { phase: null, date: null }
+  if (seen) return { phase: null, date: null, known: true }
   const info = e || (hint ? { d: hint, th: null } : null)
-  if (!info) return { phase: null, date: null }
+  if (!info) return { phase: null, date: null, known: false }
   const d = info.d
   if (type === 'tv') {
-    if (d ? d > today : SOON_TV.includes(info.st)) return { phase: 'soon', date: d }
-    return { phase: null, date: d }
+    if (d ? d > today : SOON_TV.includes(info.st)) return { phase: 'soon', date: d, known: true }
+    return { phase: null, date: d, known: true }
   }
-  if (!d || d > today) return { phase: 'soon', date: d }
+  if (!d || d > today) return { phase: 'soon', date: d, known: true }
   // nos cinemas: estreou nos cinemas do Brasil há até 60 dias
-  if (!e?.th || -daysFrom(d) > CINEMA_DAYS) return { phase: null, date: d }
-  if (!city) return { phase: 'cinema', date: d }
+  if (!e?.th || -daysFrom(d) > CINEMA_DAYS) return { phase: null, date: d, known: true }
+  if (!city) return { phase: 'cinema', date: d, known: true }
   // com cidade escolhida: só se estiver passando lá (Ingresso.com), conferido a cada 6 h
   const cc = e.c
   if (!cc || cc.city !== city.id || Date.now() - cc.at > 6 * 3600e3) {
@@ -111,9 +111,20 @@ export function useRelease(type, id, it = {}) {
       save()
       emit(key)
     })
-    return { phase: null, date: d }
+    return { phase: null, date: d, known: true }
   }
-  return { phase: cc.ok ? 'cinema' : null, date: d }
+  return { phase: cc.ok ? 'cinema' : null, date: d, known: true }
+}
+
+/** Ainda não estreou, a partir dos detalhes completos do TMDB (página do filme/série) */
+export function notReleased(type, d) {
+  if (!d) return false
+  const today = todayBR()
+  if (type === 'tv') return d.first_air_date ? d.first_air_date > today : SOON_TV.includes(d.status)
+  const br = d.release_dates?.results?.find((r) => r.iso_3166_1 === 'BR')?.release_dates || []
+  const first = br.map((r) => r.release_date?.slice(0, 10)).filter(Boolean).sort()[0]
+  const date = first || d.release_date
+  return !date || date > today
 }
 
 const MES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ']

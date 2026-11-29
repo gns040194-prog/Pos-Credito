@@ -4,6 +4,7 @@ import { useStore, updateTitle, removeTitle, setMeta, setEpisodes, getState } fr
 import { details, season, titleOf, typeOf } from '../tmdb'
 import { infoFrom, toItems } from '../pages/Details'
 import { toast } from './Toast'
+import { useRelease } from '../releases'
 
 const BADGE = { assistido: '✓ Já vi', assistindo: '▶ Vendo', quero: '☆ Quero', abandonei: '✕ Larguei' }
 
@@ -14,8 +15,9 @@ export default function QuickCard({ it, type, note }) {
   const row = useStore((s) => s.titles[key])
   const done = row?.status === 'assistido'
   const date = it.release_date || it.first_air_date || ''
-  const today = new Date().toISOString().slice(0, 10)
-  const soon = !date || date > today
+  const rel = useRelease(t, it.id, it)
+  // só libera "Já vi" depois da estreia no Brasil (sem data conhecida, trata como "em breve")
+  const soon = rel.known ? rel.phase === 'soon' : !date || date > new Date().toISOString().slice(0, 10)
   const [busy, setBusy] = useState(false)
 
   function wantIt() {
@@ -82,7 +84,8 @@ export function HomeCard({ it, type, note, progress }) {
   const key = `${t}:${it.id}`
   const row = useStore((s) => s.titles[key])
   const date = it.release_date || it.first_air_date || ''
-  const soon = !date || date > new Date().toISOString().slice(0, 10)
+  const rel = useRelease(t, it.id, it)
+  const soon = rel.known ? rel.phase === 'soon' : !date || date > new Date().toISOString().slice(0, 10)
   const done = row?.status === 'assistido' || (t === 'tv' && row?.status === 'assistindo') || (soon && row?.status)
 
   function mark(e) {

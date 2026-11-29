@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { notReleased } from '../releases'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { details, season as fetchSeason, img, titleOf, yearOf, isAnime, brRelease, trailerOf } from '../tmdb'
 import Collection from '../components/Collection'
@@ -91,6 +92,7 @@ export default function Details() {
     setBusy(null)
   }
 
+  const soonNow = notReleased(type, d)
   return (
     <div className="page details">
       {d?.backdrop_path && <div className="backdrop" style={{ backgroundImage: `url(${img(d.backdrop_path, window.innerWidth >= 1024 ? 'w1280' : 'w780')})` }} />}
@@ -149,12 +151,13 @@ export default function Details() {
       <div className="dbody">
       <div className="dcol dmine">
       <div className="statusgrid">
-        {STATUS.filter((st) => type === 'tv' || st.id === 'quero' || st.id === 'assistido' || row?.status === st.id).map((st) => (
+        {STATUS.filter((st) => row?.status === st.id || (soonNow ? st.id === 'quero' : type === 'tv' || st.id === 'quero' || st.id === 'assistido')).map((st) => (
           <button key={st.id} className={`chip ${row?.status === st.id ? 'on' : ''}`}
             onClick={() => upd({ status: row?.status === st.id ? null : st.id })}>{st.label}</button>
         ))}
       </div>
 
+      {soonNow && <p className="muted sm soonnote">⏳ Ainda não estreou. O “Já vi” libera no dia da estreia.</p>}
       {trailer && (
         <a className="btn wide trailer" href={trailer} target="_blank" rel="noreferrer">▶ Ver trailer</a>
       )}
