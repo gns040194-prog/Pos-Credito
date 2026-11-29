@@ -14,7 +14,9 @@
   (depois conferir se "Verify JWT" continua desligado).
 
 ## Ideias adiadas
-- [ ] Gerar **.apk** para instalar como app Android e, no futuro, publicar na **Google Play**.
+- [ ] Gerar **.apk** e publicar na **Google Play** (previsão: meados do próximo mês; US$ 25 da conta de desenvolvedor).
+- [ ] **Calendário** de lançamentos e episódios das suas séries.
+- [ ] **Widget** na tela do celular (depois do APK).
 - [ ] Importar do **TV Time** (precisa de um arquivo de exemplo do export deles para acertar o formato).
 - [ ] Barra de busca no topo do Início (atalho para a Busca).
 - [ ] Bolinha do perfil e sino também no topo da Busca e da Minha lista.

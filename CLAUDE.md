@@ -15,6 +15,11 @@ Antes de propor ou entregar algo, passe por este filtro:
 
 Se um pedido conflitar com a regra (ex.: algo que deixaria a tela poluída), diga isso e proponha a versão S.U.B.L.U.
 
+## Posicionamento
+*Filmes, séries e animes do jeito brasileiro, para assistir junto.* Pilares: **Brasil** (dublagem, cinemas, datas BR) e **a dois** (assistir junto, bolha).
+Escolhas de propósito: **sem comunidade pública** (resenhas/comentários de desconhecidos) e a nota que importa é a **da bolha**.
+Detalhes em `marca/diferenciais.md`.
+
 ## Jeito de trabalhar com o dono do app
 - Antes de começar uma tarefa, revisar tudo e fazer perguntas **numeradas**, de preferência de **sim ou não**.
 - Escrever para o usuário em português do Brasil, sem jargão técnico.
