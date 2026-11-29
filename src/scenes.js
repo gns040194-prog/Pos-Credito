@@ -1,4 +1,4 @@
-// Cena pós-créditos: "tem ou não" (sem spoiler). Fonte: etiquetas oficiais do TMDB + confirmação anônima de quem viu no cinema.
+// Cena pós-créditos: tem ou não e QUANTAS (nunca onde — sem spoiler). Fonte: etiquetas oficiais do TMDB + confirmação anônima de quem viu no cinema.
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import { tmdb } from './tmdb'
@@ -9,21 +9,23 @@ let cache = null
 const load = () => { if (!cache) try { cache = JSON.parse(localStorage.getItem(K) || '{}') } catch { cache = {} } return cache }
 const save = () => { try { localStorage.setItem(K, JSON.stringify(cache)) } catch { /* cheio */ } }
 
-/** true / false (TMDB não marca) a partir dos detalhes com keywords */
+/** Quantas cenas o TMDB indica (0 = não marca; 1 ou 2 = "durante" e/ou "depois" dos créditos) ou null sem dados */
 export function fromKeywords(d) {
   const list = d?.keywords?.keywords || d?.keywords?.results
   if (!list) return null
-  return list.some((k) => KW.has(k.id) || /creditsstinger/i.test(k.name || ''))
+  return new Set(list.filter((k) => KW.has(k.id) || /creditsstinger/i.test(k.name || '')).map((k) => k.id)).size
 }
 
-/** Situação final: 'tem' | 'nao' | '?' + quantas pessoas confirmaram */
-export function sceneState(tmdbFlag, votes) {
+/** Situação final: 'tem' | 'nao' | '?', quantas cenas (count) e quantas pessoas confirmaram */
+export function sceneState(tmdbN, votes) {
   const sim = votes?.sim || 0, nao = votes?.nao || 0
-  if (tmdbFlag) return { state: 'tem', confirm: sim }
-  if (sim >= 2 && sim > nao) return { state: 'tem', confirm: sim }
-  if (nao >= 3 && nao > sim * 2) return { state: 'nao', confirm: nao }
-  return { state: '?', confirm: 0 }
+  const count = votes?.qtd || tmdbN || null // prioridade para o que as pessoas responderam
+  if (tmdbN) return { state: 'tem', count, confirm: sim }
+  if (sim >= 2 && sim > nao) return { state: 'tem', count, confirm: sim }
+  if (nao >= 3 && nao > sim * 2) return { state: 'nao', count: 0, confirm: nao }
+  return { state: '?', count: null, confirm: 0 }
 }
+export const sceneText = (n) => (n >= 3 ? 'Tem 3 ou mais cenas pós-créditos' : n === 2 ? 'Tem 2 cenas pós-créditos' : n === 1 ? 'Tem 1 cena pós-créditos' : 'Tem cena pós-créditos')
 
 /** Página do título: junta TMDB + votos (e o meu voto) */
 export function useScene(type, id, d) {
@@ -41,10 +43,12 @@ export function useScene(type, id, d) {
     const c = load(); const s = sceneState(tmdbFlag, votes).state
     c[key] = { tem: s === 'tem', at: Date.now() }; save()
   }, [key, tmdbFlag, votes]) // eslint-disable-line react-hooks/exhaustive-deps
-  async function vote(has) {
-    setVotes((v) => ({ sim: (v?.sim || 0) + (has ? 1 : 0) - (v?.meu === true ? 1 : 0), nao: (v?.nao || 0) + (has ? 0 : 1) - (v?.meu === false ? 1 : 0), meu: has }))
+  /** n = quantas cenas (0 = nenhuma) */
+  async function vote(n) {
+    const has = n > 0
+    setVotes((v) => ({ ...v, sim: (v?.sim || 0) + (has ? 1 : 0) - (v?.meu === true ? 1 : 0), nao: (v?.nao || 0) + (has ? 0 : 1) - (v?.meu === false ? 1 : 0), qtd: has ? v?.qtd || n : v?.qtd, meu: has }))
     const { data: u } = await supabase.auth.getUser()
-    await supabase.from('scene_votes').upsert({ user_id: u.user.id, media_type: type, tmdb_id: Number(id), has_scene: has })
+    await supabase.from('scene_votes').upsert({ user_id: u.user.id, media_type: type, tmdb_id: Number(id), has_scene: has, scenes: has ? n : 0 })
   }
   return { ...sceneState(tmdbFlag, votes), loaded: votes != null && tmdbFlag != null, mine: votes?.meu ?? null, vote }
 }

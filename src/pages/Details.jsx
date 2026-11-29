@@ -6,7 +6,7 @@ import { details, season as fetchSeason, img, titleOf, yearOf, isAnime, brReleas
 import Collection from '../components/Collection'
 import DubCast from '../components/DubCast'
 import Theaters from '../components/Theaters'
-import { useScene } from '../scenes'
+import { useScene, sceneText } from '../scenes'
 import { maybeInTheaters } from '../cinemas'
 import ListSheet from '../components/ListSheet'
 import { useAsync } from '../useAsync'
@@ -154,7 +154,7 @@ export default function Details() {
           {d?.vote_count > 0 && <p className="sm">TMDB ★ {d.vote_average.toFixed(1).replace('.', ',')} <span className="muted">({d.vote_count} votos)</span></p>}
           {d && scene.loaded && (
             <p className={`scene s-${scene.state}`}>
-              {scene.state === 'tem' ? <>🎬 {type === 'tv' ? 'Costuma ter cena pós-créditos' : 'Tem cena pós-créditos'}</> : scene.state === 'nao' ? 'Sem cena pós-créditos' : 'Cena pós-créditos: sem informação ainda'}
+              {scene.state === 'tem' ? <>🎬 {type === 'tv' ? 'Costuma ter cena pós-créditos' : sceneText(scene.count)}</> : scene.state === 'nao' ? 'Sem cena pós-créditos' : 'Cena pós-créditos: sem informação ainda'}
               {scene.confirm > 0 && <span className="muted"> · confirmado por {scene.confirm} {scene.confirm === 1 ? 'pessoa' : 'pessoas'}</span>}
             </p>
           )}
@@ -179,15 +179,14 @@ export default function Details() {
       )}
       {type === 'movie' && d && row?.status === 'assistido' && maybeInTheaters(d) && scene.loaded && scene.mine === null && !sceneAsked && (
         <section className="box sceneask">
-          <p className="sm"><b>🎬 Tinha cena pós-créditos?</b> <span className="muted">Ajuda quem ainda vai ver (sem spoiler).</span></p>
+          <p className="sm"><b>🎬 Quantas cenas pós-créditos tinha?</b> <span className="muted">Ajuda quem ainda vai ver (sem spoiler).</span></p>
           <div className="btnrow">
-            <button className="btn sm" onClick={() => { scene.vote(true); setSceneAsked(true) }}>Sim</button>
-            <button className="btn sm" onClick={() => { scene.vote(false); setSceneAsked(true) }}>Não</button>
+            {[[0, 'Nenhuma'], [1, '1'], [2, '2'], [3, '3 ou mais']].map(([n, l]) => <button key={n} className="btn sm" onClick={() => { scene.vote(n); setSceneAsked(true) }}>{l}</button>)}
             <button className="btn sm ghost" onClick={() => setSceneAsked(true)}>Não fiquei para ver</button>
           </div>
         </section>
       )}
-      {type === 'movie' && d && <Theaters d={d} scene={scene.state} />}
+      {type === 'movie' && d && <Theaters d={d} scene={scene.state === 'tem' ? sceneText(scene.count).replace('Tem', 'tem') : null} />}
       {type === 'movie' && provBox}
 
       {(row?.status === 'assistido' || row?.status === 'abandonei' || row?.rating || row?.notes) && (
