@@ -34,6 +34,7 @@
 - [ ] Preencher `CONTACT_EMAIL` em `src/config.js` quando o e-mail do app existir (ativa o "Fale conosco" e o contato na política).
 
 ## Feito recentemente
+- [x] "Porque você assistiu" agora mostra só as recomendações do TMDB. **Decisão: sem selo de spin-off** — o TMDB não tem esse dado e todas as regras de adivinhação (criador, estúdio, elenco) erravam em algum caso (ex.: The Tick em The Boys). Continuações de filmes seguem na caixa da coleção (dado oficial).
 - [x] Painel da Sublu (`sublu.com.br/painel`, seletor de projeto), "Sugestões e problemas" no app (status + aviso quando vira "Feita"), pesquisa de satisfação (0–10, após 14 dias, no máx. a cada 90) e registro diário de uso; política de privacidade atualizada.
 - [x] Supabase em dia (29/11/2026): `etapa2.sql`, `eventos.sql`, `juntos.sql`, funções `cinemas`, `series` e `push`; Site URL = `https://poscredito.sublu.com.br/`.
 - [x] Série toda assistida: caixa de episódios recolhe ("Ver episódios ▾") e aparece "Porque você assistiu X" com spin-offs primeiro (mesmos criadores, ou nome + estúdio); gêneros de séries em português.
