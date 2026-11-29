@@ -280,6 +280,7 @@ export default function Details() {
         </section>
       )}
 
+      {type === 'movie' && d?.belongs_to_collection && row?.status === 'assistido' && <Collection col={d.belongs_to_collection} currentId={d.id} />}
       {d && row?.status === 'assistido' && <BecauseRow type={type} d={d} />}
       </div>
       <div className="dcol dinfo">
@@ -290,7 +291,7 @@ export default function Details() {
           {d.overview.length > 220 && <button className="link" onClick={() => setMoreSyn(!moreSyn)}>{moreSyn ? 'ler menos' : 'ler mais'}</button>}
         </section>
       )}
-      {type === 'movie' && d?.belongs_to_collection && <Collection col={d.belongs_to_collection} currentId={d.id} />}
+      {type === 'movie' && d?.belongs_to_collection && row?.status !== 'assistido' && <Collection col={d.belongs_to_collection} currentId={d.id} />}
 
       {type === 'tv' && provBox}
 
