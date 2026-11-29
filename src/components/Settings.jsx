@@ -1,0 +1,23 @@
+// Linhas e blocos das telas de Perfil, Minha conta e Sobre
+export function Row({ icon, title, sub, onClick, danger, right, children, chevron }) {
+  return (
+    <li>
+      <button className={`srow ${danger ? 'danger' : ''}`} onClick={onClick}>
+        <span className="sicon" aria-hidden="true">{icon}</span>
+        <span className="grow"><span className="stitle">{title}</span>{sub && <span className="muted xs">{sub}</span>}</span>
+        {right}
+        {chevron && <span className="chev">›</span>}
+      </button>
+      {children}
+    </li>
+  )
+}
+
+export function Group({ title, children }) {
+  return (
+    <section className="sgroup">
+      {title && <h3 className="sgtitle">{title}</h3>}
+      <ul className="settings">{children}</ul>
+    </section>
+  )
+}

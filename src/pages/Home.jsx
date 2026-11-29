@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react'
 import HomeCustomizer, { loadPrefs, savePrefs } from '../components/HomeCustomizer'
 import { CategoryRow, FavActorsRow, FavVoicesRow } from '../components/ExtraRows'
 import { catByKey } from '../tmdb'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Row, Card, Icon, BELL, Avatar } from '../components/ui'
 import { GENRES, fetchList } from '../tmdb'
 import { suggestions } from '../suggest'
@@ -68,7 +68,10 @@ export default function Home() {
     window.addEventListener('poscredito:inicio', reload)
     return () => window.removeEventListener('poscredito:inicio', reload)
   }, [])
-  const [editing, setEditing] = useState(false)
+  const loc = useLocation()
+  const navTo = useNavigate()
+  const [editing, setEditing] = useState(!!loc.state?.personalizar)
+  useEffect(() => { if (loc.state?.personalizar) navTo('.', { replace: true, state: null }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const SECTIONS = {
     continuar: watching.length > 0 && (

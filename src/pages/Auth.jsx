@@ -84,6 +84,7 @@ export default function Auth({ recovery }) {
         )}
         {msg && <p className={msg.ok ? 'ok' : 'err'} role="alert">{msg.t}</p>}
         <button className="btn primary" disabled={busy}>{busy ? 'Aguarde…' : titles[mode]}</button>
+        <p className="muted xs terms">Ao continuar, você concorda com os <a href="#/termos">Termos de uso</a> e a <a href="#/privacidade">Política de privacidade</a>.</p>
         <div className="authlinks">
           {mode !== 'entrar' && <button type="button" className="link" onClick={() => setMode('entrar')}>Já tenho conta</button>}
           {mode !== 'criar' && mode !== 'nova' && <button type="button" className="link" onClick={() => setMode('criar')}>Criar conta</button>}

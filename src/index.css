@@ -493,3 +493,27 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .rc-end .btn { min-width: 200px; }
 .rload { position: absolute; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); left: 0; right: 0; text-align: center; font-size: 12px; color: rgba(255,255,255,.5); margin: 0; }
 .rbig small { font-size: .38em; letter-spacing: 0; }
+/* Perfil em blocos */
+.sgroup { margin-bottom: 14px; }
+.sgtitle { font-size: 12.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 18px 4px 8px; }
+.sgroup .settings { margin: 0; }
+.srow .chev { color: var(--muted); font-size: 20px; }
+.phero.about { margin-top: 0; }
+.phero.about h1 { margin: 4px 0 0; }
+/* Excluir conta */
+.delsheet .dellist { margin: 6px 0 14px; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; color: var(--muted); }
+.delconfirm { display: flex; flex-direction: column; gap: 6px; margin: 16px 0 8px; }
+.delconfirm input { min-height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--text); padding: 0 14px; font-size: 16px; letter-spacing: .08em; }
+.delbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.btn.danger { background: var(--accent); border-color: var(--accent); color: #fff !important; }
+.btn.danger:disabled { opacity: .4; }
+/* Privacidade e termos */
+.legal article { max-width: 680px; margin: 0 auto; padding-bottom: 40px; line-height: 1.55; font-size: 15px; }
+.legal article h1 { font-size: 24px; margin: 8px 0 4px; }
+.legal article h2 { font-size: 17px; margin: 24px 0 6px; }
+.legal article ul { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.legal article ul ul { margin-top: 6px; }
+.legal article a { color: var(--accent); }
+.legal.standalone { padding-bottom: 24px; }
+.auth .terms { text-align: center; margin: 4px 0 0; line-height: 1.45; }
+.auth .terms a { color: var(--text); text-decoration: underline; }

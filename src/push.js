@@ -58,6 +58,10 @@ export async function refreshPush() {
 
 export async function disablePush() {
   if (!pushSupported()) return
+  // nunca deixa "Sair"/"Excluir conta" presos esperando o service worker
+  return Promise.race([disablePushNow(), new Promise((r) => setTimeout(r, 4000))])
+}
+async function disablePushNow() {
   try {
     const sub = await (await ready()).pushManager.getSubscription()
     if (sub) {

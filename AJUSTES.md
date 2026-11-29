@@ -16,7 +16,11 @@
   (Authentication → Sign In / Providers → desmarcar "Allow new users to sign up").
 - [ ] Publicar o login do Google para qualquer pessoa (logo, política de privacidade e verificação do Google).
 
+## Pendente rápido
+- [ ] Preencher `CONTACT_EMAIL` em `src/config.js` quando o e-mail do app existir (ativa o "Fale conosco" e o contato na política).
+
 ## Feito recentemente
+- [x] Etapa 4: Perfil em blocos (Preferências, Social, Minha conta, Sobre), excluir conta (função `delete_my_account` no `etapa2.sql`), política de privacidade e termos (abertos sem login em `#/privacidade` e `#/termos`).
 - [x] Etapa 3: estatísticas detalhadas (gêneros, países, streamings, atores) e Retrospectiva do ano com imagem para compartilhar. Data em que viu passa a ser guardada (coluna `watched_at` no `etapa2.sql`).
 - [x] Cidade, Início e spoiler sincronizados entre aparelhos (tabela `user_settings` no `etapa2.sql`).
 - [x] Etapa 2: listas personalizadas, "Vi de novo" e meia estrela (script `etapa2.sql`).

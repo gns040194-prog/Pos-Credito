@@ -21,6 +21,9 @@ import Dubber from './pages/Dubber'
 import Import from './pages/Import'
 import ListPage from './pages/ListPage'
 import Retro from './pages/Retro'
+import Account from './pages/Account'
+import About from './pages/About'
+import Legal from './pages/Legal'
 import Toaster from './components/Toast'
 import { ScrollManager } from './scrollMemory'
 import Onboarding, { tutorialSeen } from './components/Onboarding'
@@ -42,6 +45,17 @@ function PendingInvite() {
 }
 
 
+function useLegalHash() {
+  const get = () => (location.hash.match(/^#\/(privacidade|termos)\b/) || [])[1] || null
+  const [doc, setDoc] = useState(get)
+  useEffect(() => {
+    const f = () => setDoc(get())
+    window.addEventListener('hashchange', f)
+    return () => window.removeEventListener('hashchange', f)
+  }, [])
+  return doc
+}
+
 export default function App() {
   const [session, setSession] = useState(undefined)
   const [recovery, setRecovery] = useState(false)
@@ -58,6 +72,7 @@ export default function App() {
     return () => data.subscription.unsubscribe()
   }, [])
 
+  const legal = useLegalHash()
   const uid = session?.user?.id
   const [tutorial, setTutorial] = useState(false)
   // conta nova (lista vazia) e tutorial nunca visto: mostra depois da 1ª sincronização
@@ -88,7 +103,11 @@ export default function App() {
       </div>
     )
   if (session === undefined) return <Spinner />
-  if (!session || recovery) return <Auth recovery={recovery} />
+  if (!session || recovery) {
+    // Política e termos ficam abertos para quem não tem conta
+    if (!recovery && legal) return <Legal doc={legal} standalone />
+    return <Auth recovery={recovery} />
+  }
 
   return (
     <HashRouter>
@@ -112,6 +131,10 @@ export default function App() {
           <Route path="/importar" element={<Import />} />
           <Route path="/lista/:id" element={<ListPage />} />
           <Route path="/retrospectiva/:ano" element={<Retro />} />
+          <Route path="/conta" element={<Account user={session.user} />} />
+          <Route path="/sobre" element={<About />} />
+          <Route path="/privacidade" element={<Legal doc="privacidade" />} />
+          <Route path="/termos" element={<Legal doc="termos" />} />
           <Route path="/t/tv/:id/temporada/:n" element={<Season />} />
         </Routes>
       </main>
