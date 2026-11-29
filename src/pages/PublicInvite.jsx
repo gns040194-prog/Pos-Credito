@@ -22,7 +22,8 @@ export default function PublicInvite({ kind, id, onAuth }) {
     <section className="pi-cta">
       <img src="./icon.svg" alt="" width="52" height="52" />
       <strong>Pós-Crédito</strong>
-      <p>Acompanhe filmes, séries e animes — com quem você gosta. Grátis e sem anúncios.</p>
+      <p>Organize o que você já viu e o que quer ver — filmes, séries e animes — com quem você gosta.</p>
+      <p className="xs">Não exibimos filmes: mostramos onde assistir. Grátis e sem anúncios.</p>
       <button className="btn primary wide" onClick={() => onAuth('criar')}>Criar conta grátis</button>
       <button className="link" onClick={() => onAuth('entrar')}>Já tenho conta → Entrar</button>
     </section>
