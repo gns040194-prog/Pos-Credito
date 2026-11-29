@@ -7,6 +7,7 @@ import { getCity, chains } from './cinemas'
 const K = 'poscredito:lanc:v1'
 const DAY = 864e5
 const CINEMA_DAYS = 60
+const PRE_DAYS = 7 // pré-estreia: filmes liberam o "Já vi" até 7 dias antes
 let cache = null
 const load = () => { if (!cache) try { cache = JSON.parse(localStorage.getItem(K) || '{}') } catch { cache = {} } return cache }
 let saveT = 0
@@ -98,7 +99,7 @@ export function useRelease(type, id, it = {}) {
     if (d ? d > today : SOON_TV.includes(info.st)) return { phase: 'soon', date: d, known: true }
     return { phase: null, date: d, known: true }
   }
-  if (!d || d > today) return { phase: 'soon', date: d, known: true }
+  if (!d || d > today) return { phase: 'soon', date: d, known: true, early: !!d && daysFrom(d) <= PRE_DAYS }
   // nos cinemas: estreou nos cinemas do Brasil há até 60 dias
   if (!e?.th || -daysFrom(d) > CINEMA_DAYS) return { phase: null, date: d, known: true }
   if (!city) return { phase: 'cinema', date: d, known: true }
@@ -116,15 +117,17 @@ export function useRelease(type, id, it = {}) {
   return { phase: cc.ok ? 'cinema' : null, date: d, known: true }
 }
 
-/** Ainda não estreou, a partir dos detalhes completos do TMDB (página do filme/série) */
-export function notReleased(type, d) {
-  if (!d) return false
+/** Situação a partir dos detalhes completos do TMDB (página do filme/série):
+ *  { soon: ainda não estreou, early: filme em semana de pré-estreia (já pode marcar "Já vi"), date } */
+export function releaseState(type, d) {
+  if (!d) return { soon: false, early: false, date: null }
   const today = todayBR()
-  if (type === 'tv') return d.first_air_date ? d.first_air_date > today : SOON_TV.includes(d.status)
+  if (type === 'tv') return { soon: d.first_air_date ? d.first_air_date > today : SOON_TV.includes(d.status), early: false, date: d.first_air_date || null }
   const br = d.release_dates?.results?.find((r) => r.iso_3166_1 === 'BR')?.release_dates || []
   const first = br.map((r) => r.release_date?.slice(0, 10)).filter(Boolean).sort()[0]
-  const date = first || d.release_date
-  return !date || date > today
+  const date = first || d.release_date || null
+  const soon = !date || date > today
+  return { soon, early: soon && !!date && daysFrom(date) <= PRE_DAYS, date }
 }
 
 const MES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ']

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { notReleased } from '../releases'
+import { releaseState } from '../releases'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { details, season as fetchSeason, img, titleOf, yearOf, isAnime, brRelease, trailerOf } from '../tmdb'
 import Collection from '../components/Collection'
@@ -92,7 +92,8 @@ export default function Details() {
     setBusy(null)
   }
 
-  const soonNow = notReleased(type, d)
+  const rs = releaseState(type, d)
+  const soonNow = rs.soon && !rs.early
   return (
     <div className="page details">
       {d?.backdrop_path && <div className="backdrop" style={{ backgroundImage: `url(${img(d.backdrop_path, window.innerWidth >= 1024 ? 'w1280' : 'w780')})` }} />}
@@ -157,7 +158,8 @@ export default function Details() {
         ))}
       </div>
 
-      {soonNow && <p className="muted sm soonnote">⏳ Ainda não estreou. O “Já vi” libera no dia da estreia.</p>}
+      {soonNow && <p className="muted sm soonnote">⏳ Ainda não estreou. O “Já vi” libera {type === 'movie' && rs.date ? 'uma semana antes da estreia (para quem vai à pré-estreia)' : 'no dia da estreia'}.</p>}
+      {rs.early && row?.status !== 'assistido' && <p className="muted sm soonnote">🎟️ Estreia em {new Date(rs.date + 'T12:00').toLocaleDateString('pt-BR')}. Foi na pré-estreia? Já pode marcar “Já vi”.</p>}
       {trailer && (
         <a className="btn wide trailer" href={trailer} target="_blank" rel="noreferrer">▶ Ver trailer</a>
       )}
