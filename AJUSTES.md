@@ -20,6 +20,7 @@
 - [ ] **Calendário** de lançamentos e episódios das suas séries.
 - [ ] **Widget** na tela do celular (depois do APK).
 - [ ] Importar do **TV Time** (precisa de um arquivo de exemplo do export deles para acertar o formato).
+- [ ] **"Colar lista" no Importar**: colar o texto do histórico da Crunchyroll (ou qualquer lista de nomes) → reconhecer animes/episódios → conferir e importar. Crunchyroll não tem exportação oficial; evitar ferramentas que pedem o token da conta. Alternativa completa: pedido de dados pela LGPD.
 - [ ] Barra de busca no topo do Início (atalho para a Busca).
 - [ ] Bolinha do perfil e sino também no topo da Busca e da Minha lista.
 
