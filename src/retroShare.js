@@ -1,16 +1,28 @@
 // Gera a imagem da retrospectiva (formato story 1080×1920) e abre o compartilhar do celular
 import { img } from './tmdb'
+import { SUPABASE_URL } from './config'
 import { fmtHours } from './stats'
 import { fmtRating } from './components/ui'
 
-const load = (src) => new Promise((res) => {
+const loadOne = (src) => new Promise((res) => {
   if (!src) return res(null)
   const i = new Image()
   i.crossOrigin = 'anonymous'
-  i.onload = () => res(i)
-  i.onerror = () => res(null)
+  const t = setTimeout(() => res(null), 7000)
+  i.onload = () => { clearTimeout(t); res(i) }
+  i.onerror = () => { clearTimeout(t); res(null) }
   i.src = src
 })
+/** O TMDB não libera os pôsteres para o canvas: tenta direto, depois por um repassador com permissão */
+async function load(src) {
+  if (!src || !src.includes('image.tmdb.org')) return loadOne(src)
+  const path = new URL(src).pathname
+  for (const u of [src, `https://wsrv.nl/?url=image.tmdb.org${path}`, `${SUPABASE_URL}/functions/v1/cinemas?acao=img&p=${encodeURIComponent(path)}`]) {
+    const i = await loadOne(u)
+    if (i) return i
+  }
+  return null
+}
 
 function fit(ctx, text, max) {
   if (ctx.measureText(text).width <= max) return text

@@ -41,6 +41,14 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   const u = new URL(req.url)
   try {
+    // Pôster do TMDB com permissão (CORS) para a imagem da retrospectiva
+    if (u.searchParams.get('acao') === 'img') {
+      const p = u.searchParams.get('p') || ''
+      if (!/^\/t\/p\/w\d+\/[A-Za-z0-9_-]+\.(jpg|png)$/.test(p)) return json({ erro: 'imagem inválida' }, 0, 400)
+      const r = await fetch(`https://image.tmdb.org${p}`)
+      if (!r.ok) return json({ erro: 'imagem não encontrada' }, 0, 404)
+      return new Response(r.body, { headers: { ...cors, 'Content-Type': r.headers.get('content-type') || 'image/jpeg', 'Cache-Control': 'public, max-age=604800' } })
+    }
     if (u.searchParams.get('acao') === 'cidades') {
       const states = await cached('states', 24 * 3600e3, () => get('/states'))
       const out = (states || []).flatMap((s: any) => s.cities.map((c: any) => ({ id: c.id, name: c.name, uf: c.uf })))
