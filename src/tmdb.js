@@ -34,7 +34,7 @@ export const trending = () => tmdb('/trending/all/week')
 export const popular = (type) => tmdb(`/${type}/popular`, { region: 'BR' })
 export const details = (type, id) =>
   tmdb(`/${type}/${id}`, {
-    append_to_response: 'credits,watch/providers' + (type === 'tv' ? '' : ',release_dates,videos'),
+    append_to_response: 'credits,watch/providers,keywords' + (type === 'tv' ? '' : ',release_dates,videos'),
     ...(type === 'tv' ? {} : { include_video_language: 'pt,en,null' }),
   })
 export const collection = (id) => tmdb(`/collection/${id}`)

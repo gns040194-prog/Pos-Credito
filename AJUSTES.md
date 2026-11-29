@@ -9,6 +9,7 @@
 - [ ] Próximo: APK.
 
 ## Para fazer
+- [ ] **Rodar `supabase/cenas.sql`** (votos anônimos "Tinha cena pós-créditos?").
 - [ ] **Rodar `supabase/convites.sql`** (prévia pública dos links de indicação, Assistir junto e Escolher juntos para quem ainda não tem conta).
 - [ ] **"Apoie o desenvolvimento" (pronto, DESLIGADO):** aguardar resposta do TMDB (e-mail formal enviado em 29/11/2026 para sales@themoviedb.org, assinado "Guilherme Nogueira, Owner, Sublu"). Se liberarem: em `src/config.js` → `SUPPORT.enabled: true` + `pixKey` (+ nome e cidade do recebedor). No app da Play Store fica escondido até confirmar as regras de pagamento do Google.
 - [ ] **Painel:** falta adicionar `https://sublu.com.br/painel/**` nas Redirect URLs e reenviar a função `push` (script e chave já feitos).
@@ -32,6 +33,7 @@
 - [ ] Publicar o login do Google para qualquer pessoa (logo, política de privacidade e verificação do Google).
 
 ## Feito recentemente
+- [x] **Cena pós-créditos** (faz jus ao nome!): selo "Tem cena pós-créditos" / "Sem cena" / "sem informação" (sem spoiler, sem dizer onde), pelas etiquetas do TMDB + confirmação anônima de quem viu no cinema; lembrete "Fique até o fim" no quadro dos cinemas; pílula "✦ pós-créditos" nas capas em cartaz; séries: "Costuma ter".
 - [x] Links para quem não tem conta: prévia do título (capa, sinopse, trailer, nota, quem convidou) + "Criar conta grátis"; depois do cadastro o título já entra no Quero assistir. Quem tem conta vai direto ao título com "Indicado por…".
 - [x] "Porque você assistiu" agora mostra só as recomendações do TMDB. **Decisão: sem selo de spin-off** — o TMDB não tem esse dado e todas as regras de adivinhação (criador, estúdio, elenco) erravam em algum caso (ex.: The Tick em The Boys). Continuações de filmes seguem na caixa da coleção (dado oficial).
 - [x] Painel da Sublu (`sublu.com.br/painel`, seletor de projeto), "Sugestões e problemas" no app (status + aviso quando vira "Feita"), pesquisa de satisfação (0–10, após 14 dias, no máx. a cada 90) e registro diário de uso; política de privacidade atualizada.

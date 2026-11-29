@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
 import { useRelease, ribbonDate } from '../releases'
+import { useSceneCard } from '../scenes'
 import { img, titleOf, yearOf, typeOf } from '../tmdb'
 import { useSyncStatus } from '../store'
 import { HomeCard as QuickHome } from './QuickCard'
@@ -69,12 +70,13 @@ export function Card({ it, type, badge, progress, note }) {
   const name = it.title && !it.id ? it.title : titleOf(it)
   const rel = useRelease(t, id, it)
   const soon = rel.phase === 'soon'
+  const scene = useSceneCard(id, rel.phase === 'cinema' && t === 'movie')
   return (
     <Link to={`/t/${t}/${id}`} className="card">
       <div className={`cardimg ${soon ? 'soon' : ''}`}>
         <Poster path={it.poster_path} alt={name} />
         {soon && <span className="ribbon" aria-label={`Em breve${rel.date ? `, estreia em ${new Date(rel.date + 'T12:00').toLocaleDateString('pt-BR')}` : ''}`}>EM BREVE{rel.date ? <> · {ribbonDate(rel.date)}</> : null}</span>}
-        {rel.phase === 'cinema' && <span className="cinebadge">🎬 Nos cinemas</span>}
+        {rel.phase === 'cinema' && <span className="cinebadge">{scene && <i className="pcpill" title="Tem cena pós-créditos">✦ pós-créditos</i>}🎬 Nos cinemas</span>}
         {badge && !(soon && /Quero|Em breve/.test(badge)) && <span className="badge">{badge}</span>}
         {progress != null && (
           <div className="pbar sm"><div style={{ width: `${Math.min(100, progress * 100)}%` }} /></div>

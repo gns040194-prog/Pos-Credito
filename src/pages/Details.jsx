@@ -6,6 +6,8 @@ import { details, season as fetchSeason, img, titleOf, yearOf, isAnime, brReleas
 import Collection from '../components/Collection'
 import DubCast from '../components/DubCast'
 import Theaters from '../components/Theaters'
+import { useScene } from '../scenes'
+import { maybeInTheaters } from '../cinemas'
 import ListSheet from '../components/ListSheet'
 import { useAsync } from '../useAsync'
 import { useStore, updateTitle, removeTitle, setEpisodes, setMeta } from '../store'
@@ -43,6 +45,8 @@ export default function Details() {
   const q = useAsync(() => details(type, id), [type, id])
   const [busy, setBusy] = useState(null)
   const [epsOpen, setEpsOpen] = useState(false)
+  const [sceneAsked, setSceneAsked] = useState(false)
+  const scene = useScene(type, id, q.data)
   const indicado = useLocation().state
   const [sheet, setSheet] = useState(false)
   const [menu, setMenu] = useState(false)
@@ -148,6 +152,12 @@ export default function Details() {
             )
           })()}
           {d?.vote_count > 0 && <p className="sm">TMDB ★ {d.vote_average.toFixed(1).replace('.', ',')} <span className="muted">({d.vote_count} votos)</span></p>}
+          {d && scene.loaded && (
+            <p className={`scene s-${scene.state}`}>
+              {scene.state === 'tem' ? <>🎬 {type === 'tv' ? 'Costuma ter cena pós-créditos' : 'Tem cena pós-créditos'}</> : scene.state === 'nao' ? 'Sem cena pós-créditos' : 'Cena pós-créditos: sem informação ainda'}
+              {scene.confirm > 0 && <span className="muted"> · confirmado por {scene.confirm} {scene.confirm === 1 ? 'pessoa' : 'pessoas'}</span>}
+            </p>
+          )}
           {d && <BubbleLine info={info} />}
           {type === 'tv' && d?.status && <span className={`tvstatus s-${d.status.replace(/\s/g, '')}`}>{STATUS_PT[d.status] || d.status}</span>}
         </div>
@@ -167,7 +177,17 @@ export default function Details() {
       {trailer && (
         <a className="btn wide trailer" href={trailer} target="_blank" rel="noreferrer">▶ Ver trailer</a>
       )}
-      {type === 'movie' && d && <Theaters d={d} />}
+      {type === 'movie' && d && row?.status === 'assistido' && maybeInTheaters(d) && scene.loaded && scene.mine === null && !sceneAsked && (
+        <section className="box sceneask">
+          <p className="sm"><b>🎬 Tinha cena pós-créditos?</b> <span className="muted">Ajuda quem ainda vai ver (sem spoiler).</span></p>
+          <div className="btnrow">
+            <button className="btn sm" onClick={() => { scene.vote(true); setSceneAsked(true) }}>Sim</button>
+            <button className="btn sm" onClick={() => { scene.vote(false); setSceneAsked(true) }}>Não</button>
+            <button className="btn sm ghost" onClick={() => setSceneAsked(true)}>Não fiquei para ver</button>
+          </div>
+        </section>
+      )}
+      {type === 'movie' && d && <Theaters d={d} scene={scene.state} />}
       {type === 'movie' && provBox}
 
       {(row?.status === 'assistido' || row?.status === 'abandonei' || row?.rating || row?.notes) && (

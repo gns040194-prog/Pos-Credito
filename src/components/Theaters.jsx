@@ -14,7 +14,7 @@ function EventLine({ d, release }) {
 }
 
 /** "Nos cinemas da sua cidade": redes que passam o filme (sem horários) */
-export default function Theaters({ d }) {
+export default function Theaters({ d, scene }) {
   const [city, setCityState] = useState(getCity)
   const [res, setRes] = useState(null)
   const [open, setOpen] = useState(null)
@@ -37,6 +37,7 @@ export default function Theaters({ d }) {
     return (
       <section className="box theaters">
         <h2>🎬 Nos cinemas</h2>
+        {scene === 'tem' && <p className="staytill sm">🍿 Fique até o fim: tem cena pós-créditos!</p>}
         <EventLine d={d} release={d.release_date} />
         <p className="muted sm">Escolha sua cidade para ver em quais redes este filme está passando.</p>
         <button className="btn sm" onClick={() => setPicking(true)}>Escolher cidade</button>
@@ -52,6 +53,7 @@ export default function Theaters({ d }) {
         <h2 className="nomb">🎬 Nos cinemas de {city.name}</h2>
         <button className="link" onClick={() => setPicking(true)}>trocar</button>
       </div>
+      {scene === 'tem' && <p className="staytill sm">🍿 Fique até o fim: tem cena pós-créditos!</p>}
       <EventLine d={d} release={res.data} />
       {res.data && res.data > hoje && <p className="muted xs">Pré-venda · estreia em {new Date(res.data + 'T12:00').toLocaleDateString('pt-BR')}</p>}
       <div className="chainrow">
