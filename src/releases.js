@@ -92,7 +92,7 @@ export function useRelease(type, id, it = {}) {
   }, [key, need]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (seen) return { phase: null, date: null, known: true }
-  const info = e || (hint ? { d: hint, th: null } : null)
+  const info = e ? (e.d || !hint ? e : { ...e, d: hint }) : hint ? { d: hint, th: null } : null
   if (!info) return { phase: null, date: null, known: false }
   const d = info.d
   if (type === 'tv') {

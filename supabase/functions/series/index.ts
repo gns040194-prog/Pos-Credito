@@ -1,6 +1,7 @@
 // Função "series" do Pós-Crédito (Supabase Edge Function) — roda todo dia de manhã (pg_cron)
 // Confere as séries acompanhadas e cria avisos: episódio novo hoje, temporada nova, cancelada/finalizada.
 // Também avisa quem tem em "Quero assistir": filme que estreou hoje nos cinemas e série que estreia hoje.
+// E avisa todo mundo no primeiro dia de uma campanha cadastrada em app_events (ex.: Semana do Cinema).
 // Os avisos viram notificação no celular pelo gatilho que já existe (função "push").
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
@@ -123,6 +124,23 @@ Deno.serve(async (req) => {
       }
     }
     await Promise.all(Array.from({ length: 5 }, premieres))
+    // Campanhas que começam hoje (ex.: Semana do Cinema) → aviso para todos
+    const { data: evs } = await db.from('app_events').select('id, title, ends, price').eq('active', true).eq('starts', today)
+    if (evs?.length) {
+      const users: string[] = []
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await db.from('profiles').select('user_id').range(from, from + 999)
+        if (error) throw error
+        users.push(...data.map((p: any) => p.user_id))
+        if (data.length < 1000) break
+      }
+      const { data: got } = await db.from('notifications').select('user_id, title').eq('kind', 'event').gte('created_at', `${today}T03:00:00Z`)
+      const has = new Set((got || []).map((n: any) => `${n.user_id}:${n.title}`))
+      for (const ev of evs) {
+        const message = `Começou hoje${ev.price ? ` · ingressos ${ev.price}` : ''} até ${br(ev.ends)}`
+        for (const u of users) if (!has.has(`${u}:${ev.title}`)) notes.push({ user_id: u, kind: 'event', title: ev.title, message })
+      }
+    }
     for (let k = 0; k < notes.length; k += 500) {
       const { error } = await db.from('notifications').insert(notes.slice(k, k + 500))
       if (error) throw error

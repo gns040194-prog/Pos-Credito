@@ -13,6 +13,7 @@ import { useAsync } from '../useAsync'
 import { bubbleTop, fmtAvg, myRecommendations, dismissRecommendation, fromText } from '../bubble'
 import { useStore, useUnread, myId, getSetting, setSetting } from '../store'
 import { retroYear, yearsWithData } from '../stats'
+import { useEvent, isHidden, hide, span, fmtDay } from '../events'
 
 const reasonText = (t) =>
   t.reason === 'genero' && t.genre_id ? (t.genre_id === 16 && t.anime ? 'Porque você curte anime' : `Porque você curte ${GENRES[t.genre_id] || 'esse gênero'}`)
@@ -132,6 +133,7 @@ export default function Home() {
         <Link to="/perfil" className="me" aria-label="Perfil e seus números"><Avatar id={myId() || ''} name={myName} size={40} /></Link>
       </header>
       <RetroCard titles={titles} episodes={episodes} />
+      <EventBlock items={fresh(cn.data?.results, 'movie')} loading={cn.loading} offline={offline} />
       {prefs.order.filter((id) => !prefs.hidden.includes(id)).map((id) => <Fragment key={id}>{section(id)}</Fragment>)}
       {offline && <div className="empty"><p>Sem conexão. Sua lista continua disponível em “Minha lista”.</p></div>}
       <button className="btn wide ghost custom" onClick={() => setEditing(true)}>⚙️ Personalizar início</button>
@@ -154,6 +156,45 @@ function RetroCard({ titles, episodes }) {
         <span className="chev">›</span>
       </Link>
       <button className="x" aria-label="Dispensar" onClick={close}>×</button>
+    </div>
+  )
+}
+
+/** Campanha (ex.: Semana do Cinema): cartão nos 7 dias antes; durante, uma fileira própria. Tudo com "×". */
+function EventBlock({ items, loading, offline }) {
+  const cur = useEvent()
+  const [, tick] = useState(0)
+  if (!cur) return null
+  const { ev, live } = cur
+  const close = (what) => { hide(ev, what); tick((x) => x + 1) }
+  const until = cur.daysLeft === 0 ? 'hoje é o último dia' : `até ${fmtDay(ev.ends)}`
+  if (live && ev.cinema && !offline) {
+    if (isHidden(ev, 'row') || (!loading && !items?.length)) return null
+    return (
+      <section className="row eventrow">
+        <div className="between">
+          <h2 className="nomb">🎟️ {ev.title}</h2>
+          <button className="x" aria-label={`Esconder ${ev.title}`} onClick={() => close('row')}>×</button>
+        </div>
+        <p className="muted sm evsub">{[ev.price && `Ingressos ${ev.price}`, until, ev.note].filter(Boolean).join(' · ')}</p>
+        <div className="hscroll">
+          {loading ? Array.from({ length: 4 }, (_, i) => <div key={i} className="card skel" />) : items.map((it) => <Card key={it.id} it={it} type="movie" />)}
+        </div>
+      </section>
+    )
+  }
+  if (isHidden(ev, 'card')) return null
+  const text = live ? `É agora! ${ev.title}` : `Vem aí: ${ev.title}`
+  const sub = live ? [ev.price && `Ingressos ${ev.price}`, until].filter(Boolean).join(' · ') : [span(ev), ev.price && `ingressos ${ev.price}`].filter(Boolean).join(' · ')
+  const inner = <>
+    <span aria-hidden="true">🎟️</span>
+    <span className="grow"><strong>{text}</strong><span className="muted xs">{sub}</span></span>
+    {ev.url && <span className="chev">›</span>}
+  </>
+  return (
+    <div className="retrocard eventcard">
+      {ev.url ? <a href={ev.url} target="_blank" rel="noopener">{inner}</a> : <div className="evinner">{inner}</div>}
+      <button className="x" aria-label="Dispensar" onClick={() => close('card')}>×</button>
     </div>
   )
 }
