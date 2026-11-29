@@ -9,7 +9,7 @@
 - [ ] Próximo: APK.
 
 ## Para fazer
-- [ ] **"Apoie o desenvolvimento" (pronto, DESLIGADO):** aguardar resposta do TMDB (e-mail para sales@themoviedb.org sobre doações voluntárias). Se liberarem: em `src/config.js` → `SUPPORT.enabled: true` + `pixKey` (+ nome e cidade do recebedor). No app da Play Store fica escondido até confirmar as regras de pagamento do Google.
+- [ ] **"Apoie o desenvolvimento" (pronto, DESLIGADO):** aguardar resposta do TMDB (e-mail formal enviado em 29/11/2026 para sales@themoviedb.org, assinado "Guilherme Nogueira, Owner, Sublu"). Se liberarem: em `src/config.js` → `SUPPORT.enabled: true` + `pixKey` (+ nome e cidade do recebedor). No app da Play Store fica escondido até confirmar as regras de pagamento do Google.
 - [ ] **Ativar o painel:** rodar `supabase/painel.sql` (trocando SEU_EMAIL_AQUI), adicionar `https://sublu.com.br/painel/**` nas Redirect URLs, colar a chave anon em `sublu/painel/projetos.js`, reenviar a função `push`.
 - [ ] Celulares: entrar por `https://poscredito.sublu.com.br`, instalar de novo, reativar notificações e apagar o ícone antigo.
 - [ ] Testar o e-mail `contato@sublu.com.br` (ImprovMX com "Forwarding" verde).
