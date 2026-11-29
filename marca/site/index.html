@@ -8,25 +8,25 @@
   <meta property="og:title" content="Sublu" />
   <meta property="og:description" content="Apps simples, úteis e bonitos." />
   <meta property="og:image" content="https://sublu.com.br/sublu-icon.png" />
-  <meta name="theme-color" content="#0b0c10" />
+  <meta name="theme-color" content="#07110e" />
   <link rel="icon" href="sublu-icon.svg" type="image/svg+xml" />
   <style>
-    :root { --bg: #0b0c10; --surface: #15171d; --line: #2a2e37; --text: #f2f3f5; --muted: #9aa1ad; --accent: #e5484d; --gold: #f5c451; }
+    :root { --bg: #07110e; --surface: #0f1d19; --line: #1f3a33; --text: #eef5f1; --muted: #9db3ab; --accent: #10b981; --accent2: #0f9f8f; --gold: #fbbf24; }
     * { box-sizing: border-box; }
     html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
-    body { background: radial-gradient(90% 50% at 85% 0%, rgba(229,72,77,.22), transparent 60%), var(--bg); min-height: 100vh; }
+    body { background: radial-gradient(90% 50% at 85% 0%, rgba(16,185,129,.20), transparent 60%), var(--bg); min-height: 100vh; }
     main { max-width: 720px; margin: 0 auto; padding: calc(40px + env(safe-area-inset-top)) 20px 40px; }
     a { color: inherit; }
     .brand { display: flex; align-items: center; gap: 16px; }
     .brand img.icon { width: 64px; height: 64px; }
     .brand img.word { height: 44px; }
     h1 { font-size: clamp(30px, 7vw, 44px); line-height: 1.12; letter-spacing: -.02em; margin: 48px 0 14px; }
-    h1 span { background: linear-gradient(90deg, #ff6b5b, var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    h1 span { background: linear-gradient(90deg, #34d399, var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .lead { color: var(--muted); font-size: 18px; margin: 0; max-width: 34em; }
     h2 { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 56px 0 16px; font-weight: 600; }
     .sigla { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
     .sigla li { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
-    .sigla b { display: block; font-size: 30px; line-height: 1; background: linear-gradient(135deg, #ff6b5b, #e5284d); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .sigla b { display: block; font-size: 30px; line-height: 1; background: linear-gradient(135deg, #34d399, #0f9f8f); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .sigla strong { display: block; margin-top: 8px; }
     .sigla span { color: var(--muted); font-size: 13.5px; line-height: 1.4; display: block; }
     .story p { margin: 0 0 14px; font-size: 17px; }
@@ -36,7 +36,7 @@
     .app .grow { flex: 1; min-width: 0; }
     .app strong { font-size: 19px; display: block; }
     .app span { color: var(--muted); font-size: 14.5px; display: block; line-height: 1.45; }
-    .app .go { flex: none; background: var(--accent); color: #fff; border-radius: 12px; padding: 10px 16px; font-weight: 700; font-size: 14px; }
+    .app .go { flex: none; background: var(--accent); color: #04130e; border-radius: 12px; padding: 10px 16px; font-weight: 700; font-size: 14px; }
     .links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 14px; color: var(--muted); }
     .soon { margin-top: 10px; border: 1px dashed var(--line); border-radius: 20px; padding: 16px; color: var(--muted); font-size: 14.5px; text-align: center; }
     footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
