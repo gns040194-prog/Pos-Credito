@@ -10,7 +10,7 @@
 
 ## Para fazer
 - [ ] **"Apoie o desenvolvimento" (pronto, DESLIGADO):** aguardar resposta do TMDB (e-mail formal enviado em 29/11/2026 para sales@themoviedb.org, assinado "Guilherme Nogueira, Owner, Sublu"). Se liberarem: em `src/config.js` → `SUPPORT.enabled: true` + `pixKey` (+ nome e cidade do recebedor). No app da Play Store fica escondido até confirmar as regras de pagamento do Google.
-- [ ] **Ativar o painel:** rodar `supabase/painel.sql` (trocando SEU_EMAIL_AQUI), adicionar `https://sublu.com.br/painel/**` nas Redirect URLs, colar a chave anon em `sublu/painel/projetos.js`, reenviar a função `push`.
+- [ ] **Painel:** falta adicionar `https://sublu.com.br/painel/**` nas Redirect URLs e reenviar a função `push` (script e chave já feitos).
 - [ ] Celulares: entrar por `https://poscredito.sublu.com.br`, instalar de novo, reativar notificações e apagar o ícone antigo.
 - [ ] Testar o e-mail `contato@sublu.com.br` (ImprovMX com "Forwarding" verde).
 - [ ] Depois que todos usarem o endereço novo: tirar `https://gns040194-prog.github.io/pos-credito/` das Redirect URLs do Supabase.
@@ -29,9 +29,6 @@
 - [ ] Fechar **novos cadastros** no Supabase quando o grupo estiver completo
   (Authentication → Sign In / Providers → desmarcar "Allow new users to sign up").
 - [ ] Publicar o login do Google para qualquer pessoa (logo, política de privacidade e verificação do Google).
-
-## Pendente rápido
-- [ ] Preencher `CONTACT_EMAIL` em `src/config.js` quando o e-mail do app existir (ativa o "Fale conosco" e o contato na política).
 
 ## Feito recentemente
 - [x] "Porque você assistiu" agora mostra só as recomendações do TMDB. **Decisão: sem selo de spin-off** — o TMDB não tem esse dado e todas as regras de adivinhação (criador, estúdio, elenco) erravam em algum caso (ex.: The Tick em The Boys). Continuações de filmes seguem na caixa da coleção (dado oficial).
