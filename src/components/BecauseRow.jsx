@@ -4,7 +4,7 @@ import { tmdb, titleOf } from '../tmdb'
 import { useStore } from '../store'
 import QuickCard from './QuickCard'
 
-const K = 'poscredito:porque:v5'
+const K = 'poscredito:porque:v6'
 const TTL = 7 * 864e5
 const norm = (s = '') => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 const readCache = () => { try { return JSON.parse(localStorage.getItem(K) || '{}') } catch { return {} } }
@@ -30,6 +30,8 @@ async function build(type, d) {
     ? [...(x?.cast || [])].filter((c) => (c.total_episode_count ?? 99) >= 3).sort((a, b) => (b.total_episode_count || 0) - (a.total_episode_count || 0)).slice(0, 20).map((c) => c.id)
     : [...(x?.cast || [])].sort((a, b) => (a.order ?? 99) - (b.order ?? 99)).slice(0, 10).map((c) => c.id)
   const castOf = (x) => (x?.cast || []).slice(0, 80).map((c) => c.id)
+  // os 10 principais do título candidato (mais episódios / mais destaque)
+  const topOf = (x, t) => [...(x?.cast || [])].sort((a, b) => t === 'tv' ? (b.total_episode_count || 0) - (a.total_episode_count || 0) : (a.order ?? 99) - (b.order ?? 99)).slice(0, 10).map((c) => c.id)
   const [pc, recs, sTv, sMovie, sTv2, sMovie2, ...byMaker] = await Promise.allSettled([
     tmdb(`/${type}/${d.id}/${type === 'tv' ? 'aggregate_credits' : 'credits'}`),
     tmdb(`/${type}/${d.id}/recommendations`),
@@ -54,6 +56,7 @@ async function build(type, d) {
   }
 
   // confere pelos detalhes: estúdio em comum (e criador, em séries) — só nos mais prováveis
+  const creators = new Set((d.created_by || []).map((p) => p.id))
   const parentCast = new Set(pc.status === 'fulfilled' ? mainCast(pc.value) : mainCast(d.credits))
   const companies = new Set((d.production_companies || []).map((c) => c.id))
   const all = [...pool.values()]
@@ -63,9 +66,13 @@ async function build(type, d) {
     if (r.status !== 'fulfilled') return
     const x = r.value, c = check[i]
     const sharedCompany = (x.production_companies || []).some((p) => companies.has(p.id))
-    const sharedCast = castOf(x.aggregate_credits || x.credits).some((id) => parentCast.has(id))
+    const cred = x.aggregate_credits || x.credits
+    const strongCast = topOf(cred, c.it.media_type).some((id) => parentCast.has(id)) // principal nas DUAS obras
+    const weakCast = castOf(cred).some((id) => parentCast.has(id)) // participação (ex.: Homelander em Gen V)
+    const sharedCreator = (x.created_by || []).some((p) => creators.has(p.id)) || c.from === 'criador'
     // spin-off = mesmo estúdio + (nome derivado OU alguém do ELENCO PRINCIPAL da original aparece). Figurante em comum não conta.
-    c.spin = sharedCompany && (titleMatch(x) || sharedCast)
+    // spin-off = mesmo estúdio + (nome derivado OU elenco principal nas duas OU participação + mesmos criadores)
+    c.spin = sharedCompany && (titleMatch(x) || strongCast || (weakCast && sharedCreator))
     c.it = { ...c.it, ...pick(x), media_type: c.it.media_type }
   })
   const list = [...pool.values()].filter((c) => c.spin || c.from === 'rec')
