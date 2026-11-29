@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import CalendarView from '../components/CalendarView'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useStore, createList } from '../store'
 import { img } from '../tmdb'
@@ -11,6 +12,7 @@ const TABS = [
   ['abandonei', 'Abandonei'],
   ['fav', 'Favoritos'],
   ['listas', 'Listas'],
+  ['calendario', '📅 Calendário'],
 ]
 const tabKey = 'poscredito:tab'
 
@@ -33,7 +35,7 @@ export default function MyList() {
   const all = Object.values(titles)
   const lists = useStore((s) => s.lists) || {}
   const listItems = useStore((s) => s.listItems) || {}
-  const counts = Object.fromEntries(TABS.map(([id]) => [id, id === 'listas' ? Object.keys(lists).length : all.filter((t) => (id === 'fav' ? t.favorite : t.status === id)).length]))
+  const counts = Object.fromEntries(TABS.map(([id]) => [id, id === 'calendario' ? null : id === 'listas' ? Object.keys(lists).length : all.filter((t) => (id === 'fav' ? t.favorite : t.status === id)).length]))
   const items = useMemo(() => {
     const l = all.filter((t) => (tab === 'fav' ? t.favorite : t.status === tab)).filter((t) => type === 'todos' || t.media_type === type)
     if (sort === 'recente') l.sort((a, b) => b.updated_at.localeCompare(a.updated_at))
@@ -48,11 +50,11 @@ export default function MyList() {
       <div className="tabs" role="tablist">
         {TABS.map(([id, l]) => (
           <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => choose(id)}>
-            {l} <span className="count">{counts[id]}</span>
+            {l} {counts[id] != null && <span className="count">{counts[id]}</span>}
           </button>
         ))}
       </div>
-      {tab === 'listas' ? (
+      {tab === 'calendario' ? <CalendarView /> : tab === 'listas' ? (
         <div className="listgrid">
           {Object.values(lists).sort((a, b) => (a.position ?? 0) - (b.position ?? 0)).map((l) => {
             const its = Object.values(listItems[l.id] || {}).sort((a, b) => (b.added_at || '').localeCompare(a.added_at || ''))

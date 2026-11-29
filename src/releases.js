@@ -137,3 +137,12 @@ export function ribbonDate(iso) {
   const [y, m, d] = iso.split('-').map(Number)
   return y === new Date().getFullYear() || daysFrom(iso) < 200 ? `${d} ${MES[m - 1]}` : `${MES[m - 1]} ${y}`
 }
+
+/** Data de estreia no Brasil (com cache): { d: 'AAAA-MM-DD' | null, th: estreia nos cinemas?, st } */
+export async function releaseInfo(type, id) {
+  const key = `${type}:${id}`
+  const c = load()
+  if (fresh(c[key])) return c[key]
+  try { c[key] = { ...(await fetchInfo(type, id)), at: Date.now() }; save() } catch { /* sem internet: usa o que tiver */ }
+  return c[key] || null
+}

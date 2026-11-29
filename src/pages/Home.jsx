@@ -86,7 +86,7 @@ export default function Home() {
     ),
     quero: <Row title="Quero assistir" items={wanted} quick={false} more="/lista?aba=quero" />,
     novidades: <Row title="Novidades das suas séries" items={tw.data?.news} type="tv" note={(it) => it.note} />,
-    proximos: <Row title="Próximos episódios das suas séries" items={tw.data?.upcoming} type="tv" note={(it) => it.note} />,
+    proximos: <Row title="Próximos episódios das suas séries" items={tw.data?.upcoming} type="tv" note={(it) => it.note} more="/calendario" moreLabel="Ver calendário" />,
     sugeridos: <Row title="Sugeridos para você" items={fresh(sg.data)} loading={sg.loading && !sg.data} more="/explorar/sugeridos" note={(it) => it.reason} />,
     nota: <RateStrip />,
     indicados: recs.length > 0 && (

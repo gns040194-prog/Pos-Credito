@@ -24,6 +24,7 @@ import Retro from './pages/Retro'
 import Juntos from './pages/Juntos'
 import Support from './pages/Support'
 import Feedback from './pages/Feedback'
+import Calendar from './pages/Calendar'
 import { pingToday } from './feedback'
 import { supportVisible } from './config'
 import Match from './pages/Match'
@@ -156,6 +157,7 @@ export default function App() {
           <Route path="/retrospectiva/:ano" element={<Retro />} />
           <Route path="/juntos" element={<Juntos />} />
           <Route path="/sugestoes" element={<Feedback />} />
+          <Route path="/calendario" element={<Calendar />} />
           {supportVisible() && <Route path="/apoie" element={<Support />} />}
           <Route path="/juntos/:sid" element={<Match />} />
           <Route path="/conta" element={<Account user={session.user} />} />

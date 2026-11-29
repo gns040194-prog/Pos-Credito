@@ -25,6 +25,8 @@ async function refresh() {
 }
 
 const days = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5)
+/** Todas as campanhas guardadas no aparelho (para o calendário) */
+export const allEvents = () => cached()?.list || []
 /** A campanha da vez: { ev, live (acontecendo), soon (começa em até 7 dias), daysLeft } ou null */
 export function currentEvent(list = cached()?.list || []) {
   const today = todayBR()
