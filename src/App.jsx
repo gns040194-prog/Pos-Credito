@@ -30,6 +30,7 @@ import Match from './pages/Match'
 import Account from './pages/Account'
 import About from './pages/About'
 import Legal from './pages/Legal'
+import PublicInvite from './pages/PublicInvite'
 import Toaster from './components/Toast'
 import ScrollArrows from './components/ScrollArrows'
 import { ScrollManager } from './scrollMemory'
@@ -51,6 +52,17 @@ function PendingInvite() {
   return null
 }
 
+
+function useInviteHash() {
+  const get = () => { const m = location.hash.match(/^#\/(indicacao|convite|juntos)\/([0-9a-f-]{36})/i); return m ? { kind: m[1], id: m[2] } : null }
+  const [inv, setInv] = useState(get)
+  useEffect(() => {
+    const f = () => setInv(get())
+    window.addEventListener('hashchange', f)
+    return () => window.removeEventListener('hashchange', f)
+  }, [])
+  return inv
+}
 
 function useLegalHash() {
   const get = () => (location.hash.match(/^#\/(privacidade|termos)\b/) || [])[1] || null
@@ -80,6 +92,8 @@ export default function App() {
   }, [])
 
   const legal = useLegalHash()
+  const invite = useInviteHash()
+  const [authMode, setAuthMode] = useState(null)
   const uid = session?.user?.id
   const [tutorial, setTutorial] = useState(false)
   // conta nova (lista vazia) e tutorial nunca visto: mostra depois da 1ª sincronização
@@ -113,7 +127,9 @@ export default function App() {
   if (!session || recovery) {
     // Política e termos ficam abertos para quem não tem conta
     if (!recovery && legal) return <Legal doc={legal} standalone />
-    return <Auth recovery={recovery} />
+    // link de indicação/convite sem conta: mostra a prévia primeiro (U de Útil)
+    if (!recovery && invite && !authMode) return <PublicInvite kind={invite.kind} id={invite.id} onAuth={setAuthMode} />
+    return <Auth recovery={recovery} start={authMode} onBack={invite ? () => setAuthMode(null) : null} />
   }
 
   return (

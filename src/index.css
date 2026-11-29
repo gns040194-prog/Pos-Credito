@@ -687,3 +687,22 @@ a.srow { color: inherit; text-decoration: none; }
 .satnums button { aspect-ratio: 1; min-width: 0; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-weight: 700; font-size: 13px; padding: 0; }
 .satnums button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .satlbl { display: flex; justify-content: space-between; margin-top: -6px; }
+/* Prévia de convite (sem conta) */
+.pi { position: relative; min-height: 100vh; overflow: hidden; }
+.pi > .spinner { margin-top: 30vh; }
+.pi-bg { position: absolute; inset: 0 0 auto; height: 360px; background-size: cover; background-position: center top; opacity: .4; mask-image: linear-gradient(#000 30%, transparent); -webkit-mask-image: linear-gradient(#000 30%, transparent); }
+.pi-body { position: relative; max-width: 560px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top, 0px)) 18px 28px; display: flex; flex-direction: column; gap: 14px; }
+.pi-from { align-self: flex-start; margin: 0; padding: 8px 14px; border-radius: 99px; background: rgba(11,12,16,.75); border: 1px solid var(--line); backdrop-filter: blur(8px); font-size: 14.5px; }
+.pi-head { display: flex; gap: 16px; align-items: flex-end; margin-top: 70px; }
+.pi-poster { width: 128px; aspect-ratio: 2/3; object-fit: cover; border-radius: 12px; box-shadow: 0 16px 40px rgba(0,0,0,.6); background: var(--surface); flex: none; }
+.pi-title { font-size: 26px; line-height: 1.15; margin: 0 0 6px; }
+.pi-head p { margin: 0 0 4px; }
+.pi-badges { display: flex; gap: 10px; align-items: center; }
+.pi-syn { margin: 0; font-size: 15px; line-height: 1.55; color: #d9dce1; }
+.pi-cta { margin-top: 8px; padding: 18px 16px; border-radius: 20px; border: 1px solid rgba(229,72,77,.35); background: linear-gradient(160deg, rgba(229,72,77,.16), rgba(245,196,81,.06)); display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.pi-cta strong { font-size: 18px; }
+.pi-cta p { margin: 0 0 6px; color: var(--muted); font-size: 14.5px; }
+.pi-foot { text-align: center; line-height: 1.6; }
+.pi-foot a { color: var(--muted); }
+.authback { align-self: flex-start; margin-bottom: 8px; text-decoration: none; }
+.indicado { position: relative; z-index: 2; margin: 10px 0 0; padding: 6px 12px; border-radius: 99px; display: inline-block; background: rgba(11,12,16,.7); border: 1px solid var(--line); font-size: 13.5px; }

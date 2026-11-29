@@ -9,8 +9,8 @@ const MSG = {
 }
 const tr = (m) => MSG[m] || (m?.includes('Password should') ? 'A senha precisa ter pelo menos 6 caracteres.' : m)
 
-export default function Auth({ recovery }) {
-  const [mode, setMode] = useState(recovery ? 'nova' : 'entrar')
+export default function Auth({ recovery, start, onBack }) {
+  const [mode, setMode] = useState(recovery ? 'nova' : start || 'entrar')
   const [email, setEmail] = useState('')
   const [pass, setPass] = useState('')
   const [busy, setBusy] = useState(false)
@@ -57,6 +57,7 @@ export default function Auth({ recovery }) {
   const titles = { entrar: 'Entrar', criar: 'Criar conta', esqueci: 'Recuperar senha', nova: 'Nova senha' }
   return (
     <div className="auth">
+      {onBack && <button className="link authback" onClick={onBack}>← Voltar ao convite</button>}
       <img src="./icon.svg" alt="" width="72" height="72" />
       <h1>Pós-Crédito</h1>
       <p className="muted">Seus filmes e séries, episódio por episódio.</p>

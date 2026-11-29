@@ -1,0 +1,80 @@
+// Prévia de um link (indicação, Assistir junto, Escolher juntos) para quem ainda NÃO tem conta:
+// mostra o título e quem convidou, e só depois convida para criar a conta.
+import { useEffect, useState } from 'react'
+import { supabase } from '../supabase'
+import { details, img, yearOf, brRelease, trailerOf, GENRES } from '../tmdb'
+
+const KIND_TEXT = {
+  indicacao: (p, isTv) => <>🍿 <b>{p.from_name}</b> te indicou {isTv ? 'esta série' : 'este filme'}</>,
+  convite: (p) => <>👥 <b>{p.from_name}</b> quer assistir junto com você</>,
+}
+
+export default function PublicInvite({ kind, id, onAuth }) {
+  const [p, setP] = useState(undefined) // dados do convite
+  const [d, setD] = useState(null) // detalhes do título
+  useEffect(() => {
+    try { sessionStorage.setItem('poscredito:veioDoConvite', kind) } catch { /* ignora */ }
+    supabase.rpc('invite_preview', { p_kind: kind, p_id: id }).then(({ data, error }) => setP(error ? null : data))
+  }, [kind, id])
+  useEffect(() => { if (p?.tmdb_id) details(p.media_type, p.tmdb_id).then(setD, () => {}) }, [p])
+
+  const cta = (
+    <section className="pi-cta">
+      <img src="./icon.svg" alt="" width="52" height="52" />
+      <strong>Pós-Crédito</strong>
+      <p>Acompanhe filmes, séries e animes — com quem você gosta. Grátis e sem anúncios.</p>
+      <button className="btn primary wide" onClick={() => onAuth('criar')}>Criar conta grátis</button>
+      <button className="link" onClick={() => onAuth('entrar')}>Já tenho conta → Entrar</button>
+    </section>
+  )
+  const foot = (
+    <footer className="pi-foot muted xs">
+      <a href="#/privacidade">Privacidade</a> · <a href="#/termos">Termos</a> · Este app usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.
+    </footer>
+  )
+
+  if (p === undefined) return <div className="pi"><div className="spinner" /></div>
+  if (!p) return <div className="pi"><div className="pi-body"><p className="pi-from">Este convite não existe mais. 😕</p>{cta}{foot}</div></div>
+
+  if (kind === 'juntos') {
+    return (
+      <div className="pi">
+        <div className="pi-body">
+          <p className="pi-from">🍿 <b>{p.from_name}</b> quer escolher algo para assistir com você</p>
+          <h1 className="pi-title">Escolher juntos</h1>
+          <p className="pi-syn">Cada um arrasta as capas — ← não · curti → — e o que todo mundo curtir vira <b>match</b>. Chega de passar meia hora decidindo o que ver. 😄</p>
+          {cta}{foot}
+        </div>
+      </div>
+    )
+  }
+
+  const isTv = p.media_type === 'tv'
+  const title = d?.title || d?.name || p.title
+  const { cert } = d && !isTv ? brRelease(d) : { cert: null }
+  const trailer = d && !isTv ? trailerOf(d) : null
+  const meta = d ? [yearOf(d), isTv ? (d.number_of_seasons ? `${d.number_of_seasons} temporada${d.number_of_seasons > 1 ? 's' : ''}` : null) : d.runtime ? `${Math.floor(d.runtime / 60)}h${String(d.runtime % 60).padStart(2, '0')}` : null].filter(Boolean).join(' · ') : ''
+  return (
+    <div className="pi">
+      {d?.backdrop_path && <div className="pi-bg" style={{ backgroundImage: `url(${img(d.backdrop_path, 'w780')})` }} />}
+      <div className="pi-body">
+        <p className="pi-from">{KIND_TEXT[kind](p, isTv)}</p>
+        <div className="pi-head">
+          <img className="pi-poster" src={img(d?.poster_path || p.poster_path, 'w342')} alt="" />
+          <div>
+            <h1 className="pi-title">{title}</h1>
+            <p className="muted sm">{[isTv ? 'Série' : 'Filme', meta].filter(Boolean).join(' · ')}</p>
+            {d?.genres?.length > 0 && <p className="muted sm">{d.genres.map((g) => GENRES[g.id] || g.name).join(', ')}</p>}
+            <p className="sm pi-badges">
+              {cert && <span className={`cert c-${cert}`} title="Classificação indicativa">{cert}</span>}
+              {d?.vote_count > 0 && <span>TMDB ★ {d.vote_average.toFixed(1).replace('.', ',')}</span>}
+            </p>
+          </div>
+        </div>
+        {trailer && <a className="btn wide trailer" href={trailer} target="_blank" rel="noreferrer">▶ Ver trailer</a>}
+        {d?.overview && <p className="pi-syn">{d.overview}</p>}
+        {cta}{foot}
+      </div>
+    </div>
+  )
+}

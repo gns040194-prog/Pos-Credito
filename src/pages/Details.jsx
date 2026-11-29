@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import BecauseRow from '../components/BecauseRow'
 import { releaseState } from '../releases'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useLocation } from 'react-router-dom'
 import { details, season as fetchSeason, img, titleOf, yearOf, isAnime, brRelease, trailerOf, GENRES } from '../tmdb'
 import Collection from '../components/Collection'
 import DubCast from '../components/DubCast'
@@ -43,6 +43,7 @@ export default function Details() {
   const q = useAsync(() => details(type, id), [type, id])
   const [busy, setBusy] = useState(null)
   const [epsOpen, setEpsOpen] = useState(false)
+  const indicado = useLocation().state
   const [sheet, setSheet] = useState(false)
   const [menu, setMenu] = useState(false)
   const [noteOpen, setNoteOpen] = useState(false)
@@ -116,6 +117,7 @@ export default function Details() {
           </div>
         </div>
       </div>
+      {indicado?.indicadoPor && <p className="indicado">🍿 Indicado por <b>{indicado.indicadoPor}</b>{indicado.salvo ? ' · já está no seu Quero assistir' : ''}</p>}
       <div className="dhead">
         <Poster path={info.poster_path} alt={info.title} />
         <div>
