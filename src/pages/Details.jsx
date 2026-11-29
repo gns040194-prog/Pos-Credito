@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
+import BecauseRow from '../components/BecauseRow'
 import { releaseState } from '../releases'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { details, season as fetchSeason, img, titleOf, yearOf, isAnime, brRelease, trailerOf } from '../tmdb'
+import { details, season as fetchSeason, img, titleOf, yearOf, isAnime, brRelease, trailerOf, GENRES } from '../tmdb'
 import Collection from '../components/Collection'
 import DubCast from '../components/DubCast'
 import Theaters from '../components/Theaters'
@@ -41,6 +42,7 @@ export default function Details() {
   const eps = useStore((s) => s.episodes[id])
   const q = useAsync(() => details(type, id), [type, id])
   const [busy, setBusy] = useState(null)
+  const [epsOpen, setEpsOpen] = useState(false)
   const [sheet, setSheet] = useState(false)
   const [menu, setMenu] = useState(false)
   const [noteOpen, setNoteOpen] = useState(false)
@@ -126,7 +128,7 @@ export default function Details() {
               ].filter(Boolean).join(' · ')}
             </p>
           )}
-          {d?.genres?.length > 0 && <p className="muted sm">{d.genres.map((g) => g.name).join(', ')}</p>}
+          {d?.genres?.length > 0 && <p className="muted sm">{d.genres.map((g) => GENRES[g.id] || g.name).join(', ')}</p>}
           {type === 'movie' && d && (() => {
             const dirs = (d.credits?.crew || []).filter((c) => c.job === 'Director').slice(0, 2)
             const dir = dirs.length ? dirs.map((c, i) => <span key={c.id}>{i ? ', ' : ''}<Link className="plink" to={`/pessoa/${c.id}`}>{c.name}</Link></span>) : null
@@ -206,7 +208,15 @@ export default function Details() {
       })()}
 
 
-      {type === 'tv' && (
+      {type === 'tv' && total > 0 && watchedCount >= total && !epsOpen ? (
+        <section className="box epsdone">
+          <div className="between">
+            <h2 className="nomb">Episódios</h2>
+            <button className="link" onClick={() => setEpsOpen(true)}>Ver episódios ▾</button>
+          </div>
+          <p className="sm okline">✓ Todos os {total} episódios assistidos</p>
+        </section>
+      ) : type === 'tv' && (
         <section className="box">
           <div className="between">
             <h2>Episódios</h2>
@@ -225,6 +235,7 @@ export default function Details() {
             </div>
           )}
           {busy && <p className="muted sm">{busy}</p>}
+          {epsOpen && total > 0 && watchedCount >= total && <button className="link" onClick={() => setEpsOpen(false)}>Recolher ▴</button>}
           <ul className="seasons">
             {seasons.map((s) => {
               const n = Object.keys(eps || {}).filter((k) => k.startsWith(`${s.season_number}-`)).length
@@ -248,6 +259,7 @@ export default function Details() {
         </section>
       )}
 
+      {d && row?.status === 'assistido' && <BecauseRow type={type} d={d} />}
       </div>
       <div className="dcol dinfo">
       {d?.overview && (

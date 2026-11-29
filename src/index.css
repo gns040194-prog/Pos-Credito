@@ -659,3 +659,7 @@ a.srow { color: inherit; text-decoration: none; }
 .mpop strong { font-size: 20px; }
 .mpopk { font-size: 26px; font-weight: 900; background: linear-gradient(90deg, #ff6b5b, #f5c451); -webkit-background-clip: text; background-clip: text; color: transparent; }
 @media (min-width: 768px) { .bottomnav { width: 460px; } }
+/* Série toda assistida: caixa recolhida */
+.epsdone .okline { margin: 6px 0 0; color: var(--ok, #3dd68c); font-weight: 600; }
+.because .hscroll { margin-top: 4px; }
+.because .cardnote { color: #f5c451; }
