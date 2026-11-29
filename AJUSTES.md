@@ -5,15 +5,14 @@
 - História: palavra que nasceu na época de escola, ninguém sabe de onde, e ficou.
 - Slogan: *Sublu: apps simples, úteis e bonitos.*
 - Plano: domínio da marca (ex.: `sublu.com.br`), Pós-Crédito em `poscredito.sublu.com.br`, e-mail `contato@sublu.com.br`, desenvolvedor "Sublu" na Play Store.
-- [ ] Conferir `sublu` no registro.br e no INPI → comprar domínio → página da Sublu → mudar endereço do app → APK.
+- [x] Domínio `sublu.com.br` comprado (2 anos), DNS no Registro.br, página da Sublu em `sublu.com.br` e app em `poscredito.sublu.com.br` com HTTPS.
+- [ ] Próximo: APK.
 
 ## Para fazer
-- [ ] **Rodar `supabase/juntos.sql`** (Escolher juntos: baralho, votos, match) e reenviar a função `push` (abre o link certo dos avisos).
-- [ ] **Rodar `supabase/eventos.sql`** (tabela de campanhas, ex.: Semana do Cinema) e cadastrar cada edição no Table Editor quando a FENEEC anunciar.
-- [ ] **Reenviar a função `series` no Supabase** (avisos de estreia de filmes e séries do "Quero assistir").
-- [ ] **Atualizar a função `push` no Supabase** (texto "Já vi", aviso de indicação assistida e avisos de séries).
-  Supabase → Edge Functions → push → Code → colar o código de `supabase/functions/push/index.ts` → Deploy
-  (depois conferir se "Verify JWT" continua desligado).
+- [ ] Celulares: entrar por `https://poscredito.sublu.com.br`, instalar de novo, reativar notificações e apagar o ícone antigo.
+- [ ] Testar o e-mail `contato@sublu.com.br` (ImprovMX com "Forwarding" verde).
+- [ ] Depois que todos usarem o endereço novo: tirar `https://gns040194-prog.github.io/pos-credito/` das Redirect URLs do Supabase.
+- [ ] Quando a FENEEC anunciar a próxima Semana do Cinema: cadastrar no Table Editor → `app_events`.
 
 ## Ideias adiadas
 - [ ] Gerar **.apk** e publicar na **Google Play** (previsão: meados do próximo mês; US$ 25 da conta de desenvolvedor).
@@ -33,6 +32,7 @@
 - [ ] Preencher `CONTACT_EMAIL` em `src/config.js` quando o e-mail do app existir (ativa o "Fale conosco" e o contato na política).
 
 ## Feito recentemente
+- [x] Supabase em dia (29/11/2026): `etapa2.sql`, `eventos.sql`, `juntos.sql`, funções `cinemas`, `series` e `push`; Site URL = `https://poscredito.sublu.com.br/`.
 - [x] Série toda assistida: caixa de episódios recolhe ("Ver episódios ▾") e aparece "Porque você assistiu X" com spin-offs primeiro (mesmos criadores, ou nome + estúdio); gêneros de séries em português.
 - [x] Aba **Juntos**: Escolher juntos (arrastar capas, match quando todos curtem, grupo até 8, filtros de tipo/gênero/streaming, ↑ já vi), Assistindo junto (filmes, séries e animes) e a bolha.
 - [x] Campanhas (Semana do Cinema): cartão no Início 7 dias antes, fileira própria durante (com ×), linha no quadro dos cinemas e aviso no sininho no 1º dia (função `series`).
