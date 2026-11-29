@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Sublu</title>
+  <meta name="description" content="Sublu: apps simples, úteis e bonitos. Simples, Útil, Bonito, Leve e Único." />
+  <meta property="og:title" content="Sublu" />
+  <meta property="og:description" content="Apps simples, úteis e bonitos." />
+  <meta property="og:image" content="https://sublu.com.br/sublu-icon.png" />
+  <meta name="theme-color" content="#0b0c10" />
+  <link rel="icon" href="sublu-icon.svg" type="image/svg+xml" />
+  <style>
+    :root { --bg: #0b0c10; --surface: #15171d; --line: #2a2e37; --text: #f2f3f5; --muted: #9aa1ad; --accent: #e5484d; --gold: #f5c451; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+    body { background: radial-gradient(90% 50% at 85% 0%, rgba(229,72,77,.22), transparent 60%), var(--bg); min-height: 100vh; }
+    main { max-width: 720px; margin: 0 auto; padding: calc(40px + env(safe-area-inset-top)) 20px 40px; }
+    a { color: inherit; }
+    .brand { display: flex; align-items: center; gap: 16px; }
+    .brand img.icon { width: 64px; height: 64px; }
+    .brand img.word { height: 44px; }
+    h1 { font-size: clamp(30px, 7vw, 44px); line-height: 1.12; letter-spacing: -.02em; margin: 48px 0 14px; }
+    h1 span { background: linear-gradient(90deg, #ff6b5b, var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lead { color: var(--muted); font-size: 18px; margin: 0; max-width: 34em; }
+    h2 { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 56px 0 16px; font-weight: 600; }
+    .sigla { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+    .sigla li { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+    .sigla b { display: block; font-size: 30px; line-height: 1; background: linear-gradient(135deg, #ff6b5b, #e5284d); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .sigla strong { display: block; margin-top: 8px; }
+    .sigla span { color: var(--muted); font-size: 13.5px; line-height: 1.4; display: block; }
+    .story p { margin: 0 0 14px; font-size: 17px; }
+    .story p:first-child { font-weight: 700; font-size: 19px; }
+    .app { display: flex; gap: 16px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 16px; text-decoration: none; }
+    .app img { width: 72px; height: 72px; flex: none; }
+    .app .grow { flex: 1; min-width: 0; }
+    .app strong { font-size: 19px; display: block; }
+    .app span { color: var(--muted); font-size: 14.5px; display: block; line-height: 1.45; }
+    .app .go { flex: none; background: var(--accent); color: #fff; border-radius: 12px; padding: 10px 16px; font-weight: 700; font-size: 14px; }
+    .links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 14px; color: var(--muted); }
+    .soon { margin-top: 10px; border: 1px dashed var(--line); border-radius: 20px; padding: 16px; color: var(--muted); font-size: 14.5px; text-align: center; }
+    footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+    @media (max-width: 480px) { .app { flex-wrap: wrap; } .app .go { width: 100%; text-align: center; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="brand">
+      <img class="icon" src="sublu-icon.svg" alt="" />
+      <img class="word" src="sublu-wordmark-white.svg" alt="Sublu" />
+    </header>
+
+    <h1>Apps <span>simples, úteis e bonitos</span>.</h1>
+    <p class="lead">Feitos em casa, para resolver coisas reais do dia a dia. Se for útil para a gente, talvez seja para você também.</p>
+
+    <h2>O que é S.U.B.L.U.</h2>
+    <ul class="sigla">
+      <li><b>S</b><strong>Simples</strong><span>Abre e você já entende.</span></li>
+      <li><b>U</b><strong>Útil</strong><span>Resolve algo de verdade.</span></li>
+      <li><b>B</b><strong>Bonito</strong><span>Dá vontade de usar.</span></li>
+      <li><b>L</b><strong>Leve</strong><span>Rápido, sem excesso.</span></li>
+      <li><b>U</b><strong>Único</strong><span>Tem um jeito próprio.</span></li>
+    </ul>
+
+    <h2>De onde veio</h2>
+    <div class="story">
+      <p>Sublu nasceu num corredor de escola.</p>
+      <p>Ninguém sabe direito de onde veio. Um dia alguém falou, todo mundo riu, e a palavra ficou. Passaram os anos, mudaram as turmas, e a Sublu continuou ali, sem dono e sem dicionário, mas cheia de significado para quem estava lá.</p>
+      <p>É assim que queremos fazer apps: coisas que surgem sem pretensão, de uma ideia boa entre amigos, e que ficam porque fazem sentido no dia a dia.</p>
+    </div>
+
+    <h2>Nossos apps</h2>
+    <a class="app" href="https://poscredito.sublu.com.br/">
+      <img src="poscredito.svg" alt="" />
+      <div class="grow">
+        <strong>Pós-Crédito</strong>
+        <span>Seus filmes, séries e animes, episódio por episódio. Estatísticas, retrospectiva do ano e assistir junto.</span>
+      </div>
+      <span class="go">Abrir</span>
+    </a>
+    <div class="links">
+      <a href="https://poscredito.sublu.com.br/#/privacidade">Privacidade do Pós-Crédito</a>
+      <a href="https://poscredito.sublu.com.br/#/termos">Termos de uso</a>
+    </div>
+    <div class="soon">O próximo app ainda está no quintal. 🌱</div>
+
+    <footer>
+      <span>© <span id="y">2026</span> Sublu</span>
+      <a href="mailto:contato@sublu.com.br">contato@sublu.com.br</a>
+    </footer>
+  </main>
+  <script>document.getElementById('y').textContent = new Date().getFullYear()</script>
+</body>
+</html>

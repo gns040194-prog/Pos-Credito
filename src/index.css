@@ -517,3 +517,5 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .legal.standalone { padding-bottom: 24px; }
 .auth .terms { text-align: center; margin: 4px 0 0; line-height: 1.45; }
 .auth .terms a { color: var(--text); text-decoration: underline; }
+.sublu { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 22px 0 0; text-decoration: none; }
+.sublu img { display: block; }

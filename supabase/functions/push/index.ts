@@ -4,7 +4,7 @@
 import webpush from 'npm:web-push@3.6.7'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
-const APP_URL = 'https://gns040194-prog.github.io/Pos-Credito/'
+const APP_URL = Deno.env.get('APP_URL') || 'https://poscredito.sublu.com.br/'
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
   auth: { persistSession: false },
 })
@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
       tag: `pc-${n.group_id || n.tmdb_id}-${n.kind}`,
       url: `${APP_URL}#/t/${n.media_type}/${n.tmdb_id}`,
     })
-    webpush.setVapidDetails(APP_URL, pub, priv)
+    webpush.setVapidDetails('mailto:contato@sublu.com.br', pub, priv)
 
     const { data: subs } = await db.from('push_subscriptions').select('*').eq('user_id', n.user_id)
     let sent = 0

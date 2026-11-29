@@ -11,7 +11,7 @@ function Privacy() {
   return <>
     <h1>Política de privacidade</h1>
     <p className="muted sm">Atualizada em {UPDATED}</p>
-    <p>O Pós-Crédito é um app independente para registrar filmes, séries e animes que você assiste. Esta política explica, em linguagem simples, quais dados usamos, para quê e como você controla tudo. Ela segue a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).</p>
+    <p>O Pós-Crédito é um app independente da Sublu para registrar filmes, séries e animes que você assiste. Esta política explica, em linguagem simples, quais dados usamos, para quê e como você controla tudo. Ela segue a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).</p>
 
     <h2>1. O que coletamos</h2>
     <ul>
