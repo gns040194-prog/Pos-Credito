@@ -73,3 +73,8 @@
 - [ ] Antes da Play Store: decidir se a chave do TMDB passa a ficar escondida atrás de uma função do Supabase (hoje fica visível no código do app, como na maioria dos apps que usam TMDB).
 - Avisos que continuam no Security Advisor de propósito: "Signed-In Users Can Execute SECURITY DEFINER Function" (o app precisa delas, e cada uma confere quem pede) e `invite_preview` aberta (prévia de convite para quem não tem conta).
 
+## Recomendações na época certa (30/11/2026)
+- [x] Sugeridos e "Porque você assistiu": recente = últimos 6 anos; série antiga ainda no ar conta como recente; clássico só para quem tem pelo menos 2 títulos antigos na lista; título antigo aberto libera parecidos da mesma época.
+- [x] O app aprende o ano de cada título (filme: lançamento; série: último episódio ou "no ar").
+- [ ] **Você:** rodar `supabase/ano.sql` (1 linha) para o ano ficar salvo na conta.
+

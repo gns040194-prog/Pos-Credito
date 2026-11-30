@@ -8,7 +8,7 @@ let uid = null
 let userMeta = {}
 let noHalf = false
 const missingCols = new Set() // colunas que o banco ainda não tem
-const EXTRA_COLS = ['genre_ids', 'anime', 'rewatch_count', 'watched_at']
+const EXTRA_COLS = ['genre_ids', 'anime', 'rewatch_count', 'watched_at', 'year']
 const extras = (r) => { const o = {}; for (const c of EXTRA_COLS) if (!missingCols.has(c)) o[c] = c === 'rewatch_count' ? r[c] || 0 : r[c] ?? null; return o }
 const missingFrom = (e) => (e?.message?.match(/'([a-z_]+)' column/) || [])[1]
 let state = empty()
@@ -90,6 +90,7 @@ export function updateTitle(info, patch, { share = true } = {}) {
   const prev = state.titles[key] || blank(info)
   const meta = {}
   for (const f of ['title', 'poster_path', 'runtime', 'total_episodes', 'genre_ids', 'anime']) if (info[f] != null) meta[f] = info[f]
+  if (!prev.year && info.media_type === 'movie' && info.release_date) meta.year = Number(info.release_date.slice(0, 4)) || undefined
   const now = new Date().toISOString()
   const row = { ...prev, ...meta, ...patch, updated_at: now }
   if (patch.status === 'assistido' && prev.status !== 'assistido') row.watched_at = now
@@ -114,6 +115,7 @@ export function importTitles(list) {
     const keep = prev?.status && (RANK[prev.status] || 0) >= (RANK[status] || 0)
     const meta = {}
     for (const f of ['title', 'poster_path', 'genre_ids', 'anime']) if (info[f] != null) meta[f] = info[f]
+    if (!prev?.year && info.media_type === 'movie' && info.release_date) meta.year = Number(info.release_date.slice(0, 4)) || undefined
     const row = { ...(prev || blank(info)), ...meta, status: keep ? prev.status : status, rating: prev?.rating ?? rating ?? null, updated_at: now }
     if (row.status === 'assistido' && !row.watched_at) row.watched_at = date || null
     titles[key] = row
@@ -215,7 +217,7 @@ async function flush() {
       const base = (r) => ({ user_id: uid, key: r.key, media_type: r.media_type, tmdb_id: r.tmdb_id, title: r.title, poster_path: r.poster_path, status: r.status, favorite: r.favorite || false, rating: noHalf && r.rating ? Math.round(r.rating) : r.rating, notes: r.notes || '', runtime: r.runtime, total_episodes: r.total_episodes, updated_at: r.updated_at })
       for (let i = 0; i < op.rows.length && !error; i += 400) {
         const chunk = op.rows.slice(i, i + 400)
-        for (let tries = 0; tries < 4; tries++) {
+        for (let tries = 0; tries < 6; tries++) {
           ;({ error } = await supabase.from('user_titles').upsert(chunk.map((r) => ({ ...base(r), ...extras(r) }))))
           const col = error?.code === 'PGRST204' && missingFrom(error)
           if (col && !missingCols.has(col)) { missingCols.add(col); continue }
@@ -241,7 +243,7 @@ async function flush() {
       const { key, media_type, tmdb_id, title, poster_path, status, favorite, rating, notes, runtime, total_episodes, updated_at, genre_ids, anime, rewatch_count } = op.row
       const base = { user_id: uid, key, media_type, tmdb_id, title, poster_path, status, favorite, rating: noHalf && rating ? Math.round(rating) : rating, notes, runtime, total_episodes, updated_at }
       // tenta enviar; se o banco não tiver alguma coluna nova, tira só ela e tenta de novo
-      for (let tries = 0; tries < 4; tries++) {
+      for (let tries = 0; tries < 6; tries++) {
         ;({ error } = await supabase.from('user_titles').upsert({ ...base, ...extras(op.row) }))
         const col = error?.code === 'PGRST204' && missingFrom(error)
         if (col && !missingCols.has(col)) { missingCols.add(col); continue }
@@ -488,16 +490,23 @@ export async function fetchGroupProgress(showId, memberIds) {
 }
 
 let backfilled = 0
+// Completa aos poucos (até 40 por vez) os gêneros e o ano ("época") dos títulos que vieram sem essa informação
 async function backfillGenres() {
-  if (missingCols.has('genre_ids') || backfilled >= 15) return
-  const { details } = await import('./tmdb')
-  const { isAnime } = await import('./tmdb')
-  const todo = Object.values(state.titles).filter((t) => !t.genre_ids && (t.status === 'assistido' || t.status === 'assistindo' || t.rating)).slice(0, 15 - backfilled)
+  if (missingCols.has('genre_ids') || backfilled >= 40) return
+  const { details, isAnime } = await import('./tmdb')
+  const { eraYear } = await import('./era')
+  const needYear = (t) => !t.year && !missingCols.has('year')
+  const todo = Object.values(state.titles)
+    .filter((t) => (!t.genre_ids && (t.status === 'assistido' || t.status === 'assistindo' || t.rating)) || needYear(t))
+    .slice(0, 40 - backfilled)
   for (const t of todo) {
     backfilled++
     try {
       const d = await details(t.media_type, t.tmdb_id)
-      setMeta(t.key, { genre_ids: (d.genres || []).map((g) => g.id), anime: isAnime(d) })
+      const meta = { genre_ids: (d.genres || []).map((g) => g.id), anime: isAnime(d) }
+      const y = eraYear(t.media_type, d)
+      if (y && !missingCols.has('year')) meta.year = y
+      setMeta(t.key, meta)
     } catch { /* sem internet: tenta na próxima */ }
   }
 }
