@@ -23,6 +23,7 @@ function text(n) {
   if (n.kind === 'movie') return <><b>{who}</b> marcou <b>{n.title}</b> como “Já vi” para você</>
   if (n.kind === 'rec_watched') return <><b>{who}</b> assistiu <b>{n.title}</b>, que você indicou</>
   if (n.kind === 'joined') return <><b>{who}</b> entrou no Assistir junto de <b>{n.title}</b></>
+  if (n.kind === 'app_error') return <><b>⚠️ Erro no app</b> — {n.message} <span className="muted">(detalhes em Supabase → app_errors)</span></>
   return n.message || n.title
 }
 

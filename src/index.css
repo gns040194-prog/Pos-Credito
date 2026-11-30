@@ -778,3 +778,7 @@ a.srow { color: inherit; text-decoration: none; }
 .rroles li + li { margin-top: 4px; }
 .rroles b { color: #f5c451; font-weight: 700; }
 .rjoke { margin-top: 14px; font-size: 13px; color: rgba(255,255,255,.5); }
+/* Tela de erro (no lugar da tela branca) */
+.errscreen .empty { padding-top: 18vh; }
+.errface { font-size: 52px; margin: 0 0 8px; }
+.errscreen .btnrow { display: flex; gap: 10px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }

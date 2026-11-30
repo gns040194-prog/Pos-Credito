@@ -35,6 +35,7 @@ const About = lazy(() => import('./pages/About'))
 const Legal = lazy(() => import('./pages/Legal'))
 const PublicInvite = lazy(() => import('./pages/PublicInvite'))
 import Toaster from './components/Toast'
+import ErrorBoundary from './components/ErrorScreen'
 import ScrollArrows from './components/ScrollArrows'
 import { ScrollManager } from './scrollMemory'
 import Onboarding, { tutorialSeen } from './components/Onboarding'
@@ -141,7 +142,7 @@ export default function App() {
       <PendingInvite />
       <SyncBadge />
       <main>
-        <Suspense fallback={<Spinner />}><Routes>
+        <ErrorBoundary><Suspense fallback={<Spinner />}><Routes>
           <Route path="/" element={<Home />} />
           <Route path="/buscar" element={<Search />} />
           <Route path="/lista" element={<MyList />} />
@@ -168,7 +169,7 @@ export default function App() {
           <Route path="/privacidade" element={<Legal doc="privacidade" />} />
           <Route path="/termos" element={<Legal doc="termos" />} />
           <Route path="/t/tv/:id/temporada/:n" element={<Season />} />
-        </Routes></Suspense>
+        </Routes></Suspense></ErrorBoundary>
       </main>
       {tutorial && <Onboarding onDone={() => setTutorial(false)} />}
       <Toaster />

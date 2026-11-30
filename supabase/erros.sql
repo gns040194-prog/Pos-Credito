@@ -1,0 +1,12 @@
+-- Aviso de erros do app (30/11/2026). Cole no Supabase: SQL Editor > New query > Run.
+-- Guarda só o técnico (mensagem, tela, versão, tipo de aparelho), sem nome, e-mail ou o que a pessoa via. Apaga sozinho depois de 90 dias.
+create table if not exists public.app_errors (id bigint generated always as identity primary key, at timestamptz not null default now(), message text not null, stack text, path text, version text, device text, signed boolean not null default false);
+create index if not exists idx_app_errors_at on public.app_errors (at desc);
+alter table public.app_errors enable row level security;
+revoke all on public.app_errors from anon, authenticated;
+create or replace function public.report_error(p_message text, p_stack text, p_path text, p_version text, p_device text) returns void language plpgsql security definer set search_path = public as $$ declare msg text := left(coalesce(p_message, ''), 300); is_new boolean; begin if length(msg) < 3 then return; end if; if (select count(*) from app_errors where at > now() - interval '1 minute') >= 30 then return; end if; delete from app_errors where at < now() - interval '90 days'; is_new := not exists (select 1 from app_errors where message = msg and at > now() - interval '1 day'); insert into app_errors (message, stack, path, version, device, signed) values (msg, left(p_stack, 2000), left(p_path, 120), left(p_version, 40), left(p_device, 80), auth.uid() is not null); if is_new and (select count(*) from notifications where kind = 'app_error' and created_at > now() - interval '1 hour') < 5 then insert into notifications (user_id, kind, title, message) select a.user_id, 'app_error', '⚠️ Erro no app', left(msg, 140) from app_admins a; end if; end $$;
+revoke all on function public.report_error(text, text, text, text, text) from public;
+grant execute on function public.report_error(text, text, text, text, text) to anon, authenticated;
+create or replace function public.admin_errors() returns table (message text, n bigint, last_at timestamptz, devices text[], versions text[], path text, stack text) language sql stable security definer set search_path = public as $$ select e.message, count(*), max(e.at), array_agg(distinct e.device), array_agg(distinct e.version), max(e.path), max(e.stack) from app_errors e where is_admin() and e.at > now() - interval '30 days' group by e.message order by max(e.at) desc limit 50 $$;
+revoke all on function public.admin_errors() from public, anon;
+grant execute on function public.admin_errors() to authenticated;

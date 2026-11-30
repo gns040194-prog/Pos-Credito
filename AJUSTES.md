@@ -93,5 +93,7 @@
 - [x] Espaço no aparelho: lixo de versões antigas apagado ao abrir; acima de ~3,5 MB limpa cache; se encher, apaga cache e salva a lista (nunca apaga dados).
 - [x] Telas pouco usadas carregam só quando abertas (abertura: 728 KB → 632 KB; o resto é React/Supabase).
 - [x] Erro achado pelos testes: no Android, segurar a capa podia marcar 2 títulos como Não curto. Corrigido.
-- [ ] Próximos: aviso quando der erro no celular de alguém; plano B se Ingresso.com ou Dublagem Wiki pararem; rever fileiras do Início com a opinião dos testadores.
+- [x] Aviso de erros: registro técnico sem dados pessoais (`app_errors`, apaga em 90 dias), aviso para o admin (máx. 5/hora), tela amigável no lugar da tela branca e recarga automática quando sai versão nova. Privacidade atualizada.
+- [ ] **Você:** rodar `supabase/erros.sql`. Ver detalhes dos erros: Supabase → Table Editor → `app_errors`.
+- [ ] Próximos: plano B se Ingresso.com ou Dublagem Wiki pararem; rever fileiras do Início com a opinião dos testadores.
 

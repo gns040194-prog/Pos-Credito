@@ -22,6 +22,7 @@ function Privacy() {
       <li><b>Recursos sociais:</b> grupos de “Assistir junto”, sua bolha e indicações que você envia ou recebe.</li>
       <li><b>Notificações:</b> se você ativar, guardamos o endereço técnico que o navegador cria para enviar avisos ao seu aparelho.</li>
       <li><b>Uso do app:</b> um único registro por dia em que você abre o app, dizendo só que houve uso, se o app está instalado e o tipo de aparelho (Android, iPhone ou computador). Não registramos o que você vê nem por quanto tempo.</li>
+      <li><b>Erros do app:</b> se alguma tela quebrar no seu aparelho, guardamos um registro técnico do erro (a mensagem, a tela, a versão do app e o tipo de aparelho), <b>sem</b> seu nome, e-mail ou o que você estava vendo, para corrigirmos. Esses registros são apagados em até 90 dias.</li>
       <li><b>Sugestões e pesquisa:</b> as mensagens que você enviar em “Sugestões e problemas” e, se responder, a nota de satisfação (0 a 10) com comentário opcional.</li>
     </ul>
     <p><b>Não coletamos</b> sua localização por GPS, seus contatos, fotos ou arquivos. Não há anúncios, não usamos rastreadores de publicidade e <b>não vendemos seus dados</b>.</p>
