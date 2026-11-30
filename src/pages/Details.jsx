@@ -15,6 +15,7 @@ import { useGroupProgress, TogetherLine } from '../components/Together'
 import BubbleLine from '../components/Bubble'
 import ShareSheet, { SHARE_ICON } from '../components/ShareSheet'
 import { summarize, STATUS_PT, fmtDate } from '../tvwatch'
+import { useDislikedSet, addDislike, removeDislike } from '../dislike'
 import { STATUS, Stars, Icon, HEART, BACK, CHECK, Spinner, ErrorBox, Poster } from '../components/ui'
 
 const today = () => new Date().toISOString().slice(0, 10)
@@ -38,6 +39,7 @@ export function infoFrom(d, type) {
 
 export default function Details() {
   const { type, id } = useParams()
+  const nope = useDislikedSet()
   const nav = useNavigate()
   const key = `${type}:${id}`
   const row = useStore((s) => s.titles[key])
@@ -66,7 +68,8 @@ export default function Details() {
   if (!d && !row) return <div className="page"><ErrorBox retry={q.retry}>Não foi possível carregar. Verifique sua internet.</ErrorBox></div>
 
   const info = d ? infoFrom(d, type) : { media_type: type, tmdb_id: Number(id), title: row.title, poster_path: row.poster_path }
-  const upd = (patch) => updateTitle(info, patch)
+  const disliked = nope.has(`${type}:${id}`)
+  const upd = (patch) => { if (patch.status && disliked) removeDislike(`${type}:${id}`); updateTitle(info, patch) }
   const watchedCount = Object.keys(eps || {}).length
   const total = d?.number_of_episodes || row?.total_episodes
   const seasons = (d?.seasons || []).filter((s) => s.season_number > 0).concat((d?.seasons || []).filter((s) => s.season_number === 0))
@@ -172,6 +175,9 @@ export default function Details() {
         ))}
       </div>
 
+      {!row?.status && d && (disliked
+        ? <p className="muted xs nopeline">🙅 Você não curte este título: ele não aparece nas suas recomendações. <button className="link" onClick={() => removeDislike(`${type}:${id}`)}>Desfazer</button></p>
+        : <p className="nopeline"><button className="link muted xs" onClick={() => addDislike({ ...d, id: Number(id) }, type)}>🙅 Não curto</button></p>)}
       {soonNow && <p className="muted sm soonnote">⏳ Ainda não estreou. O “Já vi” libera {type === 'movie' && rs.date ? 'uma semana antes da estreia (para quem vai à pré-estreia)' : 'no dia da estreia'}.</p>}
       {rs.early && row?.status !== 'assistido' && <p className="muted sm soonnote">🎟️ Estreia em {new Date(rs.date + 'T12:00').toLocaleDateString('pt-BR')}. Foi na pré-estreia? Já pode marcar “Já vi”.</p>}
       {trailer && (

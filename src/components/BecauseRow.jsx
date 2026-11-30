@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { tmdb } from '../tmdb'
 import { useStore } from '../store'
 import QuickCard from './QuickCard'
+import { Dislikeable, DislikeHint, useDislikedSet } from '../dislike'
 import { eraFloor, eraYear, itemYear, stillOn, nowYear, RECENT_YEARS } from '../era'
 
 const K = 'poscredito:porque:v8'
@@ -34,6 +35,7 @@ const pick = (x) => ({ id: x.id, title: x.title, name: x.name, poster_path: x.po
 
 export default function BecauseRow({ type, d }) {
   const titles = useStore((s) => s.titles)
+  const nope = useDislikedSet()
   const key = `${type}:${d.id}`
   const [items, setItems] = useState(() => { const c = readCache()[key]; return c && Date.now() - c.at < TTL ? c.items : null })
   useEffect(() => {
@@ -46,13 +48,14 @@ export default function BecauseRow({ type, d }) {
   const seedYear = eraYear(type, d)
   const minYear = seedYear ? Math.min(eraFloor(titles), seedYear - 3) : eraFloor(titles)
   const fits = (it) => { const y = itemYear(it); return !y || y >= minYear || it.live }
-  const shown = (items || []).filter((it) => fits(it) && !['assistido', 'abandonei'].includes(titles[`${it.media_type || type}:${it.id}`]?.status))
+  const shown = (items || []).filter((it) => fits(it) && !nope.has(`${it.media_type || type}:${it.id}`) && !['assistido', 'abandonei'].includes(titles[`${it.media_type || type}:${it.id}`]?.status))
   if (items && !shown.length) return null
   return (
     <section className="box because">
       <h2>Porque você assistiu {d.name || d.title}</h2>
+      <DislikeHint />
       <div className="hscroll">
-        {!items ? Array.from({ length: 4 }, (_, i) => <div key={i} className="card skel" />) : shown.map((it) => <QuickCard key={`${it.media_type}:${it.id}`} it={it} type={it.media_type || type} />)}
+        {!items ? Array.from({ length: 4 }, (_, i) => <div key={i} className="card skel" />) : shown.map((it) => <Dislikeable key={`${it.media_type}:${it.id}`} it={it} type={it.media_type || type}><QuickCard it={it} type={it.media_type || type} /></Dislikeable>)}
       </div>
     </section>
   )

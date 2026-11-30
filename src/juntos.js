@@ -3,6 +3,7 @@ import { supabase } from './supabase'
 import { tmdb, catByKey, isAnime, titleOf, yearOf } from './tmdb'
 import { getState, myId, updateTitle } from './store'
 import { suggestions } from './suggest'
+import { dislikedSet } from './dislike'
 
 export const KINDS = [['tudo', 'Tanto faz'], ['movie', 'Filmes'], ['tv', 'Séries'], ['anime', 'Animes']]
 // Streamings mais comuns no Brasil (ids do TMDB/JustWatch)
@@ -98,7 +99,7 @@ const onProvider = (d, provider) => !provider || (d['watch/providers']?.results?
 export async function myCandidates(session, limit) {
   const st = getState()
   const titles = Object.values(st.titles)
-  const blocked = new Set(titles.filter((t) => SEEN.includes(t.status)).map((t) => t.key))
+  const blocked = new Set([...titles.filter((t) => SEEN.includes(t.status)).map((t) => t.key), ...dislikedSet()])
   const cat = catByKey(session.genre_name)
   const kind = cat?.anime ? 'anime' : session.kind
   const provider = session.provider || null

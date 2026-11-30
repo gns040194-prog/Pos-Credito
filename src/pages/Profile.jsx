@@ -1,3 +1,4 @@
+import { useDislikes } from '../dislike'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PushToggle from '../components/PushToggle'
@@ -12,6 +13,7 @@ import { Avatar, Icon, BACK } from '../components/ui'
 const PEN = 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'
 
 export default function Profile({ user }) {
+  const nope = useDislikes()
   const nav = useNavigate()
   const myName = useStore((s) => s.names[user.id]) || user.email.split('@')[0]
   const [editing, setEditing] = useState(false)
@@ -63,6 +65,7 @@ export default function Profile({ user }) {
           onClick={() => { setSpoilerProtection(!spoiler); setSpoiler(!spoiler) }}
           right={<span className={`switch ${spoiler ? 'on' : ''}`} aria-hidden="true"><i /></span>} />
         <Row icon="🎬" title="Sua cidade" sub={city ? `${city.name} · ${city.uf} — para ver os cinemas` : 'Escolha para ver em quais cinemas os filmes estão'} onClick={() => setCityOpen(true)} />
+        {nope.length > 0 && <Row icon="🙅" title="Não curto" sub={`${nope.length} título${nope.length > 1 ? 's' : ''} fora das suas recomendações`} onClick={() => nav('/nao-curto')} chevron />}
         <Row icon="⚙️" title="Personalizar início" sub="Ordem e fileiras da tela inicial" onClick={() => nav('/', { state: { personalizar: true } })} chevron />
       </Group>
       <Group title="Social">

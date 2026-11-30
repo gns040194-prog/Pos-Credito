@@ -78,3 +78,10 @@
 - [x] O app aprende o ano de cada título (filme: lançamento; série: último episódio ou "no ar").
 - [ ] **Você:** rodar `supabase/ano.sql` (1 linha) para o ano ficar salvo na conta.
 
+## Não curto (30/11/2026)
+- [x] Segurar o dedo numa capa das recomendações (ou botão direito no computador) = 🙅 Não curto, com Desfazer; dica discreta só até o primeiro uso.
+- [x] Página do título: link "🙅 Não curto" (só fora das listas).
+- [x] Some de: Sugeridos, Porque você assistiu, Explorar → Sugeridos, Bem avaliados pela bolha e Escolher juntos (do baralho de todos). Busca, Em alta e Em cartaz continuam mostrando.
+- [x] Aprende: 2+ "Não curto"/notas 1–2★ no mesmo gênero fazem esse gênero aparecer menos.
+- [x] Perfil → "🙅 Não curto (N)" para mostrar de novo. Privado; guardado nas configurações (sem SQL).
+

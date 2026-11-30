@@ -7,8 +7,10 @@ import { Avatar, Icon, BACK, Spinner } from '../components/ui'
 import { toast } from '../components/Toast'
 import { loadSession, joinMatch, contribute, vote, choose, endMatch, markSeen, matchUrl, KINDS } from '../juntos'
 import { catByKey } from '../tmdb'
+import { dislikedSet } from '../dislike'
 
 const SEEN = ['assistido', 'abandonei', 'assistindo']
+const NOPE = 3 // voto automático "não curto": a carta some do baralho de todo mundo
 const keyOf = (c) => `${c.media_type}:${c.tmdb_id}`
 
 async function shareLink(sid) {
@@ -114,13 +116,15 @@ export default function Match() {
     return () => { live = false; clearInterval(t) }
   }, [sid]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // cartas que já vi somem sozinhas (voto "já vi" automático)
+  // cartas que já vi somem sozinhas (voto "já vi" automático); as que eu não curto somem para todos
   useEffect(() => {
     if (!st) return
     const mine = new Set(st.votes.filter((v) => v.user_id === me).map(keyOf))
-    const auto = st.cards.filter((c) => !mine.has(keyOf(c)) && SEEN.includes(titles[keyOf(c)]?.status))
-    auto.forEach((c) => vote(sid, c, 2).catch(() => {}))
-    if (auto.length) setSt((s) => ({ ...s, votes: [...s.votes, ...auto.map((c) => ({ user_id: me, media_type: c.media_type, tmdb_id: c.tmdb_id, vote: 2 }))] }))
+    const nope = dislikedSet()
+    const auto = st.cards.filter((c) => !mine.has(keyOf(c)) && (SEEN.includes(titles[keyOf(c)]?.status) || nope.has(keyOf(c))))
+      .map((c) => ({ c, v: nope.has(keyOf(c)) && !SEEN.includes(titles[keyOf(c)]?.status) ? NOPE : 2 }))
+    auto.forEach(({ c, v }) => vote(sid, c, v).catch(() => {}))
+    if (auto.length) setSt((s) => ({ ...s, votes: [...s.votes, ...auto.map(({ c, v }) => ({ user_id: me, media_type: c.media_type, tmdb_id: c.tmdb_id, vote: v }))] }))
   }, [st?.cards.length]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (err) return <div className="page"><header className="top row-h"><button className="back static" onClick={() => nav('/juntos')} aria-label="Voltar"><Icon d={BACK} /></button><h1 className="h-sm">Escolher juntos</h1></header><div className="empty"><p>{err}</p></div></div>
@@ -128,7 +132,8 @@ export default function Match() {
 
   const { session, members, cards, votes } = st
   const myVotes = new Map(votes.filter((v) => v.user_id === me).map((v) => [keyOf(v), v.vote]))
-  const deck = cards.filter((c) => !myVotes.has(keyOf(c)))
+  const vetoed = new Set(votes.filter((v) => v.vote === NOPE).map(keyOf))
+  const deck = cards.filter((c) => !myVotes.has(keyOf(c)) && !vetoed.has(keyOf(c)))
   const matches = cards.filter((c) => c.matched_at)
   const others = members.filter((m) => m.user_id !== me)
   const kindLabel = KINDS.find((k) => k[0] === session.kind)?.[1]
@@ -149,7 +154,7 @@ export default function Match() {
     setBusy(false)
   }
   const likesOf = (c) => votes.filter((v) => keyOf(v) === keyOf(c) && v.vote === 1).length
-  const pending = others.filter((m) => cards.some((c) => !votes.some((v) => v.user_id === m.user_id && keyOf(v) === keyOf(c))))
+  const pending = others.filter((m) => cards.some((c) => !vetoed.has(keyOf(c)) && !votes.some((v) => v.user_id === m.user_id && keyOf(v) === keyOf(c))))
 
   return (
     <div className="page match">

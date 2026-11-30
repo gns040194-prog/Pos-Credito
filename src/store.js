@@ -385,7 +385,7 @@ function settingsNow() {
 }
 function applyRemoteSettings(remote, at) {
   try { localStorage.setItem(K_SET, JSON.stringify({ ...remote, at })) } catch { /* ignora */ }
-  ;['poscredito:cidade', 'poscredito:inicio', 'poscredito:spoiler'].forEach((e) => window.dispatchEvent(new Event(e)))
+  ;['poscredito:cidade', 'poscredito:inicio', 'poscredito:spoiler', 'poscredito:naoCurto'].forEach((e) => window.dispatchEvent(new Event(e)))
 }
 export function getSetting(key) { return settingsNow()[key] }
 export function setSetting(key, value) {

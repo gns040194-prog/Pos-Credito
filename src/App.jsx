@@ -25,6 +25,7 @@ import Juntos from './pages/Juntos'
 import Support from './pages/Support'
 import Feedback from './pages/Feedback'
 import Calendar from './pages/Calendar'
+import NotLiked from './pages/NotLiked'
 import { pingToday } from './feedback'
 import { supportVisible } from './config'
 import Match from './pages/Match'
@@ -158,6 +159,7 @@ export default function App() {
           <Route path="/juntos" element={<Juntos />} />
           <Route path="/sugestoes" element={<Feedback />} />
           <Route path="/calendario" element={<Calendar />} />
+          <Route path="/nao-curto" element={<NotLiked />} />
           {supportVisible() && <Route path="/apoie" element={<Support />} />}
           <Route path="/juntos/:sid" element={<Match />} />
           <Route path="/conta" element={<Account user={session.user} />} />

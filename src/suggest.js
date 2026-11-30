@@ -3,6 +3,7 @@
 import { tmdb, recommendations, GENRES } from './tmdb'
 import { getState, myId } from './store'
 import { eraFloor, itemYear, stillOn, freshness } from './era'
+import { dislikedSet, dislikePenalty, dislikes } from './dislike'
 
 const TTL = 12 * 3600e3
 const CHECK_TV = 25 // quantas séries antigas conferir se ainda estão no ar (as mais bem pontuadas)
@@ -21,7 +22,7 @@ function genrePrefs(titles) {
 export async function suggestions({ seeds: maxSeeds = 8, pages = 1 } = {}) {
   const st = getState()
   const titles = Object.values(st.titles)
-  const inList = new Set(Object.keys(st.titles))
+  const inList = new Set([...Object.keys(st.titles), ...dislikedSet()])
   const floor = eraFloor(st.titles)
   const seeds = titles
     .filter((t) => (t.status === 'assistido' || t.status === 'assistindo') && (t.rating == null || t.rating >= 4))
@@ -29,13 +30,14 @@ export async function suggestions({ seeds: maxSeeds = 8, pages = 1 } = {}) {
     .slice(0, maxSeeds)
 
   const cacheKey = `poscredito:sug2:${myId()}:${maxSeeds}:${pages}`
-  const sig = seeds.map((s) => s.key + (s.rating ?? '') + (s.year ?? '')).join('|') + '#' + inList.size + '@' + floor
+  const sig = seeds.map((s) => s.key + (s.rating ?? '') + (s.year ?? '')).join('|') + '#' + inList.size + '@' + floor + '!' + dislikes().length
   try {
     const c = JSON.parse(localStorage.getItem(cacheKey) || 'null')
     if (c && c.sig === sig && Date.now() - c.at < TTL) return c.items
   } catch { /* ignora */ }
 
   const prefs = genrePrefs(titles)
+  const pen = dislikePenalty(titles)
   const pool = new Map()
   // minYear: a partir de que ano vale (um título antigo que você viu libera parecidos da mesma época)
   const add = (it, type, contrib, reason, minYear) => {
@@ -75,7 +77,8 @@ export async function suggestions({ seeds: maxSeeds = 8, pages = 1 } = {}) {
 
   const scored = [...pool.values()].map((c) => {
     const gm = Math.max(0, ...(c.it.genre_ids || []).map((g) => prefs[g] || 0))
-    return { ...c, base: c.score + gm * 1.5 + ((c.it.vote_average || 0) / 10) * 0.2 }
+    const gp = Math.max(0, ...(c.it.genre_ids || []).map((g) => pen[g] || 0))
+    return { ...c, base: c.score + gm * 1.5 - gp * 1.5 + ((c.it.vote_average || 0) / 10) * 0.2 }
   }).sort((a, b) => b.base - a.base)
 
   // séries antigas bem pontuadas: confere se ainda estão no ar (aí contam como recentes)

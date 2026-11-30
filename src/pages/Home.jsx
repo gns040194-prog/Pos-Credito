@@ -6,6 +6,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Row, Card, Icon, BELL, Avatar } from '../components/ui'
 import { GENRES, fetchList } from '../tmdb'
 import { suggestions } from '../suggest'
+import { Dislikeable, useDislikedSet } from '../dislike'
 import { followedShows } from '../tvwatch'
 import RateStrip from '../components/RateStrip'
 import NextEpCard from '../components/NextEpCard'
@@ -60,6 +61,7 @@ export default function Home() {
   const offline = tr.error && pm.error
 
   // O que você já viu (ou abandonou) não aparece nas fileiras do Início
+  const nope = useDislikedSet()
   const fresh = (list, type) => (list || []).filter((it) => {
     const st = titles[`${it.media_type || type}:${it.id ?? it.tmdb_id}`]?.status
     return st !== 'assistido' && st !== 'abandonei'
@@ -87,7 +89,7 @@ export default function Home() {
     quero: <Row title="Quero assistir" items={wanted} quick={false} more="/lista?aba=quero" />,
     novidades: <Row title="Novidades das suas séries" items={tw.data?.news} type="tv" note={(it) => it.note} />,
     proximos: <Row title="Próximos episódios das suas séries" items={tw.data?.upcoming} type="tv" note={(it) => it.note} more="/calendario" moreLabel="Ver calendário" />,
-    sugeridos: <Row title="Sugeridos para você" items={fresh(sg.data)} loading={sg.loading && !sg.data} more="/explorar/sugeridos" note={(it) => it.reason} />,
+    sugeridos: <Row title="Sugeridos para você" items={fresh(sg.data).filter((it) => !nope.has(`${it.media_type}:${it.id}`))} loading={sg.loading && !sg.data} more="/explorar/sugeridos" note={(it) => it.reason} dislike />,
     nota: <RateStrip />,
     indicados: recs.length > 0 && (
       <section className="row">
@@ -102,11 +104,11 @@ export default function Home() {
         </div>
       </section>
     ),
-    bolha: bt.data?.length > 0 && (
+    bolha: bt.data?.some((t) => !nope.has(`${t.media_type}:${t.tmdb_id}`)) && (
       <section className="row">
         <h2>Bem avaliados pela sua bolha</h2>
         <div className="hscroll">
-          {bt.data.map((t) => <Card key={t.media_type + t.tmdb_id} it={t} type={t.media_type} badge={`★ ${fmtAvg(t.avg_rating)}`} note={reasonText(t)} />)}
+          {bt.data.filter((t) => !nope.has(`${t.media_type}:${t.tmdb_id}`)).map((t) => <Dislikeable key={t.media_type + t.tmdb_id} it={t} type={t.media_type}><Card it={t} type={t.media_type} badge={`★ ${fmtAvg(t.avg_rating)}`} note={reasonText(t)} /></Dislikeable>)}
         </div>
       </section>
     ),

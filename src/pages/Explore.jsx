@@ -4,6 +4,7 @@ import { useLocation, useNavigate, useParams, useSearchParams } from 'react-rout
 import { LISTS, DECADES, MOVIE_GENRES, TV_GENRES, GENRES, fetchList, catByKey } from '../tmdb'
 import { suggestions } from '../suggest'
 import QuickCard from '../components/QuickCard'
+import { Dislikeable, DislikeHint, useDislikedSet } from '../dislike'
 import { Icon, BACK, Spinner, ErrorBox } from '../components/ui'
 
 const PAGE = 20
@@ -15,6 +16,7 @@ export default function Explore() {
   const genre = params.get('genero') || ''
   const decade = params.get('decada') || ''
   const sug = list === 'sugeridos'
+  const nope = useDislikedSet()
   const c = catByKey(params.get('cat') || '')
   const L0 = sug ? { title: 'Sugeridos para você', type: 'all' } : LISTS[list]
   const L = c && L0 ? { ...L0, title: c.name } : L0
@@ -124,8 +126,11 @@ export default function Explore() {
         <div className="empty"><p>Marque e avalie alguns títulos que você já viu para receber sugestões.</p></div>
       )}
       {!sug && st.page > 0 && !st.items.length && !st.loading && <div className="empty"><p>Nada encontrado com esses filtros.</p></div>}
+      {sug && st.items.length > 0 && <DislikeHint />}
       <div className="grid">
-        {st.items.map((it) => <QuickCard key={it.media_type + it.id} it={it} type={it.media_type} note={sug ? it.reason : null} />)}
+        {st.items.filter((it) => !sug || !nope.has(`${it.media_type}:${it.id}`)).map((it) => sug
+          ? <Dislikeable key={it.media_type + it.id} it={it} type={it.media_type}><QuickCard it={it} type={it.media_type} note={it.reason} /></Dislikeable>
+          : <QuickCard key={it.media_type + it.id} it={it} type={it.media_type} note={null} />)}
       </div>
       {st.error && <ErrorBox retry={() => load(st.page + 1 || 1)}>Não foi possível carregar. Verifique sua internet.</ErrorBox>}
       {st.loading && <Spinner />}
