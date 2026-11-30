@@ -11,8 +11,11 @@ export const deviceText = () => `${{ android: 'Android', ios: 'iPhone/iPad', des
 export async function pingToday() {
   const k = `poscredito:dia:${myId()}`
   try { if (localStorage.getItem(k) === today()) return } catch { /* segue */ }
-  const { error } = await supabase.from('user_days').upsert({ user_id: myId(), day: today(), installed: installed(), platform: platform() }, { onConflict: 'user_id,day', ignoreDuplicates: true })
-  if (!error) try { localStorage.setItem(k, today()) } catch { /* ignora */ }
+  // Inserção simples: a tabela só aceita inserir (não dá para ler). "Já existe o de hoje" (23505) conta como sucesso.
+  // (Antes usava "insere ou ignora", que exige permissão de leitura: falhava calado e o painel não contava ninguém.)
+  const { error } = await supabase.from('user_days').insert({ user_id: myId(), day: today(), installed: installed(), platform: platform() })
+  if (!error || error.code === '23505') { try { localStorage.setItem(k, today()) } catch { /* ignora */ } return }
+  import('./errors').then(({ reportError }) => reportError(new Error(`registro diário: ${error.message || error.code}`)))
 }
 
 export async function sendFeedback(kind, body) {

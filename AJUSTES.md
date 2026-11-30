@@ -97,3 +97,6 @@
 - [ ] **Você:** rodar `supabase/erros.sql`. Ver detalhes dos erros: Supabase → Table Editor → `app_errors`.
 - [ ] Próximos: plano B se Ingresso.com ou Dublagem Wiki pararem; rever fileiras do Início com a opinião dos testadores.
 
+## Erro corrigido: painel não contava o uso (30/11/2026)
+- [x] O registro diário (`user_days`) usava "insere ou ignora", que exige permissão de leitura que a tabela não tem: falhava calado desde o começo e o painel mostrava 0 em "usaram nos últimos 7 dias"/"voltaram". Agora é inserção simples ("já existe" conta como sucesso) e, se falhar, vai para o aviso de erros. Teste novo: `tests/e2e/uso.spec.js`. Os dias anteriores não foram registrados (não dá para recuperar).
+
