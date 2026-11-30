@@ -7,7 +7,9 @@ const MSG = {
   'User already registered': 'Este e-mail já tem conta. Use "Entrar".',
   'Email not confirmed': 'Confirme seu e-mail pelo link que enviamos antes de entrar.',
 }
-const tr = (m) => MSG[m] || (m?.includes('Password should') ? 'A senha precisa ter pelo menos 6 caracteres.' : m)
+const RULE = 'A senha precisa ter pelo menos 8 caracteres, com letras e números.'
+const strong = (p) => p.length >= 8 && /[a-zA-Z]/.test(p) && /\d/.test(p)
+const tr = (m) => MSG[m] || (m?.includes('Password should') || m?.toLowerCase().includes('weak') ? RULE : m)
 
 export default function Auth({ recovery, start, onBack }) {
   const [mode, setMode] = useState(recovery ? 'nova' : start || 'entrar')
@@ -18,6 +20,7 @@ export default function Auth({ recovery, start, onBack }) {
 
   async function submit(e) {
     e.preventDefault()
+    if ((mode === 'criar' || mode === 'nova') && !strong(pass)) return setMsg({ ok: false, t: RULE })
     setBusy(true)
     setMsg(null)
     let r
@@ -79,8 +82,9 @@ export default function Auth({ recovery, start, onBack }) {
         )}
         {mode !== 'esqueci' && (
           <label>{mode === 'nova' ? 'Nova senha' : 'Senha'}
-            <input type="password" required minLength={6} autoComplete={mode === 'entrar' ? 'current-password' : 'new-password'}
+            <input type="password" required minLength={mode === 'entrar' ? 6 : 8} autoComplete={mode === 'entrar' ? 'current-password' : 'new-password'}
               value={pass} onChange={(e) => setPass(e.target.value)} />
+            {mode !== 'entrar' && <span className="xs">Mínimo de 8 caracteres, com letras e números.</span>}
           </label>
         )}
         {msg && <p className={msg.ok ? 'ok' : 'err'} role="alert">{msg.t}</p>}
