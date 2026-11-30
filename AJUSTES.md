@@ -63,3 +63,13 @@
 - [x] Sugeridos para você, "Ver mais", lançamentos e acompanhamento de séries (próximos episódios e novidades).
 - [x] Status "Assistido" renomeado para "Já vi".
 - [x] Página do título compacta (episódios no topo, status 2×2, compartilhar no topo).
+
+## Segurança (varredura de 30/11/2026)
+- [x] Função push só aceita pedidos do próprio banco (senha interna `push_key`).
+- [x] Apelidos visíveis só para quem tem ligação (bolha, Assistir junto, Escolher juntos, avisos).
+- [x] Funções do banco fechadas para quem não tem login (menos a prévia de convite); sugestões, pesquisa (1 a cada 30 dias), registro diário e Escolher juntos travados; Assistir junto com limite de 500 episódios por envio; pg_net fora da área pública.
+- [ ] **Você:** rodar `supabase/seguranca.sql` e depois publicar de novo a função **push** (nessa ordem).
+- [ ] **Você:** Supabase → Authentication → (Providers → Email / Attack Protection) → ligar "Leaked password protection" (pode exigir plano pago; se exigir, tudo bem deixar).
+- [ ] Antes da Play Store: decidir se a chave do TMDB passa a ficar escondida atrás de uma função do Supabase (hoje fica visível no código do app, como na maioria dos apps que usam TMDB).
+- Avisos que continuam no Security Advisor de propósito: "Signed-In Users Can Execute SECURITY DEFINER Function" (o app precisa delas, e cada uma confere quem pede) e `invite_preview` aberta (prévia de convite para quem não tem conta).
+

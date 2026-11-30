@@ -25,5 +25,6 @@ Detalhes em `marca/diferenciais.md`.
 - Escrever para o usuário em português do Brasil, sem jargão técnico.
 - Publicar etapa por etapa, testando com Playwright (dados simulados) antes de cada envio.
 - Mudanças no Supabase vão em scripts SQL com **um comando completo por linha** (o usuário cola pelo celular).
+- Toda função nova no banco: `revoke execute ... from public, anon;` + `grant execute ... to authenticated;` (só abrir para anon de propósito). Funções do servidor (Edge Functions) públicas precisam de senha interna ou checar o login.
 - Nunca usar a chave `service_role` no app. Segredos ficam no GitHub Secrets e no Supabase Secrets.
 - Lista de pendências e histórico: `AJUSTES.md`. Marca, logo e página da Sublu: `marca/` (paleta da Sublu: verde-mar `#34d399`→`#0f9f8f` + ouro `#fbbf24`; o Pós-Crédito mantém o coral/vermelho).

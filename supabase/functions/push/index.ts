@@ -1,6 +1,6 @@
 // Função "push" do Pós-Crédito (Supabase Edge Function)
 // GET  -> devolve a chave pública para o app se inscrever nas notificações
-// POST {id} -> envia a notificação do aviso `id` para os aparelhos do destinatário
+// POST {id} -> envia a notificação do aviso `id` para os aparelhos do destinatário (só com a senha x-push-key do banco)
 import webpush from 'npm:web-push@3.6.7'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
@@ -50,9 +50,13 @@ Deno.serve(async (req) => {
     const { pub, priv } = await vapid()
     if (req.method === 'GET') return json({ publicKey: pub })
 
+    // Só o próprio banco (gatilho dos avisos) pode pedir envio: ele manda a senha interna push_key
+    const { data: k } = await db.from('app_secrets').select('value').eq('name', 'push_key').maybeSingle()
+    if (!k?.value || req.headers.get('x-push-key') !== k.value) return json({ error: 'não autorizado' }, 401)
+
     const { id } = await req.json().catch(() => ({}))
     if (!id) return json({ error: 'id ausente' }, 400)
-    // Só envia avisos reais e ainda não lidos (por isso a função pode ficar pública)
+    // Só envia avisos reais e ainda não lidos
     const { data: n } = await db.from('notifications').select('*').eq('id', id).maybeSingle()
     if (!n || n.read_at) return json({ sent: 0 })
 
