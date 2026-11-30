@@ -88,3 +88,10 @@
 ## Retrospectiva: a voz do ano (30/11/2026)
 - [x] Cartão "A voz do seu ano" (depois do "Rosto do seu ano"): dublador(a) que mais apareceu entre os 8 personagens principais dos títulos vistos no ano (Dublagem Wiki), mínimo 2 títulos, até 3 personagens, "(se você assistiu dublado 😄)". Entra no resumo final e na imagem de compartilhar.
 
+## Base técnica (30/11/2026) — sem recursos novos por enquanto
+- [x] Testes automáticos no projeto (`npm test`, 9 testes: recomendações/época, Não curto no celular e no PC, calendário, retrospectiva/voz do ano, senha, prévia de convite, espaço no aparelho). Rodam antes de cada publicação.
+- [x] Espaço no aparelho: lixo de versões antigas apagado ao abrir; acima de ~3,5 MB limpa cache; se encher, apaga cache e salva a lista (nunca apaga dados).
+- [x] Telas pouco usadas carregam só quando abertas (abertura: 728 KB → 632 KB; o resto é React/Supabase).
+- [x] Erro achado pelos testes: no Android, segurar a capa podia marcar 2 títulos como Não curto. Corrigido.
+- [ ] Próximos: aviso quando der erro no celular de alguém; plano B se Ingresso.com ou Dublagem Wiki pararem; rever fileiras do Início com a opinião dos testadores.
+

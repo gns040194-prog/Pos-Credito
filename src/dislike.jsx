@@ -49,6 +49,9 @@ export function dislikePenalty(titles) {
 }
 
 // Computador com mouse (no celular/tablet de toque, segurar o dedo)
+// Último "Não curto" por gesto (vale para todas as capas: a capa que desliza para o lugar não pode ser marcada junto)
+let lastFire = 0
+
 export const hasMouse = () => typeof matchMedia !== 'undefined' && matchMedia('(hover: hover) and (pointer: fine)').matches
 
 /** Envolve uma capa de recomendação: segurar o dedo = "Não curto".
@@ -56,10 +59,9 @@ export const hasMouse = () => typeof matchMedia !== 'undefined' && matchMedia('(
 export function Dislikeable({ it, type, children }) {
   const timer = useRef(0)
   const start = useRef(null)
-  const fired = useRef(0)
   const t = it.media_type || type
   const fire = () => {
-    fired.current = Date.now()
+    lastFire = Date.now()
     // a capa some na hora; o "toque" que o celular manda ao soltar o dedo não pode abrir a capa que entrou no lugar
     const block = (e) => { e.preventDefault(); e.stopPropagation() }
     document.addEventListener('click', block, true)
@@ -69,11 +71,11 @@ export function Dislikeable({ it, type, children }) {
   const cancel = () => { clearTimeout(timer.current); start.current = null }
   return (
     <div className="dislikeable"
-      onTouchStart={(e) => { const p = e.touches[0]; start.current = [p.clientX, p.clientY]; timer.current = setTimeout(fire, 550) }}
+      onTouchStart={(e) => { if (Date.now() - lastFire < 1000) return; const p = e.touches[0]; start.current = [p.clientX, p.clientY]; timer.current = setTimeout(fire, 550) }}
       onTouchMove={(e) => { const p = e.touches[0]; if (start.current && Math.hypot(p.clientX - start.current[0], p.clientY - start.current[1]) > 10) cancel() }}
       onTouchEnd={cancel} onTouchCancel={cancel}
-      onContextMenu={(e) => { e.preventDefault(); if (Date.now() - fired.current > 1000) fire() }}
-      onClickCapture={(e) => { if (Date.now() - fired.current < 1000) { e.preventDefault(); e.stopPropagation() } }}>
+      onContextMenu={(e) => { e.preventDefault(); if (Date.now() - lastFire > 1000) fire() }}
+      onClickCapture={(e) => { if (Date.now() - lastFire < 1000) { e.preventDefault(); e.stopPropagation() } }}>
       {children}
       <button type="button" className="nopebtn" title="Não curto" aria-label={`Não curto: ${titleOf(it)}`}
         onClick={(e) => { e.preventDefault(); e.stopPropagation(); addDislike(it, t) }}>🙅</button>

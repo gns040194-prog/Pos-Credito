@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+// Telas usadas com menos frequência carregam só quando abertas (o app abre mais rápido)
 import { HashRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from './supabase'
 import { isConfigured } from './config'
@@ -8,31 +9,31 @@ import Auth from './pages/Auth'
 import Home from './pages/Home'
 import Search from './pages/Search'
 import Details from './pages/Details'
-import Season from './pages/Season'
+const Season = lazy(() => import('./pages/Season'))
 import MyList from './pages/MyList'
-import Stats from './pages/Stats'
+const Stats = lazy(() => import('./pages/Stats'))
 import Profile from './pages/Profile'
 import Notifications from './pages/Notifications'
-import Invite from './pages/Invite'
-import Recommendation from './pages/Recommendation'
-import Explore from './pages/Explore'
-import Person from './pages/Person'
-import Dubber from './pages/Dubber'
-import Import from './pages/Import'
-import ListPage from './pages/ListPage'
-import Retro from './pages/Retro'
-import Juntos from './pages/Juntos'
-import Support from './pages/Support'
-import Feedback from './pages/Feedback'
-import Calendar from './pages/Calendar'
-import NotLiked from './pages/NotLiked'
+const Invite = lazy(() => import('./pages/Invite'))
+const Recommendation = lazy(() => import('./pages/Recommendation'))
+const Explore = lazy(() => import('./pages/Explore'))
+const Person = lazy(() => import('./pages/Person'))
+const Dubber = lazy(() => import('./pages/Dubber'))
+const Import = lazy(() => import('./pages/Import'))
+const ListPage = lazy(() => import('./pages/ListPage'))
+const Retro = lazy(() => import('./pages/Retro'))
+const Juntos = lazy(() => import('./pages/Juntos'))
+const Support = lazy(() => import('./pages/Support'))
+const Feedback = lazy(() => import('./pages/Feedback'))
+const Calendar = lazy(() => import('./pages/Calendar'))
+const NotLiked = lazy(() => import('./pages/NotLiked'))
 import { pingToday } from './feedback'
 import { supportVisible } from './config'
-import Match from './pages/Match'
-import Account from './pages/Account'
-import About from './pages/About'
-import Legal from './pages/Legal'
-import PublicInvite from './pages/PublicInvite'
+const Match = lazy(() => import('./pages/Match'))
+const Account = lazy(() => import('./pages/Account'))
+const About = lazy(() => import('./pages/About'))
+const Legal = lazy(() => import('./pages/Legal'))
+const PublicInvite = lazy(() => import('./pages/PublicInvite'))
 import Toaster from './components/Toast'
 import ScrollArrows from './components/ScrollArrows'
 import { ScrollManager } from './scrollMemory'
@@ -128,9 +129,9 @@ export default function App() {
   if (session === undefined) return <Spinner />
   if (!session || recovery) {
     // Política e termos ficam abertos para quem não tem conta
-    if (!recovery && legal) return <Legal doc={legal} standalone />
+    if (!recovery && legal) return <Suspense fallback={<Spinner />}><Legal doc={legal} standalone /></Suspense>
     // link de indicação/convite sem conta: mostra a prévia primeiro (U de Útil)
-    if (!recovery && invite && !authMode) return <PublicInvite kind={invite.kind} id={invite.id} onAuth={setAuthMode} />
+    if (!recovery && invite && !authMode) return <Suspense fallback={<Spinner />}><PublicInvite kind={invite.kind} id={invite.id} onAuth={setAuthMode} /></Suspense>
     return <Auth recovery={recovery} start={authMode} onBack={invite ? () => setAuthMode(null) : null} />
   }
 
@@ -140,7 +141,7 @@ export default function App() {
       <PendingInvite />
       <SyncBadge />
       <main>
-        <Routes>
+        <Suspense fallback={<Spinner />}><Routes>
           <Route path="/" element={<Home />} />
           <Route path="/buscar" element={<Search />} />
           <Route path="/lista" element={<MyList />} />
@@ -167,7 +168,7 @@ export default function App() {
           <Route path="/privacidade" element={<Legal doc="privacidade" />} />
           <Route path="/termos" element={<Legal doc="termos" />} />
           <Route path="/t/tv/:id/temporada/:n" element={<Season />} />
-        </Routes>
+        </Routes></Suspense>
       </main>
       {tutorial && <Onboarding onDone={() => setTutorial(false)} />}
       <Toaster />

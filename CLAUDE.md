@@ -23,7 +23,9 @@ Detalhes em `marca/diferenciais.md`.
 ## Jeito de trabalhar com o dono do app
 - Antes de começar uma tarefa, revisar tudo e fazer perguntas **numeradas**, de preferência de **sim ou não**.
 - Escrever para o usuário em português do Brasil, sem jargão técnico.
-- Publicar etapa por etapa, testando com Playwright (dados simulados) antes de cada envio.
+- Publicar etapa por etapa. Testes automáticos ficam em `tests/e2e/` (dados simulados, `npm test`) e rodam no GitHub antes de cada publicação: se falhar, não publica. Recurso novo ou erro corrigido ganha um teste.
+- Espaço no aparelho: todo cache novo no localStorage entra na lista `CACHE` de `src/storage.js` (dados da pessoa nunca entram); ao trocar a versão de um cache, registrar a atual em `CURRENT` para a antiga ser apagada.
+- Telas pouco usadas carregam sob demanda (`lazy` no `App.jsx`).
 - Mudanças no Supabase vão em scripts SQL com **um comando completo por linha** (o usuário cola pelo celular).
 - Toda função nova no banco: `revoke execute ... from public, anon;` + `grant execute ... to authenticated;` (só abrir para anon de propósito). Funções do servidor (Edge Functions) públicas precisam de senha interna ou checar o login.
 - Nunca usar a chave `service_role` no app. Segredos ficam no GitHub Secrets e no Supabase Secrets.
