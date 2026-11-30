@@ -48,7 +48,11 @@ export function dislikePenalty(titles) {
   return pen
 }
 
-/** Envolve uma capa de recomendação: segurar o dedo (ou botão direito no computador) = "Não curto" */
+// Computador com mouse (no celular/tablet de toque, segurar o dedo)
+export const hasMouse = () => typeof matchMedia !== 'undefined' && matchMedia('(hover: hover) and (pointer: fine)').matches
+
+/** Envolve uma capa de recomendação: segurar o dedo = "Não curto".
+ *  No computador: botãozinho 🙅 que aparece ao passar o mouse, e o botão direito como atalho. */
 export function Dislikeable({ it, type, children }) {
   const timer = useRef(0)
   const start = useRef(null)
@@ -71,6 +75,8 @@ export function Dislikeable({ it, type, children }) {
       onContextMenu={(e) => { e.preventDefault(); if (Date.now() - fired.current > 1000) fire() }}
       onClickCapture={(e) => { if (Date.now() - fired.current < 1000) { e.preventDefault(); e.stopPropagation() } }}>
       {children}
+      <button type="button" className="nopebtn" title="Não curto" aria-label={`Não curto: ${titleOf(it)}`}
+        onClick={(e) => { e.preventDefault(); e.stopPropagation(); addDislike(it, t) }}>🙅</button>
     </div>
   )
 }
@@ -82,7 +88,9 @@ export function DislikeHint() {
   if (seen) return null
   return (
     <p className="dishint muted xs">
-      <span>Dica: segure o dedo numa capa para dizer 🙅 <b>Não curto</b> e ela some das recomendações.</span>
+      {hasMouse()
+        ? <span>Dica: passe o mouse numa capa e clique em 🙅 (ou use o botão direito) para dizer <b>Não curto</b> e ela some das recomendações.</span>
+        : <span>Dica: segure o dedo numa capa para dizer 🙅 <b>Não curto</b> e ela some das recomendações.</span>}
       <button className="link" aria-label="Fechar dica" onClick={() => { setSetting('dicaNaoCurto', true); setSeen(true) }}>×</button>
     </p>
   )
