@@ -85,3 +85,6 @@
 - [x] Aprende: 2+ "Não curto"/notas 1–2★ no mesmo gênero fazem esse gênero aparecer menos.
 - [x] Perfil → "🙅 Não curto (N)" para mostrar de novo. Privado; guardado nas configurações (sem SQL).
 
+## Retrospectiva: a voz do ano (30/11/2026)
+- [x] Cartão "A voz do seu ano" (depois do "Rosto do seu ano"): dublador(a) que mais apareceu entre os 8 personagens principais dos títulos vistos no ano (Dublagem Wiki), mínimo 2 títulos, até 3 personagens, "(se você assistiu dublado 😄)". Entra no resumo final e na imagem de compartilhar.
+

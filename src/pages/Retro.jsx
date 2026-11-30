@@ -1,11 +1,13 @@
 // Retrospectiva do ano: cartões para passar de lado + imagem para compartilhar
-import { useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useStore, displayName, myId } from '../store'
 import { img } from '../tmdb'
 import { fmtRating } from '../components/ui'
 import { watchedItems, summarize, useTitleMeta, fmtHours, yearsWithData, MONTHS } from '../stats'
 import { shareRetro } from '../retroShare'
+import { yearVoice } from '../voice'
+import { Avatar } from '../components/ui'
 
 const plural = (n, a, b) => `${n.toLocaleString('pt-BR')} ${n === 1 ? a : b}`
 
@@ -24,6 +26,18 @@ export default function Retro() {
   const [at, setAt] = useState(0)
   const [busy, setBusy] = useState(false)
   const me = displayName(myId()).split(' ')[0]
+  // A voz do ano: busca na Dublagem Wiki depois que os detalhes dos títulos chegaram
+  const [voice, setVoice] = useState(undefined) // undefined = procurando; null = sem dados suficientes
+  const [vprog, setVprog] = useState(null)
+  const vsig = pending ? '' : `${year}:${items.length}`
+  useEffect(() => {
+    if (!vsig || !items.length) return
+    let live = true
+    setVoice(undefined)
+    yearVoice(items, meta, (a, b) => live && setVprog([a, b])).then((v) => live && setVoice(v), () => live && setVoice(null)).finally(() => live && setVprog(null))
+    return () => { live = false }
+  }, [vsig]) // eslint-disable-line react-hooks/exhaustive-deps
+  S.voice = voice || null
 
   const cards = []
   cards.push(
@@ -101,6 +115,18 @@ export default function Retro() {
         <p className="rsmall">apareceu em {S.people[0].n} títulos que você viu</p>
       </div>,
     )
+    if (voice) cards.push(
+      <div className="rc rc-voice" key="voz">
+        <span className="rkick">A voz do seu ano</span>
+        <Link to={`/dublador/${encodeURIComponent(voice.page)}`} className="rvoice">
+          {voice.photo ? <img className="rface" src={voice.photo} alt="" referrerPolicy="no-referrer" /> : <Avatar id={voice.page} name={voice.name} size={120} />}
+          <strong className="rmid">{voice.name}</strong>
+        </Link>
+        <p className="rsmall">deu voz a {plural(voice.n, 'personagem', 'personagens')} que você acompanhou em {year}</p>
+        <ul className="rroles">{voice.roles.slice(0, 3).map((r, i) => <li key={i}><b>{r.character}</b> em {r.title}</li>)}</ul>
+        <p className="rjoke">(se você assistiu dublado 😄)</p>
+      </div>,
+    )
     if (S.countries.length || S.networks.length) cards.push(
       <div className="rc rc-world" key="mundo">
         {S.countries.length > 0 && <>
@@ -128,6 +154,7 @@ export default function Retro() {
           {S.genres[0] && <li>Gênero: <b>{S.genres[0].name}</b></li>}
           {S.topShow?.eps.length > 0 && <li>Série: <b>{S.topShow.t.title}</b></li>}
           {S.best[0] && <li>Melhor nota: <b>{S.best[0].t.title}</b></li>}
+          {voice && <li>Voz do ano: <b>{voice.name}</b></li>}
         </ul>
         <button className="btn primary" disabled={busy} onClick={async () => { setBusy(true); try { await shareRetro(year, S) } finally { setBusy(false) } }}>
           {busy ? 'Gerando imagem…' : 'Compartilhar'}
@@ -147,6 +174,7 @@ export default function Retro() {
         {cards.map((c, i) => <section key={i} className="rslide" onClick={(e) => { if (e.target.closest('button, a')) return; go(e.clientX < innerWidth * 0.3 ? i - 1 : i + 1) }}>{c}</section>)}
       </div>
       {pending > 0 && <p className="rload">Juntando detalhes de {pending} título{pending > 1 ? 's' : ''}…</p>}
+      {!pending && vprog && vprog[0] < vprog[1] && <p className="rload">🎙️ Procurando as vozes do seu ano… {vprog[0]}/{vprog[1]}</p>}
     </div>
   )
 }

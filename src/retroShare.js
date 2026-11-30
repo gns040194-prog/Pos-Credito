@@ -80,7 +80,7 @@ export async function drawRetro(year, S) {
   })
 
   let y = picks.length ? 1560 : 1100
-  const lines = [['Gênero do ano', S.genres[0]?.name], ['Rosto do ano', S.people[0]?.name], ['Melhor companhia', S.mates[0]?.name]].filter((l) => l[1])
+  const lines = [['Gênero do ano', S.genres[0]?.name], ['Rosto do ano', S.people[0]?.name], ['Voz do ano', S.voice?.name], ['Melhor companhia', S.mates[0]?.name]].filter((l) => l[1])
   ctx.font = F(500, 38)
   const vx = 80 + Math.max(0, ...lines.map((l) => ctx.measureText(l[0]).width)) + 32
   for (const [k, v] of lines) {

@@ -4,7 +4,7 @@ import { tmdb, GENRES } from './tmdb'
 import { displayName } from './store'
 
 // ---------- Detalhes extras (país, emissora, elenco) ----------
-const K_META = 'poscredito:meta:v1'
+const K_META = 'poscredito:meta:v2' // v2: + título original e ano (para achar a dublagem)
 let meta = null
 const loadMeta = () => {
   if (!meta) try { meta = JSON.parse(localStorage.getItem(K_META) || '{}') } catch { meta = {} }
@@ -22,6 +22,8 @@ async function fetchMeta(key) {
     n: (d.networks || []).slice(0, 2).map((x) => ({ id: x.id, name: x.name })),
     p: (d.credits?.cast || []).slice(0, 6).map((x) => ({ id: x.id, name: x.name, f: x.profile_path || null })),
     g: (d.genres || []).map((x) => x.id),
+    o: d.original_title || d.original_name || null,
+    y: (d.release_date || d.first_air_date || '').slice(0, 4) || null,
   }
 }
 
