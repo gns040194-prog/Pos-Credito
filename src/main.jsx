@@ -5,9 +5,11 @@ import './index.css'
 import App from './App.jsx'
 import ErrorBoundary from './components/ErrorScreen'
 import { installErrorHandlers } from './errors'
+import { startOffline } from './sw'
 
 tidy()
 installErrorHandlers()
+startOffline()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

@@ -33,3 +33,25 @@ test('versão antiga abrindo tela que mudou: recarrega sozinho (uma vez) em vez 
   // depois de recarregar, se ainda falhar, mostra a tela amigável (não fica recarregando sem parar)
   await expect(page.locator('.errscreen')).toBeVisible({ timeout: 10_000 })
 })
+
+test('navegador que recusa o modo offline: o app segue e não vira aviso de erro', async ({ page }) => {
+  // simula navegador dentro de outro app que recusa o registro do modo offline
+  await page.addInitScript(() => {
+    const sw = {
+      controller: null,
+      ready: new Promise(() => {}),
+      register: () => { window.__swTentou = true; return Promise.reject(new Error('Rejected')) },
+      getRegistration: () => Promise.resolve(undefined),
+      getRegistrations: () => Promise.resolve([]),
+      addEventListener() {},
+      removeEventListener() {},
+    }
+    Object.defineProperty(Navigator.prototype, 'serviceWorker', { configurable: true, get: () => sw })
+  })
+  const { calls } = await mockApp(page)
+  await login(page)
+  await expect.poll(() => page.evaluate(() => window.__swTentou === true)).toBe(true)
+  await page.waitForTimeout(800)
+  expect(calls.rpc.filter((c) => c.name === 'report_error')).toHaveLength(0)
+  await expect(page.locator('.errscreen')).toHaveCount(0)
+})

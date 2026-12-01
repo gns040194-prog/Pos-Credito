@@ -12,7 +12,7 @@ export default function About() {
       <div className="phero about">
         <img src="./icon.svg" alt="" width="64" height="64" />
         <h1 className="h-sm">Pós-Crédito</h1>
-        <span className="muted xs">Versão de {new Date(__BUILD_DATE__).toLocaleDateString('pt-BR')}</span>
+        <span className="muted xs">Versão de {new Date(__BUILD_DATE__).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}</span>
       </div>
       <Group>
         <Row icon="🎓" title="Ver tutorial de novo" sub="E deixar o app com a sua cara" onClick={() => window.dispatchEvent(new Event('poscredito:tutorial'))} />
