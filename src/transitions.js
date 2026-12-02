@@ -27,6 +27,7 @@ if (typeof document !== 'undefined') {
 const visible = (el) => { const r = el?.isConnected && el.getBoundingClientRect(); return r && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth }
 
 let current = null
+let flying = null // capa da página do título ainda marcada de uma transição anterior
 
 /** Endereço que a tela mostra: segue o endereço real, mas troca dentro da transição */
 export function useShownLocation() {
@@ -42,6 +43,7 @@ export function useShownLocation() {
     if (!kind || !canAnimate()) { startTransition(() => setShown(latest.current)); return } // como antes: sem animação
 
     const root = document.documentElement
+    if (flying) { flying.style.viewTransitionName = ''; flying = null } // voltou rápido: a capa antiga não pode ficar marcada
     const from = kind === 'forward' && DETAILS.test(loc.pathname) && visible(tapped) ? tapped : null
     let to = null
     if (from) from.style.viewTransitionName = 'poster'
@@ -51,12 +53,12 @@ export function useShownLocation() {
       if (from) {
         from.style.viewTransitionName = ''
         to = document.querySelector('.dhead .poster')
-        if (to) to.style.viewTransitionName = 'poster'
+        if (to) { to.style.viewTransitionName = 'poster'; flying = to }
       }
     })
     current = vt
     vt.finished.catch(() => {}).finally(() => {
-      if (to) to.style.viewTransitionName = ''
+      if (to && flying === to) { to.style.viewTransitionName = ''; flying = null }
       if (current === vt) { delete root.dataset.vt; current = null }
     })
     vt.ready.catch(() => {}) // transição pulada (ex.: outra começou) não vira erro

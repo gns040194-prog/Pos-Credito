@@ -86,7 +86,7 @@ function Pages({ user }) {
   return (
     <>
       <ScrollManager loc={shown.loc} nav={shown.type} />
-      <ErrorBoundary resetKey={shown.loc.key}><Suspense fallback={<Spinner />}><Routes location={shown.loc}>
+      <ErrorBoundary resetKey={shown.loc}><Suspense fallback={<Spinner />}><Routes location={shown.loc}>
         <Route path="/" element={<Home />} />
         <Route path="/buscar" element={<Search />} />
         <Route path="/lista" element={<MyList />} />

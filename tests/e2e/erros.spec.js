@@ -29,7 +29,8 @@ test('versão antiga abrindo tela que mudou: recarrega sozinho (uma vez) em vez 
   await login(page)
   await page.route(/assets\/Calendar-.*\.js/, (r) => r.fulfill({ status: 404, body: '' }))
   await page.goto('/#/calendario')
-  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('poscredito:recarregou')), { timeout: 10_000 }).not.toBeNull()
+  // a página recarrega no meio da leitura: tenta de novo em vez de falhar
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('poscredito:recarregou')).catch(() => null), { timeout: 10_000 }).not.toBeNull()
   // depois de recarregar, se ainda falhar, mostra a tela amigável (não fica recarregando sem parar)
   await expect(page.locator('.errscreen')).toBeVisible({ timeout: 10_000 })
 })
