@@ -107,3 +107,9 @@
 ## Erro corrigido: painel não contava o uso (30/11/2026)
 - [x] O registro diário (`user_days`) usava "insere ou ignora", que exige permissão de leitura que a tabela não tem: falhava calado desde o começo e o painel mostrava 0 em "usaram nos últimos 7 dias"/"voltaram". Agora é inserção simples ("já existe" conta como sucesso) e, se falhar, vai para o aviso de erros. Teste novo: `tests/e2e/uso.spec.js`. Os dias anteriores não foram registrados (não dá para recuperar).
 
+
+## Busca: filtro por streaming (02/12/2026)
+- [x] Na busca, ao lado de "Todas as épocas", escolha "Todos os streamings" ou um deles (Netflix, Prime Video, Disney+, Max, Globoplay, Apple TV+, Paramount+, Crunchyroll). Fica no endereço, como os outros filtros.
+- [x] Vale para o Brasil e só para assinatura (não conta aluguel/compra). Dados do TMDB/JustWatch, os mesmos de "Onde assistir no Brasil".
+- [x] Leve: o app só consulta o streaming de cada título quando o filtro está ligado, e guarda na memória enquanto o app está aberto. Com filtro, a fileira "Pessoas" some.
+- [x] Teste novo: `tests/e2e/busca.spec.js`.

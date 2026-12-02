@@ -191,6 +191,7 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .hscroll .qcard { align-self: stretch; }
 .filters2 { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .filters2 select { align-self: flex-start; }
+.filters2 .selrow { display: flex; flex-wrap: wrap; gap: 8px; }
 .center-t { text-align: center; padding: 12px 0; }
 .toast { position: fixed; left: 12px; right: 12px; bottom: calc(70px + var(--safe-b)); z-index: 40; background: #f2f3f5; color: #0b0c10; border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
 .toast .link { color: var(--accent); font-weight: 700; text-decoration: none; }
