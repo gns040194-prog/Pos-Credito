@@ -9,6 +9,7 @@
 - [ ] Próximo: APK.
 
 ## Para fazer
+- [ ] **Opcional:** rodar `supabase/uso-diario-leitura.sql` para aparelhos ainda na versão antiga contarem no painel (testar num aparelho antigo).
 - [ ] **"Apoie o desenvolvimento" (pronto, DESLIGADO):** aguardar resposta do TMDB (e-mail formal enviado em 29/11/2026 para sales@themoviedb.org, assinado "Guilherme Nogueira, Owner, Sublu"). Se liberarem: em `src/config.js` → `SUPPORT.enabled: true` + `pixKey` (+ nome e cidade do recebedor). No app da Play Store fica escondido até confirmar as regras de pagamento do Google.
 - [ ] **Painel:** falta adicionar `https://sublu.com.br/painel/**` nas Redirect URLs e reenviar a função `push` (script e chave já feitos).
 - [ ] Celulares: entrar por `https://poscredito.sublu.com.br`, instalar de novo, reativar notificações e apagar o ícone antigo.
@@ -31,6 +32,7 @@
 - [ ] Publicar o login do Google para qualquer pessoa (logo, política de privacidade e verificação do Google).
 
 ## Feito recentemente
+- [x] **Versão nova chega sozinha (01/12/2026):** o app busca versão nova ao voltar para ele e recarrega; navegador que recusa o modo offline (dentro de WhatsApp, Instagram etc.) não vira mais aviso de erro; versão nos avisos sempre no horário de Brasília e com o código da publicação.
 - [x] **Cena pós-créditos** (faz jus ao nome!): selo "Tem cena pós-créditos" / "Sem cena" / "sem informação" (sem spoiler, sem dizer onde), pelas etiquetas do TMDB + confirmação anônima de quem viu no cinema; lembrete "Fique até o fim" no quadro dos cinemas; pílula "✦ pós-créditos" nas capas em cartaz; séries: "Costuma ter".
 - [x] Links para quem não tem conta: prévia do título (capa, sinopse, trailer, nota, quem convidou) + "Criar conta grátis"; depois do cadastro o título já entra no Quero assistir. Quem tem conta vai direto ao título com "Indicado por…".
 - [x] "Porque você assistiu" agora mostra só as recomendações do TMDB. **Decisão: sem selo de spin-off** — o TMDB não tem esse dado e todas as regras de adivinhação (criador, estúdio, elenco) erravam em algum caso (ex.: The Tick em The Boys). Continuações de filmes seguem na caixa da coleção (dado oficial).

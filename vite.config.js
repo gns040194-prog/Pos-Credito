@@ -4,11 +4,15 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
   base: './',
-  define: { __BUILD_DATE__: JSON.stringify(new Date().toISOString()) },
+  define: {
+    __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
+    __COMMIT__: JSON.stringify((process.env.GITHUB_SHA || 'local').slice(0, 7)),
+  },
   plugins: [
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: false, // o registro é feito em src/sw.js (trata recusa e busca versão nova ao voltar ao app)
       includeAssets: ['icon.svg', 'push-sw.js', 'badge-96.png'],
       manifest: {
         name: 'Pós-Crédito',

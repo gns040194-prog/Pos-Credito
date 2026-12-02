@@ -19,7 +19,7 @@ export async function pingToday() {
 }
 
 export async function sendFeedback(kind, body) {
-  const { error } = await supabase.from('feedback').insert({ kind, body: body.trim(), app_version: new Date(__BUILD_DATE__).toLocaleDateString('pt-BR'), device: deviceText() })
+  const { error } = await supabase.from('feedback').insert({ kind, body: body.trim(), app_version: new Date(__BUILD_DATE__).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }), device: deviceText() })
   if (error) throw error
 }
 export async function myFeedback() {

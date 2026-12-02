@@ -3,7 +3,8 @@
 import { supabase } from './supabase'
 import { deviceText } from './feedback'
 
-const VERSION = new Date(__BUILD_DATE__).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+// Sempre no horário de Brasília (antes mudava conforme o fuso do aparelho) e com o código da publicação
+const VERSION = `${new Date(__BUILD_DATE__).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })} · ${__COMMIT__}`
 // Barulho que não é erro do app (sem internet, extensões do navegador, avisos internos do navegador)
 const NOISE = /ResizeObserver loop|^Script error\.?$|Failed to fetch$|NetworkError|Load failed|AbortError|The operation was aborted|cancel+ed|Network request failed|sem internet/i
 // Versão nova publicada enquanto o app estava aberto: a tela pedida já não existe na versão antiga
