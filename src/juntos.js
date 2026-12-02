@@ -1,13 +1,13 @@
 // "Escolher juntos": cada pessoa arrasta capas; o que TODOS curtirem vira match.
 import { supabase } from './supabase'
-import { tmdb, catByKey, isAnime, titleOf, yearOf } from './tmdb'
+import { tmdb, catByKey, isAnime, titleOf, yearOf, PROVIDERS } from './tmdb'
 import { getState, myId, updateTitle } from './store'
 import { suggestions } from './suggest'
 import { dislikedSet } from './dislike'
 
 export const KINDS = [['tudo', 'Tanto faz'], ['movie', 'Filmes'], ['tv', 'Séries'], ['anime', 'Animes']]
 // Streamings mais comuns no Brasil (ids do TMDB/JustWatch)
-export const PROVIDERS = [[8, 'Netflix'], [119, 'Prime Video'], [337, 'Disney+'], [1899, 'Max'], [307, 'Globoplay'], [350, 'Apple TV+'], [531, 'Paramount+'], [283, 'Crunchyroll']]
+export { PROVIDERS } from './tmdb'
 
 export const matchUrl = (sid) => `${location.origin}${location.pathname}#/juntos/${sid}`
 const SEEN = ['assistido', 'abandonei', 'assistindo']

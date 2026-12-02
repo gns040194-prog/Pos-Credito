@@ -3,7 +3,7 @@ import { listCache } from '../scrollMemory'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { Spinner, ErrorBox } from '../components/ui'
 import QuickCard from '../components/QuickCard'
-import { searchTyped, CATEGORIES, DECADES, catLink, img } from '../tmdb'
+import { searchTyped, CATEGORIES, DECADES, PROVIDERS, catLink, img } from '../tmdb'
 
 const TYPES = [['todos', 'Todos'], ['movie', 'Filmes'], ['tv', 'Séries'], ['anime', 'Animes']]
 
@@ -13,6 +13,7 @@ export default function Search() {
   const type = params.get('tipo') || 'todos'
   const cat = params.get('cat') || ''
   const decade = params.get('decada') || ''
+  const stream = params.get('stream') || ''
   const [q, setQ] = useState(query)
   const url = useLocation().pathname + useLocation().search
   const cached = useRef(listCache.get(url))
@@ -43,7 +44,7 @@ export default function Search() {
       const got = []
       let people = null
       for (let tries = 0; tries < 5 && page < total && got.length < 12; tries++) {
-        const d = await searchTyped(query, type, page + 1, { cat, decade })
+        const d = await searchTyped(query, type, page + 1, { cat, decade, stream })
         page = d.page
         total = d.total_pages
         got.push(...d.results)
@@ -58,14 +59,14 @@ export default function Search() {
       setSt((s) => ({ ...s, loading: false, error }))
     }
     busy.current = false
-  }, [query, type, cat, decade, st.page, st.total])
+  }, [query, type, cat, decade, stream, st.page, st.total])
 
   useEffect(() => {
     busy.current = false
     if (cached.current) { cached.current = null; return } // voltou: mantém resultados
     if (query) load(true)
     else setSt({ items: [], page: 0, total: 1, loading: false, error: null })
-  }, [query, type, cat, decade]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [query, type, cat, decade, stream]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const el = sentinel.current
@@ -98,9 +99,15 @@ export default function Search() {
                 <button key={c.key} className={`chip sm ${cat === c.key ? 'on' : ''}`} onClick={() => setP({ cat: c.key })}>{c.name}</button>
               ))}
             </div>
-            <select value={decade} onChange={(e) => setP({ decada: e.target.value })} aria-label="Época">
-              {DECADES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-            </select>
+            <div className="selrow">
+              <select value={decade} onChange={(e) => setP({ decada: e.target.value })} aria-label="Época">
+                {DECADES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              </select>
+              <select value={stream} onChange={(e) => setP({ stream: e.target.value })} aria-label="Streaming">
+                <option value="">Todos os streamings</option>
+                {PROVIDERS.map(([id, n]) => <option key={id} value={id}>{n}</option>)}
+              </select>
+            </div>
           </div>
         )}
 
@@ -117,9 +124,9 @@ export default function Search() {
 
       {query && st.error && !st.items.length && <ErrorBox retry={() => load(true)}>Não foi possível buscar. Verifique sua internet.</ErrorBox>}
       {query && !st.loading && !st.error && st.page > 0 && !st.items.length && (
-        <div className="empty"><p>Nenhum resultado para “{query}”{cat || decade ? ' com esses filtros' : ''}.</p></div>
+        <div className="empty"><p>Nenhum resultado para “{query}”{cat || decade || stream ? ' com esses filtros' : ''}.</p></div>
       )}
-      {query && type === 'todos' && !cat && st.people?.length > 0 && (
+      {query && type === 'todos' && !cat && !stream && st.people?.length > 0 && (
         <section className="row">
           <h2>Pessoas</h2>
           <div className="hscroll">

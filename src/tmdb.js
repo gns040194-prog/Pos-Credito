@@ -143,8 +143,15 @@ const decadeOf = (it) => {
   return y ? (y < 1980 ? '1900' : String(Math.floor(y / 10) * 10)) : ''
 }
 
-/** Busca por tipo (todos, filmes, séries ou animes), com filtros de categoria e época aplicados no aparelho */
-export async function searchTyped(query, type, page, { cat, decade } = {}) {
+/** Streamings mais usados no Brasil (id do TMDB/JustWatch, nome) */
+export const PROVIDERS = [[8, 'Netflix'], [119, 'Prime Video'], [337, 'Disney+'], [1899, 'Max'], [307, 'Globoplay'], [350, 'Apple TV+'], [531, 'Paramount+'], [283, 'Crunchyroll']]
+
+/** Streamings (assinatura) onde o título está no Brasil; null se não deu para saber */
+export const streamsOf = (type, id) =>
+  tmdb(`/${type}/${id}/watch/providers`).then((d) => (d.results?.BR?.flatrate || []).map((p) => p.provider_id)).catch(() => null)
+
+/** Busca por tipo (todos, filmes, séries ou animes), com filtros de categoria, época e streaming aplicados no aparelho */
+export async function searchTyped(query, type, page, { cat, decade, stream } = {}) {
   const path = type === 'movie' ? '/search/movie' : type === 'tv' || type === 'anime' ? '/search/tv' : '/search/multi'
   const d = await tmdb(path, { query, page, include_adult: 'false' })
   const people = path === '/search/multi' ? d.results.filter((r) => r.media_type === 'person' && r.profile_path).slice(0, 10) : []
@@ -157,6 +164,12 @@ export async function searchTyped(query, type, page, { cat, decade } = {}) {
     .filter((r) => !c || (c.anime ? isAnime(r) : (r.genre_ids || []).includes(r.media_type === 'movie' ? c.movie : c.tv)))
     .filter((r) => !decade || decadeOf(r) === decade)
     .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
+  if (stream) {
+    // o TMDB não diz o streaming na busca: consulta só os títulos que passaram nos outros filtros (fica guardado na memória)
+    const id = Number(stream)
+    const on = await Promise.all(results.map((r) => streamsOf(r.media_type, r.id)))
+    return { results: results.filter((_, i) => on[i]?.includes(id)), people: [], page: d.page, total_pages: Math.min(d.total_pages || 1, 500) }
+  }
   return { results, people, page: d.page, total_pages: Math.min(d.total_pages || 1, 500) }
 }
 
