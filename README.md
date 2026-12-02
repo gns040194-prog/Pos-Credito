@@ -1,6 +1,6 @@
 # Pós-Crédito
 
-**App:** https://gns040194-prog.github.io/Pos-Credito/
+**App:** https://poscredito.sublu.com.br/
 
 App (PWA) para registrar filmes e séries: busca com capas, temporadas e episódios (dados do TMDB),
 status (Quero assistir / Assistindo / Assistido / Abandonei), favoritos, notas de 1 a 5, anotações,
@@ -25,12 +25,12 @@ onde assistir no Brasil e estatísticas. Funciona sem internet e sincroniza com 
 2. **SQL Editor → New query**: cole o conteúdo de `supabase/schema.sql` e clique em **Run**.
 3. **Project Settings → API**: copie a **Project URL** e a chave **anon public**.
 4. **Authentication → URL Configuration**: em *Site URL* e *Redirect URLs* coloque o endereço do app
-   (ex.: `https://gns040194-prog.github.io/Pos-Credito/`).
+   (ex.: `https://poscredito.sublu.com.br/`).
 
 ### 2b. Login com Google
 1. Google Cloud → projeto `pos-credito-app` → Google Auth Platform (modo **Testando**).
 2. **Público → Usuários de teste**: adicione o Gmail de cada pessoa (até 100).
-3. Cliente OAuth do tipo **Aplicativo da Web**: origem `https://gns040194-prog.github.io`,
+3. Cliente OAuth do tipo **Aplicativo da Web**: origem `https://poscredito.sublu.com.br`,
    redirecionamento = Callback URL do Supabase (`…/auth/v1/callback`).
 4. Supabase → Authentication → Sign In / Providers → **Google**: ative e cole Client ID e Secret.
 
