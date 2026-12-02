@@ -782,3 +782,31 @@ a.srow { color: inherit; text-decoration: none; }
 .errscreen .empty { padding-top: 18vh; }
 .errface { font-size: 52px; margin: 0 0 8px; }
 .errscreen .btnrow { display: flex; gap: 10px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+
+/* Transições entre telas (src/transitions.js). Abrir: a tela nova entra pela direita; voltar: sai pela direita;
+   abas da barra de baixo: esmaece. A barra de baixo fica parada. Quem pediu menos movimento no celular não vê animação. */
+.bottomnav { view-transition-name: barra; }
+.syncbadge { view-transition-name: sincronia; }
+::view-transition-group(barra), ::view-transition-group(sincronia) { animation: none; }
+::view-transition-old(root), ::view-transition-new(root) {
+  animation-duration: .3s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); animation-fill-mode: both; }
+:root[data-vt=forward]::view-transition-old(root), :root[data-vt=forward]::view-transition-new(root),
+:root[data-vt=back]::view-transition-old(root), :root[data-vt=back]::view-transition-new(root) { mix-blend-mode: normal; }
+:root[data-vt=forward]::view-transition-old(root) { animation-name: vt-sai-esq; }
+:root[data-vt=forward]::view-transition-new(root) { animation-name: vt-entra-dir; box-shadow: -12px 0 32px rgba(0,0,0,.45); }
+:root[data-vt=back]::view-transition-old(root) { animation-name: vt-sai-dir; z-index: 1; box-shadow: -12px 0 32px rgba(0,0,0,.45); }
+:root[data-vt=back]::view-transition-new(root) { animation-name: vt-entra-esq; }
+:root[data-vt=tab]::view-transition-old(root) { animation: vt-some .16s ease-out both; }
+:root[data-vt=tab]::view-transition-new(root) { animation: vt-sobe .24s cubic-bezier(.2, .8, .2, 1) both; }
+/* capa tocada vira a capa da página do título */
+::view-transition-group(poster) { animation-duration: .34s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+::view-transition-old(poster):only-child { animation: vt-some .12s ease-out both; }
+@keyframes vt-entra-dir { from { transform: translateX(100%); } }
+@keyframes vt-sai-esq { to { transform: translateX(-28%); filter: brightness(.55); } }
+@keyframes vt-sai-dir { to { transform: translateX(100%); } }
+@keyframes vt-entra-esq { from { transform: translateX(-28%); filter: brightness(.55); } }
+@keyframes vt-some { to { opacity: 0; } }
+@keyframes vt-sobe { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

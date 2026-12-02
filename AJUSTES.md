@@ -32,6 +32,7 @@
 - [ ] Publicar o login do Google para qualquer pessoa (logo, política de privacidade e verificação do Google).
 
 ## Feito recentemente
+- [x] **Transições de tela (02/12/2026):** abrir uma tela desliza da direita, voltar desliza ao contrário, as abas da barra de baixo esmaecem e a capa tocada "voa" até a página do título. Recurso do próprio navegador (sem biblioteca); quem usa "reduzir movimento" no celular e navegadores sem suporte trocam de tela na hora, como antes.
 - [x] **Versão nova chega sozinha (01/12/2026):** o app busca versão nova ao voltar para ele e recarrega; navegador que recusa o modo offline (dentro de WhatsApp, Instagram etc.) não vira mais aviso de erro; versão nos avisos sempre no horário de Brasília e com o código da publicação.
 - [x] **Cena pós-créditos** (faz jus ao nome!): selo "Tem cena pós-créditos" / "Sem cena" / "sem informação" (sem spoiler, sem dizer onde), pelas etiquetas do TMDB + confirmação anônima de quem viu no cinema; lembrete "Fique até o fim" no quadro dos cinemas; pílula "✦ pós-créditos" nas capas em cartaz; séries: "Costuma ter".
 - [x] Links para quem não tem conta: prévia do título (capa, sinopse, trailer, nota, quem convidou) + "Criar conta grátis"; depois do cadastro o título já entra no Quero assistir. Quem tem conta vai direto ao título com "Indicado por…".

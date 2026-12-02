@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 // Telas usadas com menos frequência carregam só quando abertas (o app abre mais rápido)
-import { HashRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { HashRouter, Route, Routes, useNavigate } from 'react-router-dom'
 import { supabase } from './supabase'
 import { isConfigured } from './config'
 import { loadUser, clearUser } from './store'
@@ -38,6 +38,7 @@ import Toaster from './components/Toast'
 import ErrorBoundary from './components/ErrorScreen'
 import ScrollArrows from './components/ScrollArrows'
 import { ScrollManager } from './scrollMemory'
+import { useShownLocation } from './transitions'
 import Onboarding, { tutorialSeen } from './components/Onboarding'
 import { getState, subscribe } from './store'
 
@@ -77,6 +78,44 @@ function useLegalHash() {
     return () => window.removeEventListener('hashchange', f)
   }, [])
   return doc
+}
+
+// Telas do app: trocam dentro da transição (deslizar/esmaecer) quando o navegador suporta
+function Pages({ user }) {
+  const shown = useShownLocation()
+  return (
+    <>
+      <ScrollManager loc={shown.loc} nav={shown.type} />
+      <ErrorBoundary resetKey={shown.loc.key}><Suspense fallback={<Spinner />}><Routes location={shown.loc}>
+        <Route path="/" element={<Home />} />
+        <Route path="/buscar" element={<Search />} />
+        <Route path="/lista" element={<MyList />} />
+        <Route path="/stats" element={<Stats />} />
+        <Route path="/perfil" element={<Profile user={user} />} />
+        <Route path="/t/:type/:id" element={<Details />} />
+        <Route path="/avisos" element={<Notifications />} />
+        <Route path="/convite/:gid" element={<Invite />} />
+        <Route path="/indicacao/:sid" element={<Recommendation />} />
+        <Route path="/explorar/:list" element={<Explore />} />
+        <Route path="/pessoa/:id" element={<Person />} />
+        <Route path="/dublador/:name" element={<Dubber />} />
+        <Route path="/importar" element={<Import />} />
+        <Route path="/lista/:id" element={<ListPage />} />
+        <Route path="/retrospectiva/:ano" element={<Retro />} />
+        <Route path="/juntos" element={<Juntos />} />
+        <Route path="/sugestoes" element={<Feedback />} />
+        <Route path="/calendario" element={<Calendar />} />
+        <Route path="/nao-curto" element={<NotLiked />} />
+        {supportVisible() && <Route path="/apoie" element={<Support />} />}
+        <Route path="/juntos/:sid" element={<Match />} />
+        <Route path="/conta" element={<Account user={user} />} />
+        <Route path="/sobre" element={<About />} />
+        <Route path="/privacidade" element={<Legal doc="privacidade" />} />
+        <Route path="/termos" element={<Legal doc="termos" />} />
+        <Route path="/t/tv/:id/temporada/:n" element={<Season />} />
+      </Routes></Suspense></ErrorBoundary>
+    </>
+  )
 }
 
 export default function App() {
@@ -138,38 +177,10 @@ export default function App() {
 
   return (
     <HashRouter>
-      <ScrollManager />
       <PendingInvite />
       <SyncBadge />
       <main>
-        <ErrorBoundary><Suspense fallback={<Spinner />}><Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/buscar" element={<Search />} />
-          <Route path="/lista" element={<MyList />} />
-          <Route path="/stats" element={<Stats />} />
-          <Route path="/perfil" element={<Profile user={session.user} />} />
-          <Route path="/t/:type/:id" element={<Details />} />
-          <Route path="/avisos" element={<Notifications />} />
-          <Route path="/convite/:gid" element={<Invite />} />
-          <Route path="/indicacao/:sid" element={<Recommendation />} />
-          <Route path="/explorar/:list" element={<Explore />} />
-          <Route path="/pessoa/:id" element={<Person />} />
-          <Route path="/dublador/:name" element={<Dubber />} />
-          <Route path="/importar" element={<Import />} />
-          <Route path="/lista/:id" element={<ListPage />} />
-          <Route path="/retrospectiva/:ano" element={<Retro />} />
-          <Route path="/juntos" element={<Juntos />} />
-          <Route path="/sugestoes" element={<Feedback />} />
-          <Route path="/calendario" element={<Calendar />} />
-          <Route path="/nao-curto" element={<NotLiked />} />
-          {supportVisible() && <Route path="/apoie" element={<Support />} />}
-          <Route path="/juntos/:sid" element={<Match />} />
-          <Route path="/conta" element={<Account user={session.user} />} />
-          <Route path="/sobre" element={<About />} />
-          <Route path="/privacidade" element={<Legal doc="privacidade" />} />
-          <Route path="/termos" element={<Legal doc="termos" />} />
-          <Route path="/t/tv/:id/temporada/:n" element={<Season />} />
-        </Routes></Suspense></ErrorBoundary>
+        <Pages user={session.user} />
       </main>
       {tutorial && <Onboarding onDone={() => setTutorial(false)} />}
       <Toaster />
