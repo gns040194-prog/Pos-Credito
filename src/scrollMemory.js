@@ -1,6 +1,5 @@
 // Lembra a posição da rolagem e as listas já carregadas, para o "voltar" continuar de onde parou
 import { useEffect, useRef } from 'react'
-import { useLocation, useNavigationType } from 'react-router-dom'
 
 const positions = new Map() // location.key -> scrollY
 const lists = new Map() // url -> estado da lista
@@ -10,9 +9,8 @@ export const listCache = {
   set: (url, st) => { if (st?.items?.length) lists.set(url, st) },
 }
 
-export function ScrollManager() {
-  const loc = useLocation()
-  const nav = useNavigationType()
+// Recebe o endereço que a tela mostra (com as transições, ele troca um instante depois do endereço real)
+export function ScrollManager({ loc, nav }) {
   const prev = useRef(loc.key)
   // Guarda a posição da tela anterior ainda durante a troca, antes de a nova página mudar a altura
   if (prev.current !== loc.key) {
