@@ -113,3 +113,4 @@
 - [x] Vale para o Brasil e só para assinatura (não conta aluguel/compra). Dados do TMDB/JustWatch, os mesmos de "Onde assistir no Brasil".
 - [x] Leve: o app só consulta o streaming de cada título quando o filtro está ligado, e guarda na memória enquanto o app está aberto. Com filtro, a fileira "Pessoas" some.
 - [x] Teste novo: `tests/e2e/busca.spec.js`.
+- [x] **Correção (03/12/2026):** o seletor só aparecia depois de digitar, então ao abrir a Busca não se via streaming nenhum. Agora a Busca abre com "Por streaming" (botões); tocar num deles mostra os mais populares dele no Brasil, com Todos/Filmes/Séries/Animes, numa consulta só ao TMDB (sem consultar título por título). Tocar de novo desliga e as Categorias voltam. Páginas de categoria continuam sem esse filtro (decisão do dono). Teste novo no mesmo arquivo.

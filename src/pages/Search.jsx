@@ -3,7 +3,7 @@ import { listCache } from '../scrollMemory'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { Spinner, ErrorBox } from '../components/ui'
 import QuickCard from '../components/QuickCard'
-import { searchTyped, CATEGORIES, DECADES, PROVIDERS, catLink, img } from '../tmdb'
+import { searchTyped, discoverStream, CATEGORIES, DECADES, PROVIDERS, catLink, img } from '../tmdb'
 
 const TYPES = [['todos', 'Todos'], ['movie', 'Filmes'], ['tv', 'Séries'], ['anime', 'Animes']]
 
@@ -15,6 +15,7 @@ export default function Search() {
   const decade = params.get('decada') || ''
   const stream = params.get('stream') || ''
   const [q, setQ] = useState(query)
+  const active = Boolean(query || stream) // tem texto ou, sem texto, um streaming escolhido
   const url = useLocation().pathname + useLocation().search
   const cached = useRef(listCache.get(url))
   const [st, setSt] = useState(() => (cached.current ? { ...cached.current, loading: false, error: null } : { items: [], people: [], page: 0, total: 1, loading: false, error: null }))
@@ -35,7 +36,7 @@ export default function Search() {
 
   // Carrega páginas até ter resultados suficientes (os filtros são aplicados no aparelho)
   const load = useCallback(async (first) => {
-    if (busy.current || !query) return
+    if (busy.current || !active) return
     busy.current = true
     setSt((s) => ({ ...(first ? { items: [], page: 0, total: 1 } : s), loading: true, error: null }))
     try {
@@ -44,7 +45,7 @@ export default function Search() {
       const got = []
       let people = null
       for (let tries = 0; tries < 5 && page < total && got.length < 12; tries++) {
-        const d = await searchTyped(query, type, page + 1, { cat, decade, stream })
+        const d = query ? await searchTyped(query, type, page + 1, { cat, decade, stream }) : await discoverStream(stream, type, page + 1)
         page = d.page
         total = d.total_pages
         got.push(...d.results)
@@ -59,12 +60,12 @@ export default function Search() {
       setSt((s) => ({ ...s, loading: false, error }))
     }
     busy.current = false
-  }, [query, type, cat, decade, stream, st.page, st.total])
+  }, [query, active, type, cat, decade, stream, st.page, st.total])
 
   useEffect(() => {
     busy.current = false
     if (cached.current) { cached.current = null; return } // voltou: mantém resultados
-    if (query) load(true)
+    if (active) load(true)
     else setSt({ items: [], page: 0, total: 1, loading: false, error: null })
   }, [query, type, cat, decade, stream]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -112,6 +113,25 @@ export default function Search() {
         )}
 
       {!query && (
+        <section className="sfilters">
+          <h2>Por streaming</h2>
+          <div className="chips wrap">
+            {PROVIDERS.map(([id, n]) => (
+              <button key={id} className={`chip sm ${stream === String(id) ? 'on' : ''}`} aria-pressed={stream === String(id)}
+                onClick={() => setP({ stream: stream === String(id) ? '' : String(id), tipo: '' })}>{n}</button>
+            ))}
+          </div>
+          {stream && (
+            <div className="chips" style={{ marginTop: 8 }}>
+              {TYPES.map(([id, l]) => (
+                <button key={id} className={`chip ${type === id ? 'on' : ''}`} onClick={() => setP({ tipo: id === 'todos' ? '' : id })}>{l}</button>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {!query && !stream && (
         <section>
           <h2>Categorias</h2>
           <div className="cats">
@@ -122,9 +142,9 @@ export default function Search() {
         </section>
       )}
 
-      {query && st.error && !st.items.length && <ErrorBox retry={() => load(true)}>Não foi possível buscar. Verifique sua internet.</ErrorBox>}
-      {query && !st.loading && !st.error && st.page > 0 && !st.items.length && (
-        <div className="empty"><p>Nenhum resultado para “{query}”{cat || decade || stream ? ' com esses filtros' : ''}.</p></div>
+      {active && st.error && !st.items.length && <ErrorBox retry={() => load(true)}>Não foi possível buscar. Verifique sua internet.</ErrorBox>}
+      {active && !st.loading && !st.error && st.page > 0 && !st.items.length && (
+        <div className="empty"><p>{query ? <>Nenhum resultado para “{query}”{cat || decade || stream ? ' com esses filtros' : ''}.</> : 'Nada encontrado nesse streaming agora.'}</p></div>
       )}
       {query && type === 'todos' && !cat && !stream && st.people?.length > 0 && (
         <section className="row">

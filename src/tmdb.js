@@ -150,6 +150,19 @@ export const PROVIDERS = [[8, 'Netflix'], [119, 'Prime Video'], [337, 'Disney+']
 export const streamsOf = (type, id) =>
   tmdb(`/${type}/${id}/watch/providers`).then((d) => (d.results?.BR?.flatrate || []).map((p) => p.provider_id)).catch(() => null)
 
+/** Sem texto na busca: títulos mais populares de um streaming no Brasil (só assinatura), numa consulta por tipo */
+export async function discoverStream(stream, type, page) {
+  const base = { page, include_adult: 'false', sort_by: 'popularity.desc', watch_region: 'BR', with_watch_providers: String(stream), with_watch_monetization_types: 'flatrate' }
+  const get = (mt, extra = {}) => tmdb(`/discover/${mt}`, { ...base, ...extra }).then((d) => ({ ...d, results: d.results.map((r) => ({ ...r, media_type: mt })) }))
+  const parts = type === 'movie' ? [get('movie')]
+    : type === 'tv' ? [get('tv')]
+    : type === 'anime' ? [get('tv', { with_genres: '16', with_original_language: 'ja' })]
+    : [get('movie'), get('tv')]
+  const ds = await Promise.all(parts)
+  const results = ds.flatMap((d) => d.results).sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
+  return { results, people: [], page, total_pages: Math.min(Math.max(...ds.map((d) => d.total_pages || 1)), 500) }
+}
+
 /** Busca por tipo (todos, filmes, séries ou animes), com filtros de categoria, época e streaming aplicados no aparelho */
 export async function searchTyped(query, type, page, { cat, decade, stream } = {}) {
   const path = type === 'movie' ? '/search/movie' : type === 'tv' || type === 'anime' ? '/search/tv' : '/search/multi'
