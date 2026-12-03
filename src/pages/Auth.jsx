@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 import { SUPABASE_ANON_KEY } from '../config'
 import { countLoginView } from '../visits'
+import InstallBanner from '../components/InstallBanner'
 
 const MSG = {
   'Invalid login credentials': 'E-mail ou senha incorretos.',
@@ -65,6 +66,7 @@ export default function Auth({ recovery, start, onBack }) {
   return (
     <div className="auth">
       {onBack && <button className="link authback" onClick={onBack}>← Voltar ao convite</button>}
+      {!recovery && <InstallBanner />}
       <img src="./icon.svg" alt="" width="72" height="72" />
       <h1>Pós-Crédito</h1>
       <p className="muted">Seus filmes e séries, episódio por episódio.</p>

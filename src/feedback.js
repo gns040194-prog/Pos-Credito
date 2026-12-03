@@ -1,9 +1,9 @@
 // Sugestões, satisfação e o "sinal de uso" diário (sem detalhes) para o painel da Sublu.
 import { supabase } from './supabase'
 import { myId, getSetting, setSetting, accountDays } from './store'
+import { installed } from './install'
 
 const today = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10)
-const installed = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true } catch { return false } }
 const platform = () => { const u = navigator.userAgent; return /android/i.test(u) ? 'android' : /iphone|ipad|ipod/i.test(u) ? 'ios' : 'desktop' }
 export const deviceText = () => `${{ android: 'Android', ios: 'iPhone/iPad', desktop: 'Computador' }[platform()]} · ${installed() ? 'app instalado' : 'navegador'}`
 
