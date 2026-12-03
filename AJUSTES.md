@@ -114,3 +114,8 @@
 - [x] Leve: o app só consulta o streaming de cada título quando o filtro está ligado, e guarda na memória enquanto o app está aberto. Com filtro, a fileira "Pessoas" some.
 - [x] Teste novo: `tests/e2e/busca.spec.js`.
 - [x] **Correção (03/12/2026):** o seletor só aparecia depois de digitar, então ao abrir a Busca não se via streaming nenhum. Agora a Busca abre com "Por streaming" (botões); tocar num deles mostra os mais populares dele no Brasil, com Todos/Filmes/Séries/Animes, numa consulta só ao TMDB (sem consultar título por título). Tocar de novo desliga e as Categorias voltam. Páginas de categoria continuam sem esse filtro (decisão do dono). Teste novo no mesmo arquivo.
+
+## Contador da tela de login (03/12/2026)
+- [x] Cada abertura da tela de entrar/criar conta soma 1 no total do dia (tabela `login_views`). Não guarda quem abriu: sem IP, sem e-mail, sem identificador. Recarregar na mesma aba não conta de novo; quem já está logado e a troca de senha não contam. Se o servidor falhar, a tela de login segue normal. Política de privacidade atualizada.
+- [x] Teste novo: `tests/e2e/visitas.spec.js`.
+- [ ] **Você:** rodar `supabase/visitas-login.sql`. Ver os números: SQL Editor → `select day, n from login_views order by day desc;` (no painel: função `admin_login_views()`, aberturas e contas novas por dia, só para admin).

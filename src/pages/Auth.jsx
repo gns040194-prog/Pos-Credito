@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 import { SUPABASE_ANON_KEY } from '../config'
+import { countLoginView } from '../visits'
 
 const MSG = {
   'Invalid login credentials': 'E-mail ou senha incorretos.',
@@ -17,6 +18,9 @@ export default function Auth({ recovery, start, onBack }) {
   const [pass, setPass] = useState('')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState(null)
+
+  // Conta a abertura da tela de login (só o total do dia, sem saber quem é). Troca de senha não conta.
+  useEffect(() => { if (!recovery) countLoginView() }, [recovery])
 
   async function submit(e) {
     e.preventDefault()
