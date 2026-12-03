@@ -6,10 +6,12 @@ import App from './App.jsx'
 import ErrorBoundary from './components/ErrorScreen'
 import { installErrorHandlers } from './errors'
 import { startOffline } from './sw'
+import { listenInstall } from './install'
 
 tidy()
 installErrorHandlers()
 startOffline()
+listenInstall()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

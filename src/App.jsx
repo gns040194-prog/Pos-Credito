@@ -37,6 +37,7 @@ const PublicInvite = lazy(() => import('./pages/PublicInvite'))
 import Toaster from './components/Toast'
 import ErrorBoundary from './components/ErrorScreen'
 import ScrollArrows from './components/ScrollArrows'
+import InstallBanner from './components/InstallBanner'
 import { ScrollManager } from './scrollMemory'
 import { useShownLocation } from './transitions'
 import Onboarding, { tutorialSeen } from './components/Onboarding'
@@ -182,7 +183,7 @@ export default function App() {
       <main>
         <Pages user={session.user} />
       </main>
-      {tutorial && <Onboarding onDone={() => setTutorial(false)} />}
+      {tutorial ? <Onboarding onDone={() => setTutorial(false)} /> : <InstallBanner floating />}
       <Toaster />
       <ScrollArrows />
       <BottomNav />
