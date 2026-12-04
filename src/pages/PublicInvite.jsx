@@ -3,20 +3,31 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 import { details, img, yearOf, brRelease, trailerOf, GENRES } from '../tmdb'
+import { PROMO_FLAG, promoType } from '../divulga'
 
 const KIND_TEXT = {
   indicacao: (p, isTv) => <>🍿 <b>{p.from_name}</b> te indicou {isTv ? 'esta série' : 'este filme'}</>,
   convite: (p) => <>👥 <b>{p.from_name}</b> quer assistir junto com você</>,
+  // link de divulgação: sem o nome de ninguém e sem bolha
+  divulga: () => <>🍿 Indicação do <b>Pós-Crédito</b></>,
 }
 
 export default function PublicInvite({ kind, id, onAuth }) {
   const [p, setP] = useState(undefined) // dados do convite
   const [d, setD] = useState(null) // detalhes do título
   useEffect(() => {
+    if (kind === 'divulga') {
+      // não pergunta nada ao servidor: o título vem do endereço (filme/123) e os dados, do TMDB
+      try { localStorage.setItem(PROMO_FLAG, '1') } catch { /* ignora */ }
+      const [tipo, tmdb] = id.split('/')
+      const media = promoType(tipo)
+      details(media, tmdb).then((x) => { setD(x); setP({ media_type: media, tmdb_id: Number(tmdb), title: x.title || x.name, poster_path: x.poster_path }) }, () => setP(null))
+      return
+    }
     try { sessionStorage.setItem('poscredito:veioDoConvite', kind) } catch { /* ignora */ }
     supabase.rpc('invite_preview', { p_kind: kind, p_id: id }).then(({ data, error }) => setP(error ? null : data))
   }, [kind, id])
-  useEffect(() => { if (p?.tmdb_id) details(p.media_type, p.tmdb_id).then(setD, () => {}) }, [p])
+  useEffect(() => { if (p?.tmdb_id && kind !== 'divulga') details(p.media_type, p.tmdb_id).then(setD, () => {}) }, [p, kind])
 
   const cta = (
     <section className="pi-cta">
@@ -35,7 +46,7 @@ export default function PublicInvite({ kind, id, onAuth }) {
   )
 
   if (p === undefined) return <div className="pi"><div className="spinner" /></div>
-  if (!p) return <div className="pi"><div className="pi-body"><p className="pi-from">Este convite não existe mais. 😕</p>{cta}{foot}</div></div>
+  if (!p) return <div className="pi"><div className="pi-body"><p className="pi-from">{kind === 'divulga' ? 'Não foi possível abrir este título agora. 😕' : 'Este convite não existe mais. 😕'}</p>{cta}{foot}</div></div>
 
   if (kind === 'juntos') {
     return (

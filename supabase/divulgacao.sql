@@ -1,0 +1,8 @@
+-- Link de divulgação (04/12/2026). Cole no Supabase: SQL Editor > New query > Run.
+-- Sem tabela nova: a conta criada a partir de um link de divulgação ganha só a marca "origem: divulgacao" nos dados internos dela (app_metadata, que a pessoa não consegue mudar). Só conta conta criada nas últimas 24 h, uma vez. O painel mostra só totais (LGPD); "voltaram" só aparece com 3 ou mais contas.
+create or replace function public.count_promo_signup() returns void language sql security definer set search_path = public as $$ update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"origem": "divulgacao"}'::jsonb where id = auth.uid() and created_at > now() - interval '1 day' and not (coalesce(raw_app_meta_data, '{}'::jsonb) ? 'origem') $$;
+revoke all on function public.count_promo_signup() from public, anon;
+grant execute on function public.count_promo_signup() to authenticated;
+create or replace function public.admin_promo_signups() returns json language plpgsql stable security definer set search_path = public as $$ declare r json; begin if not is_admin() then raise exception 'sem acesso'; end if; select json_build_object('total', count(*), 'mes', count(*) filter (where u.created_at > now() - interval '30 days'), 'semana', count(*) filter (where u.created_at > now() - interval '7 days'), 'voltaram', case when count(*) >= 3 then count(*) filter (where (select count(*) from user_days d where d.user_id = u.id) >= 2) end) into r from auth.users u where u.raw_app_meta_data ->> 'origem' = 'divulgacao'; return r; end $$;
+revoke all on function public.admin_promo_signups() from public, anon;
+grant execute on function public.admin_promo_signups() to authenticated;
