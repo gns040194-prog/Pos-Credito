@@ -124,6 +124,7 @@ export default function Details() {
           </div>
         </div>
       </div>
+      {indicado?.divulgacao && <p className="indicado">🍿 Indicação do <b>Pós-Crédito</b>{indicado.salvo ? ' · já está no seu Quero assistir' : ''}</p>}
       {indicado?.indicadoPor && <p className="indicado">🍿 Indicado por <b>{indicado.indicadoPor}</b>{indicado.salvo ? ' · já está no seu Quero assistir' : ''}</p>}
       <div className="dhead">
         <Poster path={info.poster_path} alt={info.title} />

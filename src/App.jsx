@@ -34,6 +34,7 @@ const Account = lazy(() => import('./pages/Account'))
 const About = lazy(() => import('./pages/About'))
 const Legal = lazy(() => import('./pages/Legal'))
 const PublicInvite = lazy(() => import('./pages/PublicInvite'))
+const Divulga = lazy(() => import('./pages/Divulga'))
 import Toaster from './components/Toast'
 import ErrorBoundary from './components/ErrorScreen'
 import ScrollArrows from './components/ScrollArrows'
@@ -45,7 +46,9 @@ import { getState, subscribe } from './store'
 
 // Guarda o convite aberto antes do login (o login com Google perde o # do endereço)
 const INV = 'poscredito:convite'
-const m = location.hash.match(/#\/(convite|indicacao|juntos)\/([0-9a-f-]{36})/i)
+// (o link de divulgação é #/divulga/filme/123 ou #/divulga/serie/123: sem id de ninguém)
+const DIVULGA = /^#\/(divulga)\/((?:filme|serie)\/\d+)/i
+const m = location.hash.match(/#\/(convite|indicacao|juntos)\/([0-9a-f-]{36})/i) || location.hash.match(DIVULGA)
 if (m) try { localStorage.setItem(INV, `${m[1]}/${m[2]}`) } catch { /* ignora */ }
 
 function PendingInvite() {
@@ -60,7 +63,7 @@ function PendingInvite() {
 
 
 function useInviteHash() {
-  const get = () => { const m = location.hash.match(/^#\/(indicacao|convite|juntos)\/([0-9a-f-]{36})/i); return m ? { kind: m[1], id: m[2] } : null }
+  const get = () => { const m = location.hash.match(/^#\/(indicacao|convite|juntos)\/([0-9a-f-]{36})/i) || location.hash.match(DIVULGA); return m ? { kind: m[1].toLowerCase(), id: m[2] } : null }
   const [inv, setInv] = useState(get)
   useEffect(() => {
     const f = () => setInv(get())
@@ -97,6 +100,7 @@ function Pages({ user }) {
         <Route path="/avisos" element={<Notifications />} />
         <Route path="/convite/:gid" element={<Invite />} />
         <Route path="/indicacao/:sid" element={<Recommendation />} />
+        <Route path="/divulga/:tipo/:id" element={<Divulga />} />
         <Route path="/explorar/:list" element={<Explore />} />
         <Route path="/pessoa/:id" element={<Person />} />
         <Route path="/dublador/:name" element={<Dubber />} />
