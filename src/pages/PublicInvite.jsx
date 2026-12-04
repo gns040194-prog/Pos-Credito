@@ -4,6 +4,22 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 import { details, img, yearOf, brRelease, trailerOf, GENRES } from '../tmdb'
 import { PROMO_FLAG, promoType } from '../divulga'
+import { maybeInTheaters } from '../cinemas'
+import { ribbonDate, todayBR } from '../releases'
+
+/** Onde assistir no Brasil, resumido para a prévia: streaming (ou alugar/comprar) e só "Nos cinemas", sem dizer qual */
+function whereToWatch(d, isTv) {
+  const prov = d?.['watch/providers']?.results?.BR || {}
+  const seen = new Set()
+  const list = (prov.flatrate || [...(prov.rent || []), ...(prov.buy || [])]).filter((x) => !seen.has(x.provider_id) && seen.add(x.provider_id)).slice(0, 8)
+  let cine = null
+  if (!isTv && d && maybeInTheaters(d)) {
+    const date = brRelease(d).date || d.release_date
+    cine = date && date > todayBR() ? `Nos cinemas a partir de ${ribbonDate(date)}` : 'Nos cinemas'
+  }
+  if (!list.length && !cine) return null
+  return { cine, list, label: prov.flatrate ? 'No streaming' : 'Para alugar ou comprar' }
+}
 
 const KIND_TEXT = {
   indicacao: (p, isTv) => <>🍿 <b>{p.from_name}</b> te indicou {isTv ? 'esta série' : 'este filme'}</>,
@@ -65,6 +81,8 @@ export default function PublicInvite({ kind, id, onAuth }) {
   const title = d?.title || d?.name || p.title
   const { cert } = d && !isTv ? brRelease(d) : { cert: null }
   const trailer = d && !isTv ? trailerOf(d) : null
+  // onde assistir: só no link de divulgação (pedido do dono do app)
+  const where = kind === 'divulga' ? whereToWatch(d, isTv) : null
   const meta = d ? [yearOf(d), isTv ? (d.number_of_seasons ? `${d.number_of_seasons} temporada${d.number_of_seasons > 1 ? 's' : ''}` : null) : d.runtime ? `${Math.floor(d.runtime / 60)}h${String(d.runtime % 60).padStart(2, '0')}` : null].filter(Boolean).join(' · ') : ''
   return (
     <div className="pi">
@@ -84,6 +102,19 @@ export default function PublicInvite({ kind, id, onAuth }) {
           </div>
         </div>
         {trailer && <a className="btn wide trailer" href={trailer} target="_blank" rel="noreferrer">▶ Ver trailer</a>}
+        {where && (
+          <section className="pi-where">
+            <b>Onde assistir</b>
+            {where.cine && <p className="pi-cine">🎬 {where.cine}</p>}
+            {where.list.length > 0 && (
+              <div className="prov">
+                <span className="muted sm">{where.label}</span>
+                <div className="provlogos">{where.list.map((x) => <img key={x.provider_id} src={img(x.logo_path, 'w92')} alt={x.provider_name} title={x.provider_name} />)}</div>
+              </div>
+            )}
+            <p className="muted xs">Dados de disponibilidade: JustWatch</p>
+          </section>
+        )}
         {d?.overview && <p className="pi-syn">{d.overview}</p>}
         {cta}{foot}
       </div>
