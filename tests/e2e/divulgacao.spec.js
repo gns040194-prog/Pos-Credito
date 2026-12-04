@@ -1,7 +1,7 @@
 // Link de divulgação: prévia sem o nome de ninguém ("Indicação do Pós-Crédito"), ninguém entra na bolha de ninguém,
 // conta nova vinda dele é contada uma vez (só o total, no painel) e só o admin vê a opção para gerar o link.
 import { test, expect } from '@playwright/test'
-import { mockApp, login } from './helpers'
+import { mockApp, login, day } from './helpers'
 
 const ORIGEM = { id: 27205, title: 'A Origem', release_date: '2010-07-16', runtime: 148, poster_path: '/p.svg', genres: [], overview: 'Um ladrão de sonhos.', credits: { cast: [], crew: [] }, release_dates: { results: [] }, videos: { results: [] } }
 const SERIE = { id: 1399, name: 'A Série', first_air_date: '2011-04-17', number_of_seasons: 2, poster_path: '/p.svg', genres: [], overview: 'Uma série.', credits: { cast: [], crew: [] }, seasons: [] }
@@ -73,4 +73,28 @@ test('quem não é admin não vê a opção de divulgação', async ({ page }) =
   await page.getByRole('button', { name: 'Compartilhar' }).click()
   await expect(page.getByRole('button', { name: /Indicar para alguém/ })).toBeVisible()
   await expect(page.getByRole('button', { name: /Link de divulgação/ })).toHaveCount(0)
+})
+
+test('prévia do link mostra onde assistir: só "Nos cinemas" (sem dizer qual cinema) e os streamings', async ({ page }) => {
+  const NO_CINEMA = { ...ORIGEM, release_dates: { results: [{ iso_3166_1: 'BR', release_dates: [{ type: 3, release_date: `${day(-10)}T00:00:00.000Z` }] }] } }
+  const NO_STREAMING = { ...SERIE, 'watch/providers': { results: { BR: { flatrate: [{ provider_id: 8, provider_name: 'Netflix', logo_path: '/n.svg' }, { provider_id: 8, provider_name: 'Netflix', logo_path: '/n.svg' }] } } } }
+  const cinemaCalls = []
+  page.on('request', (r) => /functions\/v1\/cinemas|ingresso/.test(r.url()) && cinemaCalls.push(r.url()))
+  const { errors } = await mockApp(page, { tmdb: (p) => (p === '/movie/27205' ? NO_CINEMA : p === '/tv/1399' ? NO_STREAMING : undefined) })
+  await page.goto('/#/divulga/filme/27205')
+  await expect(page.locator('.pi-cine')).toHaveText('🎬 Nos cinemas')
+  await expect(page.locator('.pi-where img')).toHaveCount(0)
+  expect(cinemaCalls).toEqual([]) // não procura sala nem horário
+  await page.goto('/#/divulga/serie/1399')
+  await expect(page.locator('.pi-where')).toContainText('No streaming')
+  await expect(page.locator('.pi-where img[alt="Netflix"]')).toHaveCount(1) // repetido aparece uma vez
+  await expect(page.locator('.pi-cine')).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
+test('sem onde assistir conhecido, a prévia não mostra o bloco', async ({ page }) => {
+  await mockApp(page, { tmdb })
+  await page.goto('/#/divulga/filme/27205')
+  await expect(page.locator('.pi-title')).toContainText('A Origem')
+  await expect(page.locator('.pi-where')).toHaveCount(0)
 })
