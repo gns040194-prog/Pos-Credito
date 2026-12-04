@@ -9,6 +9,7 @@
 - [ ] Próximo: APK.
 
 ## Para fazer
+- [ ] **Contador do tutorial:** rodar `supabase/tutorial-contador.sql` no Supabase (SQL Editor). Sem ele o app funciona normal, só não conta.
 - [ ] **Opcional:** rodar `supabase/uso-diario-leitura.sql` para aparelhos ainda na versão antiga contarem no painel (testar num aparelho antigo).
 - [ ] **"Apoie o desenvolvimento" (pronto, DESLIGADO):** aguardar resposta do TMDB (e-mail formal enviado em 29/11/2026 para sales@themoviedb.org, assinado "Guilherme Nogueira, Owner, Sublu"). Se liberarem: em `src/config.js` → `SUPPORT.enabled: true` + `pixKey` (+ nome e cidade do recebedor). No app da Play Store fica escondido até confirmar as regras de pagamento do Google.
 - [ ] **Painel:** falta adicionar `https://sublu.com.br/painel/**` nas Redirect URLs e reenviar a função `push` (script e chave já feitos).
@@ -32,6 +33,7 @@
 - [ ] Publicar o login do Google para qualquer pessoa (logo, política de privacidade e verificação do Google).
 
 ## Feito recentemente
+- [x] **Primeiro uso mais curto (04/12/2026, exceção ao congelamento):** as 2 primeiras contas de fora entraram e não marcaram nada; o primeiro título só aparecia na 8ª tela do tutorial. Agora o tutorial abre direto em "Já viu algum destes?" (Pular leva ao Início); apelido e categorias vêm depois, opcionais; os 4 textos de apresentação saíram. No Início, quem tem menos de 3 títulos vê "Marque 3 que você já viu" (com ×). Contador anônimo por tela do tutorial (só o total do dia) em `supabase/tutorial-contador.sql`, consulta do admin: `admin_onboarding_steps()`.
 - [x] **Aviso de instalar o app (03/12/2026, exceção ao congelamento):** na tela de entrada (e, para quem já entrou pelo navegador, acima da barra de baixo) aparece "Instale o Pós-Crédito". Android/Chrome: botão **Instalar** abre a mesma janela do menu "Instalar e criar atalho" (só aparece quando o navegador oferece). iPhone: balão com o caminho Compartilhar → "Adicionar à Tela de Início". Some para quem já instalou; o × (ou recusar na janela) esconde por 30 dias.
 - [x] **Transições de tela (02/12/2026):** abrir uma tela desliza da direita, voltar desliza ao contrário, as abas da barra de baixo esmaecem e a capa tocada "voa" até a página do título. Recurso do próprio navegador (sem biblioteca); quem usa "reduzir movimento" no celular e navegadores sem suporte trocam de tela na hora, como antes.
 - [x] **Versão nova chega sozinha (01/12/2026):** o app busca versão nova ao voltar para ele e recarrega; navegador que recusa o modo offline (dentro de WhatsApp, Instagram etc.) não vira mais aviso de erro; versão nos avisos sempre no horário de Brasília e com o código da publicação.
