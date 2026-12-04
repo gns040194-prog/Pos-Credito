@@ -149,10 +149,14 @@ export default function Home() {
 
 /** Conta quase vazia: um empurrão discreto para marcar os 3 primeiros. Some ao chegar em 3 ou no ×. */
 function StartCard({ n }) {
-  const key = `poscredito:comece:${myId()}`
+  const uid = myId()
+  const key = `poscredito:comece:${uid}`
   const synced = useStore((s) => !!s.lastSync) // espera a lista chegar do servidor (não pisca para quem já tem títulos)
-  const [closed, setClosed] = useState(() => { try { return !!localStorage.getItem(key) } catch { return false } })
-  if (!synced || closed || n >= 3) return null
+  const [closed, setClosed] = useState(false)
+  // lê o × a cada desenho: na abertura do app a conta pode ainda não estar carregada
+  let seen = closed
+  try { seen = seen || !!localStorage.getItem(key) } catch { /* ignora */ }
+  if (!uid || !synced || seen || n >= 3) return null
   const close = () => { try { localStorage.setItem(key, '1') } catch { /* ignora */ } setClosed(true) }
   return (
     <div className="retrocard eventcard startcard">
