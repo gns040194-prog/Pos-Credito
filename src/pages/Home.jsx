@@ -135,6 +135,7 @@ export default function Home() {
         </Link>
         <Link to="/perfil" className="me" aria-label="Perfil e seus números"><Avatar id={myId() || ''} name={myName} size={40} /></Link>
       </header>
+      <StartCard n={nTitles} />
       <RetroCard titles={titles} episodes={episodes} />
       <SatisfactionCard />
       <EventBlock items={fresh(cn.data?.results, 'movie')} loading={cn.loading} offline={offline} />
@@ -142,6 +143,27 @@ export default function Home() {
       {offline && <div className="empty"><p>Sem conexão. Sua lista continua disponível em “Minha lista”.</p></div>}
       <button className="btn wide ghost custom" onClick={() => setEditing(true)}>⚙️ Personalizar início</button>
       {editing && <HomeCustomizer prefs={prefs} onChange={(p) => { setPrefs(p); savePrefs(p) }} onClose={() => setEditing(false)} />}
+    </div>
+  )
+}
+
+/** Conta quase vazia: um empurrão discreto para marcar os 3 primeiros. Some ao chegar em 3 ou no ×. */
+function StartCard({ n }) {
+  const key = `poscredito:comece:${myId()}`
+  const synced = useStore((s) => !!s.lastSync) // espera a lista chegar do servidor (não pisca para quem já tem títulos)
+  const [closed, setClosed] = useState(() => { try { return !!localStorage.getItem(key) } catch { return false } })
+  if (!synced || closed || n >= 3) return null
+  const close = () => { try { localStorage.setItem(key, '1') } catch { /* ignora */ } setClosed(true) }
+  return (
+    <div className="retrocard eventcard startcard">
+      <div className="evinner">
+        <span aria-hidden="true">🍿</span>
+        <span className="grow">
+          <strong>Marque 3 que você já viu</strong>
+          <span className="muted xs">{n ? `${n} de 3 · ` : ''}Toque no ✓ das capas abaixo. É com eles que montamos suas sugestões.</span>
+        </span>
+      </div>
+      <button className="x" aria-label="Dispensar" onClick={close}>×</button>
     </div>
   )
 }
