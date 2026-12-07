@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 // Telas usadas com menos frequência carregam só quando abertas (o app abre mais rápido)
-import { HashRouter, Route, Routes, useNavigate } from 'react-router-dom'
+import { HashRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { supabase } from './supabase'
 import { isConfigured, VISITOR_MODE } from './config'
 import { loadUser, clearUser, updateTitle, myId } from './store'
@@ -86,14 +86,10 @@ function PendingGuest() {
   return null
 }
 
-// Endereços que quem está sem conta pode abrir direto (link de título, busca, pessoa…)
-const PUBLIC_HASH = /^#\/(t\/|buscar|explorar\/|pessoa\/|dublador\/|sobre)/
-const VISIT = 'poscredito:visitando'
-const startsVisiting = () => {
-  if (!VISITOR_MODE) return false
-  try { if (sessionStorage.getItem(VISIT)) return true } catch { /* ignora */ }
-  return PUBLIC_HASH.test(location.hash)
-}
+// Sem conta, o app abre direto no Início (modo visitante). A tela de entrada fica no botão "Entrar"
+// e no endereço #/entrar (para quem já tem conta ir direto ao login).
+const LOGIN_HASH = /^#\/entrar\b/
+const startsVisiting = () => VISITOR_MODE && !LOGIN_HASH.test(location.hash)
 
 function useInviteHash() {
   const get = () => { const m = location.hash.match(/^#\/(indicacao|convite|juntos)\/([0-9a-f-]{36})/i) || location.hash.match(DIVULGA); return m ? { kind: m[1].toLowerCase(), id: m[2] } : null }
@@ -153,6 +149,7 @@ function Pages({ user, guest }) {
         <Route path="/privacidade" element={<Legal doc="privacidade" />} />
         <Route path="/termos" element={<Legal doc="termos" />} />
         <Route path="/t/tv/:id/temporada/:n" element={<Season />} />
+        <Route path="/entrar" element={<Navigate to="/" replace />} />
       </Routes></Suspense></ErrorBoundary>
     </>
   )
@@ -179,14 +176,13 @@ export default function App() {
   const [authMode, setAuthMode] = useState(null)
   const uid = session?.user?.id
   // Modo visitante: olhar o app sem conta (some ao entrar; volta pelo "Continuar sem conta")
-  const [visiting, setVisitingRaw] = useState(startsVisiting)
+  const [visiting, setVisiting] = useState(startsVisiting)
   const [fromGuest, setFromGuest] = useState(false)
-  const setVisiting = (v) => { setVisitingRaw(v); try { if (v) sessionStorage.setItem(VISIT, '1'); else sessionStorage.removeItem(VISIT) } catch { /* ignora */ } }
   const guest = VISITOR_MODE && session === null && visiting && !recovery
   setGuestFlag(guest)
   useEffect(() => { if (guest) countVisit() }, [guest])
   // entrou na conta: ao sair dela depois, volta para a tela de entrada (não para o modo visitante)
-  useEffect(() => { if (uid) { setVisitingRaw(false); setFromGuest(false); try { sessionStorage.removeItem(VISIT) } catch { /* ignora */ } } }, [uid])
+  useEffect(() => { if (uid) { setVisiting(false); setFromGuest(false) } }, [uid])
   useEffect(() => {
     const go = (e) => { setVisiting(false); setFromGuest(true); setAuthMode(e.detail?.mode || 'criar'); window.scrollTo(0, 0) }
     window.addEventListener(GO_AUTH, go)
@@ -238,7 +234,7 @@ export default function App() {
         <BottomNav />
       </HashRouter>
     )
-    const backToGuest = VISITOR_MODE && !recovery && !invite ? () => { setAuthMode(null); setVisiting(true) } : null
+    const backToGuest = VISITOR_MODE && !recovery && !invite ? () => { if (LOGIN_HASH.test(location.hash)) location.hash = '#/'; setAuthMode(null); setVisiting(true) } : null
     return <Auth recovery={recovery} start={authMode} key={authMode || 'entrar'}
       onBack={invite ? () => setAuthMode(null) : fromGuest ? backToGuest : null} backLabel={invite ? '← Voltar ao convite' : '← Continuar sem conta'}
       onVisit={!fromGuest ? backToGuest : null} />

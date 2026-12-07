@@ -842,3 +842,5 @@ a.srow { color: inherit; text-decoration: none; }
 .visitbtn { margin-top: 14px; }
 .auth .visitbtn { max-width: 360px; }
 .scenetell { display: block; margin: 2px 0 6px; padding: 0; text-align: left; }
+/* Início sem conta: barra de busca logo abaixo do topo */
+.homesearch { margin: 0 0 6px; }
