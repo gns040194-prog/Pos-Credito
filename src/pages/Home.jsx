@@ -145,6 +145,7 @@ export default function Home() {
           </>
         )}
       </header>
+      {guest && <GuestSearch />}
       {!guest && <StartCard n={nTitles} />}
       {!guest && <RetroCard titles={titles} episodes={episodes} />}
       {!guest && <SatisfactionCard />}
@@ -236,5 +237,22 @@ function EventBlock({ items, loading, offline }) {
       {ev.url ? <a href={ev.url} target="_blank" rel="noopener">{inner}</a> : <div className="evinner">{inner}</div>}
       <button className="x" aria-label="Dispensar" onClick={() => close('card')}>×</button>
     </div>
+  )
+}
+
+// Sem conta: barra de busca no topo do Início (leva para a Busca com o que a pessoa digitou)
+function GuestSearch() {
+  const nav = useNavigate()
+  const [q, setQ] = useState('')
+  const go = (e) => {
+    e.preventDefault()
+    const v = q.trim()
+    nav(v ? `/buscar?q=${encodeURIComponent(v)}` : '/buscar')
+  }
+  return (
+    <form className="homesearch" role="search" onSubmit={go}>
+      <input className="searchbox" type="search" placeholder="Buscar filme, série ou anime…" value={q}
+        onChange={(e) => setQ(e.target.value)} enterKeyHint="search" aria-label="Buscar filme, série ou anime" />
+    </form>
   )
 }

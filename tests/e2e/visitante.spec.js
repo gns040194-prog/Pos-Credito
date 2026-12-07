@@ -12,10 +12,10 @@ const AUTH = { access_token: 'a', refresh_token: 'r', token_type: 'bearer', expi
 const rpc = (calls, name) => calls.rpc.filter((c) => c.name === name)
 const enterAs = (page) => page.evaluate((a) => { localStorage.setItem('sb-fake-auth-token', JSON.stringify(a)); localStorage.setItem('poscredito:tutorial:u1', '1') }, AUTH)
 
-test('a tela de entrada tem "Dar uma olhada sem conta", que abre o Início sem as partes pessoais e conta 1 visita', async ({ page }) => {
+test('sem conta, o app abre direto no Início, sem as partes pessoais, e conta 1 visita', async ({ page }) => {
   const { calls, errors } = await mockApp(page, { tmdb })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Dar uma olhada sem conta' }).click()
+  await expect(page.locator('.authform')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeVisible()
   await expect(page.locator('.bottomnav')).toBeVisible()
   await expect(page.getByText('Personalizar início')).toHaveCount(0)
@@ -73,7 +73,6 @@ test('quem cria a conta pelo pedido volta ao título, que já entra no Quero ass
 test('"Continuar sem conta" volta a olhar; Juntos e Minha lista mostram o convite para criar conta', async ({ page }) => {
   const { errors } = await mockApp(page, { tmdb })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Dar uma olhada sem conta' }).click()
   await page.getByRole('button', { name: 'Entrar', exact: true }).click()
   await expect(page.locator('.authform h2')).toHaveText('Entrar')
   await page.getByRole('button', { name: '← Continuar sem conta' }).click()
@@ -113,5 +112,27 @@ test('cena pós-créditos sem informação: sem conta o botão de avisar pede a 
   await expect.poll(() => votes.length).toBe(1)
   expect(votes[0]).toMatchObject({ media_type: 'movie', tmdb_id: 27205, has_scene: true, scenes: 1 })
   await expect(page.locator('.scene')).toContainText('seu aviso já conta')
+  expect(errors).toEqual([])
+})
+
+test('a barra de busca do Início leva para a Busca com o que a pessoa digitou', async ({ page }) => {
+  const { errors } = await mockApp(page, { tmdb })
+  await page.goto('/')
+  const box = page.getByRole('searchbox', { name: 'Buscar filme, série ou anime' })
+  await expect(box).toBeVisible()
+  await box.fill('A Origem')
+  await box.press('Enter')
+  await expect(page).toHaveURL(/#\/buscar\?q=A(\+|%20)Origem$/)
+  await expect(page.locator('.page .searchbox').first()).toHaveValue('A Origem')
+  expect(errors).toEqual([])
+})
+
+test('#/entrar abre a tela de entrada, com o botão para olhar sem conta', async ({ page }) => {
+  const { errors } = await mockApp(page, { tmdb })
+  await page.goto('/#/entrar')
+  await expect(page.locator('.authform h2')).toHaveText('Entrar')
+  await page.getByRole('button', { name: 'Dar uma olhada sem conta' }).click()
+  await expect(page.getByRole('searchbox', { name: 'Buscar filme, série ou anime' })).toBeVisible()
+  await expect(page).not.toHaveURL(/entrar/)
   expect(errors).toEqual([])
 })

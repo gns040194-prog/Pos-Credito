@@ -16,7 +16,7 @@ const steps = (calls) => calls.rpc.filter((c) => c.name === 'count_onboarding_st
 
 // Conta nova: entra logada, sem o tutorial visto
 async function newAccount(page) {
-  await page.goto('/')
+  await page.goto('/#/entrar')
   await page.evaluate((a) => localStorage.setItem('sb-fake-auth-token', JSON.stringify(a)), fakeAuth)
   await page.reload()
 }

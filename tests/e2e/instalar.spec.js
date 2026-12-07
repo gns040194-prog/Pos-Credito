@@ -16,7 +16,7 @@ const bar = (page) => page.locator('.installbar')
 
 test('Android: na tela de entrada aparece "Instalar", que abre a janela do navegador e some depois de instalar', async ({ page }) => {
   const { errors } = await mockApp(page)
-  await page.goto('/')
+  await page.goto('/#/entrar')
   await expect(page.locator('.authform')).toBeVisible()
   await expect(bar(page)).toHaveCount(0) // sem o aviso do navegador, não mostra nada
   await offerInstall(page)
@@ -29,7 +29,7 @@ test('Android: na tela de entrada aparece "Instalar", que abre a janela do naveg
 
 test('o × esconde o aviso e ele não volta ao abrir de novo', async ({ page }) => {
   await mockApp(page)
-  await page.goto('/')
+  await page.goto('/#/entrar')
   await offerInstall(page)
   await page.getByRole('button', { name: 'Agora não' }).click()
   await expect(bar(page)).toHaveCount(0)
@@ -58,7 +58,7 @@ test('quem já abre pelo app instalado não vê o aviso', async ({ page }) => {
     const mm = window.matchMedia.bind(window)
     window.matchMedia = (q) => (q.includes('display-mode: standalone') ? { matches: true, media: q, addEventListener() {}, removeEventListener() {} } : mm(q))
   })
-  await page.goto('/')
+  await page.goto('/#/entrar')
   await expect(page.locator('.authform')).toBeVisible()
   await offerInstall(page)
   await page.waitForTimeout(300)

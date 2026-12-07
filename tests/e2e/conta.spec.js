@@ -6,7 +6,7 @@ test('criar conta exige 8 caracteres com letras e números (sem chamar o servido
   const signups = []
   await mockApp(page)
   page.on('request', (r) => r.url().includes('/auth/v1/signup') && signups.push(r.url()))
-  await page.goto('/')
+  await page.goto('/#/entrar')
   await page.getByRole('button', { name: 'Criar conta' }).first().click()
   await page.fill('input[type=email]', 'nova@exemplo.com')
   await page.fill('input[type=password]', 'abcdefgh')
