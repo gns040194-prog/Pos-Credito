@@ -5,6 +5,10 @@ import { details, season, titleOf, typeOf } from '../tmdb'
 import { infoFrom, toItems } from '../pages/Details'
 import { toast } from './Toast'
 import { useRelease } from '../releases'
+import { needAccount } from '../guest'
+
+// Sem conta: pede a conta e guarda o título para entrar na lista depois do cadastro
+const blocked = (it, t, status) => needAccount(status === 'quero' ? 'quero' : status === 'assistido' ? 'javi' : 'episodio', { info: { media_type: t, tmdb_id: it.id, title: titleOf(it), poster_path: it.poster_path }, status })
 
 const BADGE = { assistido: '✓ Já vi', assistindo: '▶ Vendo', quero: '☆ Quero', abandonei: '✕ Larguei' }
 
@@ -21,11 +25,13 @@ export default function QuickCard({ it, type, note }) {
   const [busy, setBusy] = useState(false)
 
   function wantIt() {
+    if (blocked(it, t, 'quero')) return
     updateTitle({ media_type: t, tmdb_id: it.id, title: titleOf(it), poster_path: it.poster_path, genre_ids: it.genre_ids }, { status: 'quero' })
     toast(`“${titleOf(it)}” em Quero assistir`, { label: 'Desfazer', fn: () => removeTitle(t, it.id) })
   }
 
   function seenMovie() {
+    if (blocked(it, t, 'assistido')) return
     const prev = row ? { status: row.status } : null
     updateTitle({ media_type: t, tmdb_id: it.id, title: titleOf(it), poster_path: it.poster_path, genre_ids: it.genre_ids }, { status: 'assistido' })
     // completa duração e gêneros em segundo plano
@@ -41,6 +47,7 @@ export default function QuickCard({ it, type, note }) {
 
   // Série: marca todos os episódios já lançados (sem repassar para o "Assistir junto")
   async function seenShow() {
+    if (blocked(it, 'tv', 'assistindo')) return
     setBusy(true)
     try {
       const d = await details('tv', it.id)
@@ -92,6 +99,7 @@ export function HomeCard({ it, type, note, progress }) {
     e.preventDefault()
     const prev = row?.status ? { status: row.status } : null
     const status = soon ? 'quero' : t === 'movie' ? 'assistido' : 'assistindo'
+    if (blocked(it, t, status)) return
     updateTitle({ media_type: t, tmdb_id: it.id, title: titleOf(it), poster_path: it.poster_path, genre_ids: it.genre_ids }, { status })
     if (!soon) details(t, it.id).then((d) => {
       const { runtime, total_episodes, genre_ids, anime, poster_path } = infoFrom(d, t)

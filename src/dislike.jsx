@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { getSetting, setSetting } from './store'
 import { titleOf } from './tmdb'
 import { toast } from './components/Toast'
+import { needAccount } from './guest'
 
 const KEY = 'naoCurto'
 export const EV = 'poscredito:naoCurto'
@@ -14,6 +15,7 @@ export const dislikedSet = () => new Set(dislikes().map((x) => x.k))
 const save = (list) => { setSetting(KEY, list.slice(0, MAX)); window.dispatchEvent(new Event(EV)) }
 
 export function addDislike(it, type) {
+  if (needAccount('naocurto')) return
   const k = `${type}:${it.id ?? it.tmdb_id}`
   if (dislikedSet().has(k)) return
   if (!getSetting('dicaNaoCurto')) setSetting('dicaNaoCurto', true) // já aprendeu: a dica some

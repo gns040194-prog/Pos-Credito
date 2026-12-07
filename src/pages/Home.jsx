@@ -16,12 +16,18 @@ import { useStore, useUnread, myId, getSetting, setSetting } from '../store'
 import { retroYear, yearsWithData } from '../stats'
 import { useEvent, isHidden, hide, span, fmtDay } from '../events'
 import SatisfactionCard from '../components/SatisfactionCard'
+import { isGuest, goAuth } from '../guest'
+
+// O que quem está sem conta vê no Início (só o que não depende da lista da pessoa)
+const PUBLIC_SECTIONS = new Set(['em-alta', 'cinemas', 'lancamentos-filmes', 'lancamentos-series', 'filmes', 'series', 'animes'])
 
 const reasonText = (t) =>
   t.reason === 'genero' && t.genre_id ? (t.genre_id === 16 && t.anime ? 'Porque você curte anime' : `Porque você curte ${GENRES[t.genre_id] || 'esse gênero'}`)
     : t.reason === 'gosto' ? 'Gosto parecido com o seu' : null
 
 export default function Home() {
+  const guest = isGuest()
+  const mine = (fn) => () => (guest ? Promise.resolve(null) : fn())
   const titles = useStore((s) => s.titles)
   const episodes = useStore((s) => s.episodes)
   const unread = useUnread()
@@ -43,10 +49,10 @@ export default function Home() {
   const ls = useAsync(() => fetchList('lancamentos-series'), [], 'home:lancamentos-series')
   const nTitles = Object.keys(titles).length
   const nShows = Object.values(titles).filter((t) => t.media_type === 'tv' && (t.status === 'assistindo' || t.status === 'assistido')).length
-  const tw = useAsync(() => followedShows(), [nShows], 'home:tv')
-  const sg = useAsync(() => suggestions().then((l) => l.slice(0, 20)), [nTitles], 'home:sug')
-  const bt = useAsync(() => bubbleTop(), [], 'home:bolha')
-  const rec = useAsync(() => myRecommendations(), [], 'home:indicados')
+  const tw = useAsync(mine(() => followedShows()), [nShows], 'home:tv')
+  const sg = useAsync(mine(() => suggestions().then((l) => l.slice(0, 20))), [nTitles], 'home:sug')
+  const bt = useAsync(mine(() => bubbleTop()), [], 'home:bolha')
+  const rec = useAsync(mine(() => myRecommendations()), [], 'home:indicados')
   const [hidden, setHidden] = useState(() => new Set())
   const recs = (rec.data || []).filter((t) => {
     const k = `${t.media_type}:${t.tmdb_id}`
@@ -129,19 +135,23 @@ export default function Home() {
       <header className="top brand">
         <img src="./icon.svg" alt="" width="34" height="34" />
         <h1 className="grow">Pós-Crédito</h1>
-        <Link to="/avisos" className="bell" aria-label={unread ? `${unread} avisos novos` : 'Avisos'}>
-          <Icon d={BELL} />
-          {unread > 0 && <span className="dot">{unread > 9 ? '9+' : unread}</span>}
-        </Link>
-        <Link to="/perfil" className="me" aria-label="Perfil e seus números"><Avatar id={myId() || ''} name={myName} size={40} /></Link>
+        {guest ? <button className="btn primary enter" onClick={() => goAuth('entrar', 'entrar')}>Entrar</button> : (
+          <>
+            <Link to="/avisos" className="bell" aria-label={unread ? `${unread} avisos novos` : 'Avisos'}>
+              <Icon d={BELL} />
+              {unread > 0 && <span className="dot">{unread > 9 ? '9+' : unread}</span>}
+            </Link>
+            <Link to="/perfil" className="me" aria-label="Perfil e seus números"><Avatar id={myId() || ''} name={myName} size={40} /></Link>
+          </>
+        )}
       </header>
-      <StartCard n={nTitles} />
-      <RetroCard titles={titles} episodes={episodes} />
-      <SatisfactionCard />
+      {!guest && <StartCard n={nTitles} />}
+      {!guest && <RetroCard titles={titles} episodes={episodes} />}
+      {!guest && <SatisfactionCard />}
       <EventBlock items={fresh(cn.data?.results, 'movie')} loading={cn.loading} offline={offline} />
-      {prefs.order.filter((id) => !prefs.hidden.includes(id)).map((id) => <Fragment key={id}>{section(id)}</Fragment>)}
-      {offline && <div className="empty"><p>Sem conexão. Sua lista continua disponível em “Minha lista”.</p></div>}
-      <button className="btn wide ghost custom" onClick={() => setEditing(true)}>⚙️ Personalizar início</button>
+      {prefs.order.filter((id) => !prefs.hidden.includes(id) && (!guest || PUBLIC_SECTIONS.has(id))).map((id) => <Fragment key={id}>{section(id)}</Fragment>)}
+      {offline && <div className="empty"><p>{guest ? 'Sem conexão. Tente de novo quando a internet voltar.' : 'Sem conexão. Sua lista continua disponível em “Minha lista”.'}</p></div>}
+      {!guest && <button className="btn wide ghost custom" onClick={() => setEditing(true)}>⚙️ Personalizar início</button>}
       {editing && <HomeCustomizer prefs={prefs} onChange={(p) => { setPrefs(p); savePrefs(p) }} onClose={() => setEditing(false)} />}
     </div>
   )

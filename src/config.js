@@ -28,3 +28,8 @@ export function isStoreApp() {
   } catch { return false }
 }
 export const supportVisible = () => SUPPORT.enabled && !!SUPPORT.pixKey && !isStoreApp()
+
+// Modo visitante: quem não tem conta pode olhar busca, detalhes, onde assistir, cinemas e cenas pós-créditos.
+// Guardar qualquer coisa (Quero assistir, Já vi, episódios, listas, social) pede para criar conta.
+// Para desligar: trocar por false (a tela de entrada volta a ser obrigatória).
+export const VISITOR_MODE = true

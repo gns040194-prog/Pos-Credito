@@ -23,6 +23,7 @@ function Privacy() {
       <li><b>Notificações:</b> se você ativar, guardamos o endereço técnico que o navegador cria para enviar avisos ao seu aparelho.</li>
       <li><b>Uso do app:</b> um único registro por dia em que você abre o app, dizendo só que houve uso, se o app está instalado e o tipo de aparelho (Android, iPhone ou computador). Não registramos o que você vê nem por quanto tempo.</li>
       <li><b>Visitas à tela de entrada:</b> contamos quantas vezes por dia a tela de entrar ou criar conta é aberta. É só um número por dia: não guardamos quem abriu, endereço IP nem nenhum identificador.</li>
+      <li><b>Uso sem conta:</b> contamos quantas vezes por dia o app é aberto sem conta e quantas vezes aparece o pedido para criar conta (por motivo, como “Quero assistir”). São só números por dia, sem identificar ninguém. Se você tocar em “Quero assistir” ou “Já vi” e for criar a conta, o título fica guardado só no seu aparelho por até 30 minutos para entrar na sua lista; e a conta criada assim recebe uma marca interna dizendo que veio do uso sem conta e por qual motivo.</li>
       <li><b>Erros do app:</b> se alguma tela quebrar no seu aparelho, guardamos um registro técnico do erro (a mensagem, a tela, a versão do app e o tipo de aparelho), <b>sem</b> seu nome, e-mail ou o que você estava vendo, para corrigirmos. Esses registros são apagados em até 90 dias.</li>
       <li><b>Sugestões e pesquisa:</b> as mensagens que você enviar em “Sugestões e problemas” e, se responder, a nota de satisfação (0 a 10) com comentário opcional.</li>
     </ul>

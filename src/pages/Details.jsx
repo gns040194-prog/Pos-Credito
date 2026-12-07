@@ -17,6 +17,10 @@ import ShareSheet, { SHARE_ICON } from '../components/ShareSheet'
 import { summarize, STATUS_PT, fmtDate } from '../tvwatch'
 import { useDislikedSet, addDislike, removeDislike } from '../dislike'
 import { STATUS, Stars, Icon, HEART, BACK, CHECK, Spinner, ErrorBox, Poster } from '../components/ui'
+import { isGuest, needAccount } from '../guest'
+
+// Sem conta: o que cada toque pede (e qual título guardar depois do cadastro)
+const GUEST_STATUS = { quero: 'quero', assistido: 'javi', assistindo: 'episodio', abandonei: 'javi' }
 
 const today = () => new Date().toISOString().slice(0, 10)
 export const aired = (ep) => ep.air_date && ep.air_date <= today()
@@ -48,6 +52,8 @@ export default function Details() {
   const [busy, setBusy] = useState(null)
   const [epsOpen, setEpsOpen] = useState(false)
   const [sceneAsked, setSceneAsked] = useState(false)
+  const [sceneOpen, setSceneOpen] = useState(false)
+  const guest = isGuest()
   const scene = useScene(type, id, q.data)
   const indicado = useLocation().state
   const [sheet, setSheet] = useState(false)
@@ -69,7 +75,15 @@ export default function Details() {
 
   const info = d ? infoFrom(d, type) : { media_type: type, tmdb_id: Number(id), title: row.title, poster_path: row.poster_path }
   const disliked = nope.has(`${type}:${id}`)
-  const upd = (patch) => { if (patch.status && disliked) removeDislike(`${type}:${id}`); updateTitle(info, patch) }
+  const upd = (patch) => {
+    if (guest) {
+      const reason = patch.favorite !== undefined ? 'favorito' : GUEST_STATUS[patch.status] || 'javi'
+      const keep = patch.status && patch.status !== 'abandonei' ? { info, status: patch.status } : null
+      return needAccount(reason, keep)
+    }
+    if (patch.status && disliked) removeDislike(`${type}:${id}`)
+    updateTitle(info, patch)
+  }
   const watchedCount = Object.keys(eps || {}).length
   const total = d?.number_of_episodes || row?.total_episodes
   const seasons = (d?.seasons || []).filter((s) => s.season_number > 0).concat((d?.seasons || []).filter((s) => s.season_number === 0))
@@ -92,6 +106,7 @@ export default function Details() {
   ) : null
 
   async function markSeasons(list, on) {
+    if (needAccount('episodio', on ? { info, status: 'assistindo' } : null)) return
     setBusy(on ? 'Marcando…' : 'Desmarcando…')
     try {
       const all = await Promise.all(list.map((s) => fetchSeason(id, s.season_number)))
@@ -112,12 +127,12 @@ export default function Details() {
         <div className="topbtns">
           <button className={`back ${row?.favorite ? 'favon' : ''}`} aria-pressed={!!row?.favorite} aria-label="Favorito"
             onClick={() => upd({ favorite: !row?.favorite })}><Icon d={HEART} size={20} fill={row?.favorite ? 'currentColor' : 'none'} /></button>
-          {d && <button className="back" aria-label="Compartilhar" onClick={() => setSheet(true)}><Icon d={SHARE_ICON} size={20} fill="currentColor" /></button>}
+          {d && !guest && <button className="back" aria-label="Compartilhar" onClick={() => setSheet(true)}><Icon d={SHARE_ICON} size={20} fill="currentColor" /></button>}
           <div className="menuwrap">
             <button className="back" onClick={() => setMenu(!menu)} aria-label="Mais opções" aria-expanded={menu}>⋮</button>
             {menu && (
               <div className="menu" role="menu">
-                <button role="menuitem" onClick={() => { setMenu(false); setListsOpen(true) }}>📋 Adicionar a uma lista</button>
+                <button role="menuitem" onClick={() => { setMenu(false); if (!needAccount('lista')) setListsOpen(true) }}>📋 Adicionar a uma lista</button>
                 {row && <button role="menuitem" className="danger" onClick={() => { setMenu(false); confirm('Remover da sua lista? Os episódios marcados também serão apagados.') && removeTitle(type, id) }}>Remover da minha lista</button>}
               </div>
             )}
@@ -125,6 +140,7 @@ export default function Details() {
         </div>
       </div>
       {indicado?.divulgacao && <p className="indicado">🍿 Indicação do <b>Pós-Crédito</b>{indicado.salvo ? ' · já está no seu Quero assistir' : ''}</p>}
+      {indicado?.visitante && <p className="indicado">✓ Conta criada! {indicado.salvo === 'quero' ? 'Já está no seu Quero assistir' : indicado.salvo === 'assistido' ? 'Já está marcado como visto' : 'Já está em Assistindo: marque os episódios que viu'}</p>}
       {indicado?.indicadoPor && <p className="indicado">🍿 Indicado por <b>{indicado.indicadoPor}</b>{indicado.salvo ? ' · já está no seu Quero assistir' : ''}</p>}
       <div className="dhead">
         <Poster path={info.poster_path} alt={info.title} />
@@ -160,9 +176,13 @@ export default function Details() {
             <p className={`scene s-${scene.state}`}>
               {scene.state === 'tem' ? <>🎬 {type === 'tv' ? 'Costuma ter cena pós-créditos' : sceneText(scene.count)}</> : scene.state === 'nao' ? 'Sem cena pós-créditos' : 'Cena pós-créditos: sem informação ainda'}
               {scene.confirm > 0 && <span className="muted"> · confirmado por {scene.confirm} {scene.confirm === 1 ? 'pessoa' : 'pessoas'}</span>}
+              {scene.state === '?' && scene.mine !== null && <span className="muted"> · seu aviso já conta</span>}
             </p>
           )}
-          {d && <BubbleLine info={info} />}
+          {d && scene.loaded && scene.state === '?' && scene.mine === null && !sceneAsked && !sceneOpen && (
+            <button className="link sm scenetell" onClick={() => { if (!needAccount('cena')) setSceneOpen(true) }}>🎬 Viu? Avise se tem cena pós-créditos</button>
+          )}
+          {d && !guest && <BubbleLine info={info} />}
           {type === 'tv' && d?.status && <span className={`tvstatus s-${d.status.replace(/\s/g, '')}`}>{STATUS_PT[d.status] || d.status}</span>}
         </div>
       </div>
@@ -176,7 +196,7 @@ export default function Details() {
         ))}
       </div>
 
-      {!row?.status && d && (disliked
+      {!row?.status && d && !guest && (disliked
         ? <p className="muted xs nopeline">🙅 Você não curte este título: ele não aparece nas suas recomendações. <button className="link" onClick={() => removeDislike(`${type}:${id}`)}>Desfazer</button></p>
         : <p className="nopeline"><button className="link muted xs" onClick={() => addDislike({ ...d, id: Number(id) }, type)}>🙅 Não curto</button></p>)}
       {soonNow && <p className="muted sm soonnote">⏳ Ainda não estreou. O “Já vi” libera {type === 'movie' && rs.date ? 'uma semana antes da estreia (para quem vai à pré-estreia)' : 'no dia da estreia'}.</p>}
@@ -184,12 +204,12 @@ export default function Details() {
       {trailer && (
         <a className="btn wide trailer" href={trailer} target="_blank" rel="noreferrer">▶ Ver trailer</a>
       )}
-      {type === 'movie' && d && row?.status === 'assistido' && maybeInTheaters(d) && scene.loaded && scene.mine === null && !sceneAsked && (
+      {d && !guest && scene.loaded && scene.mine === null && !sceneAsked && (sceneOpen || (type === 'movie' && row?.status === 'assistido' && maybeInTheaters(d))) && (
         <section className="box sceneask">
-          <p className="sm"><b>🎬 Quantas cenas pós-créditos tinha?</b> <span className="muted">Ajuda quem ainda vai ver (sem spoiler).</span></p>
+          <p className="sm"><b>🎬 {type === 'tv' ? 'Esta série costuma ter cena pós-créditos?' : 'Quantas cenas pós-créditos tinha?'}</b> <span className="muted">Ajuda quem ainda vai ver (sem spoiler).</span></p>
           <div className="btnrow">
-            {[[0, 'Nenhuma'], [1, '1'], [2, '2'], [3, '3 ou mais']].map(([n, l]) => <button key={n} className="btn sm" onClick={() => { scene.vote(n); setSceneAsked(true) }}>{l}</button>)}
-            <button className="btn sm ghost" onClick={() => setSceneAsked(true)}>Não fiquei para ver</button>
+            {(type === 'tv' ? [[0, 'Não costuma ter'], [1, 'Costuma ter']] : [[0, 'Nenhuma'], [1, '1'], [2, '2'], [3, '3 ou mais']]).map(([n, l]) => <button key={n} className="btn sm" onClick={() => { scene.vote(n); setSceneAsked(true) }}>{l}</button>)}
+            <button className="btn sm ghost" onClick={() => { setSceneAsked(true); setSceneOpen(false) }}>{sceneOpen ? 'Agora não' : 'Não fiquei para ver'}</button>
           </div>
         </section>
       )}
@@ -215,7 +235,7 @@ export default function Details() {
         </section>
       )}
 
-      {d && <TogetherLine info={info} progress={progress} onOpen={() => setSheet(true)} />}
+      {d && !guest && <TogetherLine info={info} progress={progress} onOpen={() => setSheet(true)} />}
       {type === 'tv' && d && (() => {
         const tv = summarize(d)
         if (!tv.next && !tv.nextSeason) return null

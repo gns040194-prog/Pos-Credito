@@ -2,8 +2,10 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 // Telas usadas com menos frequência carregam só quando abertas (o app abre mais rápido)
 import { HashRouter, Route, Routes, useNavigate } from 'react-router-dom'
 import { supabase } from './supabase'
-import { isConfigured } from './config'
-import { loadUser, clearUser } from './store'
+import { isConfigured, VISITOR_MODE } from './config'
+import { loadUser, clearUser, updateTitle, myId } from './store'
+import { setGuestFlag, countVisit, takePending, countVisitorSignup, GO_AUTH, justSavedKey } from './guest'
+import AccountSheet, { GuestWall } from './components/AccountSheet'
 import { BottomNav, SyncBadge, Spinner } from './components/ui'
 import Auth from './pages/Auth'
 import Home from './pages/Home'
@@ -62,6 +64,37 @@ function PendingInvite() {
 }
 
 
+// Visitante (sem conta): título tocado antes do cadastro entra na lista assim que a conta carrega
+function PendingGuest() {
+  const nav = useNavigate()
+  const [it] = useState(takePending)
+  useEffect(() => {
+    const reason = countVisitorSignup()
+    if (!it) return
+    let done = false
+    const apply = () => {
+      if (done || !myId()) return
+      done = true
+      unsub()
+      updateTitle({ media_type: it.media_type, tmdb_id: it.tmdb_id, title: it.title, poster_path: it.poster_path }, { status: it.status })
+      nav(`/t/${it.media_type}/${it.tmdb_id}`, { state: { visitante: true, salvo: it.status, motivo: reason } })
+    }
+    const unsub = subscribe(apply)
+    apply()
+    return unsub
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  return null
+}
+
+// Endereços que quem está sem conta pode abrir direto (link de título, busca, pessoa…)
+const PUBLIC_HASH = /^#\/(t\/|buscar|explorar\/|pessoa\/|dublador\/|sobre)/
+const VISIT = 'poscredito:visitando'
+const startsVisiting = () => {
+  if (!VISITOR_MODE) return false
+  try { if (sessionStorage.getItem(VISIT)) return true } catch { /* ignora */ }
+  return PUBLIC_HASH.test(location.hash)
+}
+
 function useInviteHash() {
   const get = () => { const m = location.hash.match(/^#\/(indicacao|convite|juntos)\/([0-9a-f-]{36})/i) || location.hash.match(DIVULGA); return m ? { kind: m[1].toLowerCase(), id: m[2] } : null }
   const [inv, setInv] = useState(get)
@@ -85,35 +118,37 @@ function useLegalHash() {
 }
 
 // Telas do app: trocam dentro da transição (deslizar/esmaecer) quando o navegador suporta
-function Pages({ user }) {
+function Pages({ user, guest }) {
   const shown = useShownLocation()
+  // Sem conta: telas que guardam dados mostram o convite para criar conta
+  const g = (el, reason = 'minhalista') => (guest ? <GuestWall reason={reason} /> : el)
   return (
     <>
       <ScrollManager loc={shown.loc} nav={shown.type} />
       <ErrorBoundary resetKey={shown.loc}><Suspense fallback={<Spinner />}><Routes location={shown.loc}>
         <Route path="/" element={<Home />} />
         <Route path="/buscar" element={<Search />} />
-        <Route path="/lista" element={<MyList />} />
-        <Route path="/stats" element={<Stats />} />
-        <Route path="/perfil" element={<Profile user={user} />} />
+        <Route path="/lista" element={g(<MyList />)} />
+        <Route path="/stats" element={g(<Stats />, 'perfil')} />
+        <Route path="/perfil" element={g(<Profile user={user} />, 'perfil')} />
         <Route path="/t/:type/:id" element={<Details />} />
-        <Route path="/avisos" element={<Notifications />} />
-        <Route path="/convite/:gid" element={<Invite />} />
-        <Route path="/indicacao/:sid" element={<Recommendation />} />
-        <Route path="/divulga/:tipo/:id" element={<Divulga />} />
+        <Route path="/avisos" element={g(<Notifications />, 'juntos')} />
+        <Route path="/convite/:gid" element={g(<Invite />, 'juntos')} />
+        <Route path="/indicacao/:sid" element={g(<Recommendation />, 'juntos')} />
+        <Route path="/divulga/:tipo/:id" element={g(<Divulga />, 'quero')} />
         <Route path="/explorar/:list" element={<Explore />} />
         <Route path="/pessoa/:id" element={<Person />} />
         <Route path="/dublador/:name" element={<Dubber />} />
-        <Route path="/importar" element={<Import />} />
-        <Route path="/lista/:id" element={<ListPage />} />
-        <Route path="/retrospectiva/:ano" element={<Retro />} />
-        <Route path="/juntos" element={<Juntos />} />
-        <Route path="/sugestoes" element={<Feedback />} />
-        <Route path="/calendario" element={<Calendar />} />
-        <Route path="/nao-curto" element={<NotLiked />} />
-        {supportVisible() && <Route path="/apoie" element={<Support />} />}
-        <Route path="/juntos/:sid" element={<Match />} />
-        <Route path="/conta" element={<Account user={user} />} />
+        <Route path="/importar" element={g(<Import />)} />
+        <Route path="/lista/:id" element={g(<ListPage />, 'lista')} />
+        <Route path="/retrospectiva/:ano" element={g(<Retro />, 'perfil')} />
+        <Route path="/juntos" element={g(<Juntos />, 'juntos')} />
+        <Route path="/sugestoes" element={g(<Feedback />, 'perfil')} />
+        <Route path="/calendario" element={g(<Calendar />, 'episodio')} />
+        <Route path="/nao-curto" element={g(<NotLiked />, 'naocurto')} />
+        {supportVisible() && <Route path="/apoie" element={g(<Support />, 'perfil')} />}
+        <Route path="/juntos/:sid" element={g(<Match />, 'juntos')} />
+        <Route path="/conta" element={g(<Account user={user} />, 'perfil')} />
         <Route path="/sobre" element={<About />} />
         <Route path="/privacidade" element={<Legal doc="privacidade" />} />
         <Route path="/termos" element={<Legal doc="termos" />} />
@@ -143,11 +178,25 @@ export default function App() {
   const invite = useInviteHash()
   const [authMode, setAuthMode] = useState(null)
   const uid = session?.user?.id
+  // Modo visitante: olhar o app sem conta (some ao entrar; volta pelo "Continuar sem conta")
+  const [visiting, setVisitingRaw] = useState(startsVisiting)
+  const [fromGuest, setFromGuest] = useState(false)
+  const setVisiting = (v) => { setVisitingRaw(v); try { if (v) sessionStorage.setItem(VISIT, '1'); else sessionStorage.removeItem(VISIT) } catch { /* ignora */ } }
+  const guest = VISITOR_MODE && session === null && visiting && !recovery
+  setGuestFlag(guest)
+  useEffect(() => { if (guest) countVisit() }, [guest])
+  // entrou na conta: ao sair dela depois, volta para a tela de entrada (não para o modo visitante)
+  useEffect(() => { if (uid) { setVisitingRaw(false); setFromGuest(false); try { sessionStorage.removeItem(VISIT) } catch { /* ignora */ } } }, [uid])
+  useEffect(() => {
+    const go = (e) => { setVisiting(false); setFromGuest(true); setAuthMode(e.detail?.mode || 'criar'); window.scrollTo(0, 0) }
+    window.addEventListener(GO_AUTH, go)
+    return () => window.removeEventListener(GO_AUTH, go)
+  }, [])
   const [tutorial, setTutorial] = useState(false)
   // conta nova (lista vazia) e tutorial nunca visto: mostra depois da 1ª sincronização
   useEffect(() => {
     if (!uid || tutorialSeen(uid)) return
-    const check = () => { const st = getState(); if (st.lastSync) { if (!Object.keys(st.titles).length) setTutorial(true); unsub() } }
+    const check = () => { const st = getState(); if (st.lastSync) { if (!Object.keys(st.titles).filter((k) => k !== justSavedKey()).length) setTutorial(true); unsub() } }
     const unsub = subscribe(check)
     check()
     const open = () => setTutorial(true)
@@ -177,12 +226,28 @@ export default function App() {
     if (!recovery && legal) return <Suspense fallback={<Spinner />}><Legal doc={legal} standalone /></Suspense>
     // link de indicação/convite sem conta: mostra a prévia primeiro (U de Útil)
     if (!recovery && invite && !authMode) return <Suspense fallback={<Spinner />}><PublicInvite kind={invite.kind} id={invite.id} onAuth={setAuthMode} /></Suspense>
-    return <Auth recovery={recovery} start={authMode} onBack={invite ? () => setAuthMode(null) : null} />
+    if (guest) return (
+      <HashRouter key="visitante">
+        <main>
+          <Pages guest />
+        </main>
+        <AccountSheet />
+        <InstallBanner floating />
+        <Toaster />
+        <ScrollArrows />
+        <BottomNav />
+      </HashRouter>
+    )
+    const backToGuest = VISITOR_MODE && !recovery && !invite ? () => { setAuthMode(null); setVisiting(true) } : null
+    return <Auth recovery={recovery} start={authMode} key={authMode || 'entrar'}
+      onBack={invite ? () => setAuthMode(null) : fromGuest ? backToGuest : null} backLabel={invite ? '← Voltar ao convite' : '← Continuar sem conta'}
+      onVisit={!fromGuest ? backToGuest : null} />
   }
 
   return (
     <HashRouter>
       <PendingInvite />
+      {VISITOR_MODE && <PendingGuest />}
       <SyncBadge />
       <main>
         <Pages user={session.user} />
