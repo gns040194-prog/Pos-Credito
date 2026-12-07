@@ -3,13 +3,18 @@
 //   GET ?acao=cidades                       -> [{ id, name, uf }]
 //   GET ?acao=redes&cidade=ID&titulo=..&original=..&ano=..
 //        -> { encontrado, evento, data, redes: [{ rede, cinemas: [{ nome, bairro, url }] }] }
+// Protegida (07/12/2026): só aceita pedidos do app (poscredito.sublu.com.br) e no máximo 60 por minuto por aparelho.
+import { allowedOrigin, ipOf, makeLimiter, originOf } from './guard.ts'
+
 const API = 'https://api-content.ingresso.com/v0'
-const cors = {
-  'Access-Control-Allow-Origin': '*',
+const tooMany = makeLimiter()
+const corsFor = (origin: string) => ({
+  'Access-Control-Allow-Origin': origin,
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-}
-const json = (body: unknown, maxAge = 3600, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${maxAge}` } })
+  Vary: 'Origin',
+})
+const reply = (cors: Record<string, string>) => (body: unknown, maxAge = 3600, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': maxAge ? `public, max-age=${maxAge}` : 'no-store' } })
 
 const cache = new Map<string, { at: number; v: unknown }>()
 async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>): Promise<T> {
@@ -38,7 +43,14 @@ function chainOf(name: string) {
 }
 
 Deno.serve(async (req) => {
+  const origin = originOf(req.headers)
+  if (!allowedOrigin(origin)) return reply({})({ erro: 'origem não permitida' }, 0, 403)
+  const cors = corsFor(origin)
+  const json = reply(cors)
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
+  if (tooMany(ipOf(req.headers))) {
+    return new Response(JSON.stringify({ erro: 'muitos pedidos, tente em 1 minuto' }), { status: 429, headers: { ...cors, 'Content-Type': 'application/json', 'Retry-After': '60' } })
+  }
   const u = new URL(req.url)
   try {
     // Pôster do TMDB com permissão (CORS) para a imagem da retrospectiva
