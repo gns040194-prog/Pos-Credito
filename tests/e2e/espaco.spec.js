@@ -4,7 +4,7 @@ import { mockApp, login, title } from './helpers'
 
 test('limpa caches antigos ao abrir e nunca apaga a lista', async ({ page }) => {
   await mockApp(page, { rows: [title('movie', 1, 'Meu filme', 'assistido')] })
-  await page.goto('/')
+  await page.goto('/#/entrar')
   await page.evaluate(() => {
     localStorage.setItem('poscredito:sug:u1:8:1', '{"lixo":1}')
     localStorage.setItem('poscredito:meta:v1', '{"lixo":1}')

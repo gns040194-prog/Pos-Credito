@@ -39,7 +39,7 @@ export async function mockApp(page, { tmdb = () => undefined, rows = [], db = {}
 
 /** Entra como usuário de teste (sem tutorial) e abre o caminho pedido */
 export async function login(page, path = '/') {
-  await page.goto('/')
+  await page.goto('/#/entrar') // tela de entrada: não carrega o Início sem conta antes de entrar
   await page.evaluate((a) => { localStorage.setItem('sb-fake-auth-token', JSON.stringify(a)); localStorage.setItem('poscredito:tutorial:u1', '1') }, fakeAuth)
   await page.goto('/#' + path)
   await page.reload()
