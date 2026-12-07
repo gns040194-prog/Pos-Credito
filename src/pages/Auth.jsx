@@ -13,7 +13,7 @@ const RULE = 'A senha precisa ter pelo menos 8 caracteres, com letras e números
 const strong = (p) => p.length >= 8 && /[a-zA-Z]/.test(p) && /\d/.test(p)
 const tr = (m) => MSG[m] || (m?.includes('Password should') || m?.toLowerCase().includes('weak') ? RULE : m)
 
-export default function Auth({ recovery, start, onBack }) {
+export default function Auth({ recovery, start, onBack, backLabel = '← Voltar ao convite', onVisit }) {
   const [mode, setMode] = useState(recovery ? 'nova' : start || 'entrar')
   const [email, setEmail] = useState('')
   const [pass, setPass] = useState('')
@@ -65,7 +65,7 @@ export default function Auth({ recovery, start, onBack }) {
   const titles = { entrar: 'Entrar', criar: 'Criar conta', esqueci: 'Recuperar senha', nova: 'Nova senha' }
   return (
     <div className="auth">
-      {onBack && <button className="link authback" onClick={onBack}>← Voltar ao convite</button>}
+      {onBack && <button className="link authback" onClick={onBack}>{backLabel}</button>}
       {!recovery && <InstallBanner />}
       <img src="./icon.svg" alt="" width="72" height="72" />
       <h1>Pós-Crédito</h1>
@@ -102,6 +102,7 @@ export default function Auth({ recovery, start, onBack }) {
           {mode === 'entrar' && <button type="button" className="link" onClick={() => setMode('esqueci')}>Esqueci minha senha</button>}
         </div>
       </form>
+      {onVisit && !recovery && <button className="btn wide ghost visitbtn" onClick={onVisit}>Dar uma olhada sem conta</button>}
     </div>
   )
 }

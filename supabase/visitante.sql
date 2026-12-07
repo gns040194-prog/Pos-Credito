@@ -1,0 +1,23 @@
+-- Modo visitante (07/12/2026). Cole no Supabase: SQL Editor > New query > Run.
+-- Três contadores, só totais (LGPD): sem IP, sem e-mail, sem identificador de quem está sem conta.
+-- 1) visitas sem conta por dia; 2) quantas vezes o pedido de conta apareceu, por motivo; 3) contas criadas vindo do modo visitante (marca "origem: visitante" e o motivo nos dados internos da conta, que a pessoa não consegue mudar; só contas criadas nas últimas 24 h, uma vez).
+create table if not exists public.visitor_views (day date primary key, n integer not null default 0);
+alter table public.visitor_views enable row level security;
+revoke all on public.visitor_views from anon, authenticated;
+create table if not exists public.account_prompts (day date not null, reason text not null, n integer not null default 0, primary key (day, reason));
+alter table public.account_prompts enable row level security;
+revoke all on public.account_prompts from anon, authenticated;
+create or replace function public.count_visitor_view() returns void language sql security definer set search_path = public as $$ insert into visitor_views (day, n) values ((now() at time zone 'America/Sao_Paulo')::date, 1) on conflict (day) do update set n = visitor_views.n + 1 where visitor_views.n < 50000 $$;
+revoke all on function public.count_visitor_view() from public;
+grant execute on function public.count_visitor_view() to anon, authenticated;
+create or replace function public.count_account_prompt(p_reason text) returns void language sql security definer set search_path = public as $$ insert into account_prompts (day, reason, n) select (now() at time zone 'America/Sao_Paulo')::date, p_reason, 1 where p_reason in ('quero', 'javi', 'episodio', 'favorito', 'lista', 'naocurto', 'cena', 'juntos', 'minhalista', 'perfil', 'entrar') on conflict (day, reason) do update set n = account_prompts.n + 1 where account_prompts.n < 50000 $$;
+revoke all on function public.count_account_prompt(text) from public;
+grant execute on function public.count_account_prompt(text) to anon, authenticated;
+create or replace function public.count_visitor_signup(p_reason text) returns void language sql security definer set search_path = public as $$ update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || jsonb_build_object('origem', 'visitante', 'motivo', case when p_reason in ('quero', 'javi', 'episodio', 'favorito', 'lista', 'naocurto', 'cena', 'juntos', 'minhalista', 'perfil', 'entrar') then p_reason else 'entrar' end) where id = auth.uid() and created_at > now() - interval '1 day' and not (coalesce(raw_app_meta_data, '{}'::jsonb) ? 'origem') $$;
+revoke all on function public.count_visitor_signup(text) from public, anon;
+grant execute on function public.count_visitor_signup(text) to authenticated;
+create or replace function public.admin_visitor_stats() returns json language plpgsql stable security definer set search_path = public as $$ declare today date := (now() at time zone 'America/Sao_Paulo')::date; r json; begin if not is_admin() then raise exception 'sem acesso'; end if; select json_build_object('visitas', (select coalesce(json_agg(json_build_object('dia', d, 'n', coalesce((select v.n from visitor_views v where v.day = d), 0)) order by d desc), '[]'::json) from (select g::date as d from generate_series(today - 29, today, interval '1 day') g) dd), 'visitas_30d', (select coalesce(sum(n), 0) from visitor_views where day > today - 30), 'pedidos', (select coalesce(json_object_agg(reason, n), '{}'::json) from (select reason, sum(n) n from account_prompts where day > today - 30 group by reason) x), 'contas', (select json_build_object('total', count(*), 'mes', count(*) filter (where u.created_at > now() - interval '30 days'), 'semana', count(*) filter (where u.created_at > now() - interval '7 days'), 'com_titulo', case when count(*) >= 3 then count(*) filter (where exists (select 1 from user_titles t where t.user_id = u.id)) end, 'voltaram', case when count(*) >= 3 then count(*) filter (where (select count(*) from user_days d where d.user_id = u.id) >= 2) end, 'motivos', case when count(*) >= 3 then (select coalesce(json_object_agg(m, n), '{}'::json) from (select u2.raw_app_meta_data ->> 'motivo' m, count(*) n from auth.users u2 where u2.raw_app_meta_data ->> 'origem' = 'visitante' group by 1) y) end) from auth.users u where u.raw_app_meta_data ->> 'origem' = 'visitante')) into r; return r; end $$;
+revoke all on function public.admin_visitor_stats() from public, anon;
+grant execute on function public.admin_visitor_stats() to authenticated;
+-- Cena pós-créditos: quem está sem conta também vê os totais (o voto continua só com conta)
+grant execute on function public.scene_stats(text, integer) to anon;

@@ -86,6 +86,7 @@ function blank(info) {
 
 /** info: {media_type, tmdb_id, title, poster_path, runtime, total_episodes}; patch: campos a alterar */
 export function updateTitle(info, patch, { share = true } = {}) {
+  if (!uid) return false // sem conta (modo visitante): nada é guardado
   const key = keyOf(info.media_type, info.tmdb_id)
   const prev = state.titles[key] || blank(info)
   const meta = {}
@@ -105,6 +106,7 @@ export function updateTitle(info, patch, { share = true } = {}) {
 
 /** Importação em lote: [{ info, status, rating }] — nunca rebaixa o que já existe */
 export function importTitles(list) {
+  if (!uid) return false // sem conta (modo visitante): nada é guardado
   const RANK = { quero: 1, abandonei: 2, assistindo: 2, assistido: 3 }
   const titles = { ...state.titles }
   const rows = []
@@ -156,6 +158,7 @@ export function removeTitle(type, id) {
 // ---------- Episódios ----------
 /** items: [{season, episode, runtime}] ; on: marcar (true) ou desmarcar (false) */
 export function setEpisodes(showInfo, items, on, { share = true } = {}) {
+  if (!uid) return false // sem conta (modo visitante): nada é guardado
   if (!items.length) return
   const id = showInfo.tmdb_id
   const cur = { ...(state.episodes[id] || {}) }
@@ -357,6 +360,7 @@ export const displayName = (id) => state.names[id] || 'Alguém'
 
 /** Favoritar pessoa: kind 'person' (ator/diretor, ref = id do TMDB) ou 'dubber' (ref = página da Dublagem Wiki) */
 export function toggleFav(f) {
+  if (!uid) return false // sem conta (modo visitante): nada é guardado
   const k = `${f.kind}:${f.ref}`
   const favs = { ...state.favs }
   if (favs[k]) { delete favs[k]; state = { ...state, favs }; enqueue({ t: 'unfav', kind: f.kind, ref: String(f.ref) }) }
@@ -400,6 +404,7 @@ export function setSetting(key, value) {
 // ---------- Listas personalizadas ----------
 const newId = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16) }))
 export function createList(name, emoji = null) {
+  if (!uid) return false // sem conta (modo visitante): nada é guardado
   const l = { id: newId(), name: name.trim().slice(0, 40), emoji, position: Object.keys(state.lists || {}).length, created_at: new Date().toISOString() }
   state = { ...state, lists: { ...state.lists, [l.id]: l }, listItems: { ...state.listItems, [l.id]: {} } }
   enqueue({ t: 'list', l: { id: l.id, name: l.name, emoji: l.emoji, position: l.position } })
@@ -420,6 +425,7 @@ export function deleteList(id) {
   set(state); sync()
 }
 export function toggleInList(listId, it) {
+  if (!uid) return false // sem conta (modo visitante): nada é guardado
   const k = `${it.media_type}:${it.tmdb_id}`
   const cur = { ...(state.listItems[listId] || {}) }
   const on = !cur[k]

@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { details, season as fetchSeason, img } from '../tmdb'
 import { useAsync } from '../useAsync'
-import { useStore, setEpisodes } from '../store'
+import { useStore, setEpisodes as saveEpisodes } from '../store'
+import { needAccount } from '../guest'
 import { Icon, BACK, CHECK, Spinner, ErrorBox } from '../components/ui'
 import { infoFrom, toItems, aired } from './Details'
 import { useGroupProgress, WhoWatched } from '../components/Together'
@@ -32,8 +33,11 @@ export default function Season() {
   const item = (e) => ({ season: e.season_number, episode: e.episode_number, runtime: e.runtime })
   const seen = list.filter((e) => eps[k(e)]).length
   const allSeen = seen === list.filter(aired).length && seen > 0
+  // Sem conta: marcar episódio pede para criar conta (a série entra em Assistindo depois do cadastro)
+  const setEpisodes = (i, items, on) => { if (!needAccount('episodio', on ? { info, status: 'assistindo' } : null)) saveEpisodes(i, items, on) }
 
   async function upTo(e) {
+    if (needAccount('episodio', { info, status: 'assistindo' })) return
     setBusy(true)
     const items = list.filter((x) => x.episode_number <= e.episode_number).map(item)
     const prev = show.data.seasons.filter((s) => s.season_number > 0 && s.season_number < e.season_number)
