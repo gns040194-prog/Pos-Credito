@@ -47,7 +47,7 @@ export async function drawRetro(year, S) {
 
   const F = (w, s) => `${w} ${s}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`
   const grad = ctx.createLinearGradient(80, 0, 900, 0); grad.addColorStop(0, '#ff6b5b'); grad.addColorStop(1, '#f5c451')
-  const logo = await load('./icon.svg')
+  const logo = await load('./simbolo.svg')
   if (logo) ctx.drawImage(logo, 80, 110, 84, 84)
   ctx.fillStyle = '#f2f3f5'; ctx.font = F(700, 40); ctx.fillText('Pós-Crédito', 186, 166)
   ctx.fillStyle = '#9aa1ad'; ctx.font = F(600, 38); ctx.fillText('RETROSPECTIVA', 80, 320)

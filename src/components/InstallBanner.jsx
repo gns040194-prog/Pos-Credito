@@ -8,7 +8,7 @@ export default function InstallBanner({ floating = false }) {
   if (!kind) return null
   return (
     <div className={`installbar${floating ? ' floating' : ''}`} role="region" aria-label="Instalar o app">
-      <img src="./icon-192.png" alt="" width="36" height="36" />
+      <img src="./icon.svg" alt="" width="36" height="36" />
       {kind === 'android' ? (
         <>
           <p className="grow"><b>Instale o Pós-Crédito</b><span>Abre mais rápido e avisa dos episódios novos.</span></p>

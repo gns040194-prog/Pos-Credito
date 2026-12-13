@@ -42,7 +42,7 @@ export default function Retro() {
   const cards = []
   cards.push(
     <div className="rc rc-intro" key="intro">
-      <img src="./icon.svg" alt="" width="64" height="64" />
+      <img src="./simbolo.svg" alt="" width="64" height="64" />
       <span className="rkick">Retrospectiva</span>
       <strong className="rbig">{year}</strong>
       <p>{me !== 'Alguém' ? `${me}, este foi o seu ano` : 'Este foi o seu ano'} em filmes e séries.</p>

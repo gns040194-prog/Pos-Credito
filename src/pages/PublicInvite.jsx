@@ -47,7 +47,7 @@ export default function PublicInvite({ kind, id, onAuth }) {
 
   const cta = (
     <section className="pi-cta">
-      <img src="./icon.svg" alt="" width="52" height="52" />
+      <img src="./simbolo.svg" alt="" width="52" height="52" />
       <strong>Pós-Crédito</strong>
       <p>Organize o que você já viu e o que quer ver — filmes, séries e animes — com quem você gosta.</p>
       <p className="xs">Não exibimos filmes: mostramos onde assistir. Grátis e sem anúncios.</p>
