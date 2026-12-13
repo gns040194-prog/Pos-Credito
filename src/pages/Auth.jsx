@@ -67,7 +67,7 @@ export default function Auth({ recovery, start, onBack, backLabel = '← Voltar 
     <div className="auth">
       {onBack && <button className="link authback" onClick={onBack}>{backLabel}</button>}
       {!recovery && <InstallBanner />}
-      <img src="./icon.svg" alt="" width="72" height="72" />
+      <img src="./simbolo.svg" alt="" width="72" height="72" />
       <h1>Pós-Crédito</h1>
       <p className="muted">Seus filmes e séries, episódio por episódio.</p>
       <form onSubmit={submit} className="authform">

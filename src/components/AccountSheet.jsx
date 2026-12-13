@@ -54,7 +54,7 @@ export function GuestWall({ reason }) {
   return (
     <div className="page">
       <div className="empty guestwall">
-        <img src="./icon.svg" alt="" width="64" height="64" />
+        <img src="./simbolo.svg" alt="" width="64" height="64" />
         <h1>{title}</h1>
         <p>{text}</p>
         <Buttons reason={reason} />
