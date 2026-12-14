@@ -79,6 +79,10 @@ test('R3: o aviso de instalar não aparece na primeira olhada; aparece depois de
   await expect(page.locator('.dhead h1')).toHaveText('Filme Visto')
   await expect(page.locator('.installbar')).toHaveCount(0)
   await page.goto('/#/t/movie/2')
+  await expect(page.locator('.dhead h1')).toHaveText('Filme Novo')
+  // na página do título ele não aparece (não cobre "Onde assistir"); aparece de volta no Início
+  await expect(page.locator('.installbar')).toHaveCount(0)
+  await page.goto('/#/')
   await expect(page.locator('.installbar')).toContainText('Instale o Pós-Crédito')
 })
 

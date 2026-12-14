@@ -97,6 +97,35 @@ test('quem já entrou e usa pelo navegador vê o aviso acima da barra de baixo',
   expect(errors).toEqual([])
 })
 
+test('reavaliação 14/12: não cobre a página do título e, onde aparece, o fim da tela fica acima dele', async ({ page }) => {
+  const filme = { id: 7, title: 'Filme Sete', media_type: 'movie', release_date: '2010-07-16', runtime: 100, poster_path: '/p7.svg', genres: [], overview: 'Sinopse.',
+    credits: { cast: [], crew: [] }, release_dates: { results: [] }, videos: { results: [] }, keywords: { keywords: [] } }
+  const { errors } = await mockApp(page, { tmdb: (p) => (p === '/movie/7' ? filme : undefined) })
+  await engaged(page)
+  await page.goto('/')
+  await expect(page.locator('.homesearch')).toBeVisible()
+  await offerInstall(page)
+  await expect(page.locator('.installbar.floating')).toBeVisible()
+  // página do título: o aviso sai do caminho
+  await page.goto('/#/t/movie/7')
+  await expect(page.locator('.dhead h1')).toHaveText('Filme Sete')
+  await expect(bar(page)).toHaveCount(0)
+  // de volta ao Início: o aviso volta e a tela ganha espaço embaixo para ele
+  await page.goto('/#/')
+  const floating = page.locator('.installbar.floating')
+  await expect(floating).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await page.waitForTimeout(200)
+  const top = (await floating.boundingBox()).y
+  const end = await page.evaluate(() => { const m = document.querySelector('main'); const r = m.getBoundingClientRect(); return r.bottom - parseFloat(getComputedStyle(m).paddingBottom) })
+  expect(end).toBeLessThanOrEqual(top)
+  // fechou o aviso: o espaço extra sai junto
+  await page.getByRole('button', { name: 'Agora não' }).click()
+  await expect(bar(page)).toHaveCount(0)
+  await expect(page.locator('html')).not.toHaveClass(/installbar-on/)
+  expect(errors).toEqual([])
+})
+
 test.describe('iPhone', () => {
   test.use({ userAgent: devices['iPhone 13'].userAgent })
   test('mostra o caminho Compartilhar → "Adicionar à Tela de Início", sem botão de instalar', async ({ page }) => {

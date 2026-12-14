@@ -840,6 +840,9 @@ button.scene.s-q { min-height: 32px; cursor: pointer; }
 .installbar.floating { position: fixed; left: 12px; right: 12px; bottom: calc(70px + var(--safe-b)); width: auto; max-width: none; margin: 0; z-index: 19;
   background: rgba(21,23,29,.97); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 8px 24px rgba(0,0,0,.45); }
 @media (min-width: 768px) { .installbar.floating { left: 50%; right: auto; width: 380px; transform: translateX(-50%); bottom: calc(84px + var(--safe-b)); } }
+/* com o aviso flutuando, o fim da tela sobe acima dele (nada fica escondido embaixo) */
+.installbar-on main { padding-bottom: calc(150px + var(--safe-b)); }
+@media (min-width: 768px) { .installbar-on main { padding-bottom: 180px; } }
 
 /* Modo visitante: pedido de conta e telas que precisam de conta */
 .accsheet h2 { font-size: 20px; margin-bottom: 6px; }
