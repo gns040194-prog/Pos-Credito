@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import BecauseRow from '../components/BecauseRow'
 import { releaseState } from '../releases'
+import { countTitleOpen } from '../install'
 import { Link, useNavigate, useParams, useLocation } from 'react-router-dom'
-import { details, season as fetchSeason, img, titleOf, yearOf, isAnime, brRelease, trailerOf, GENRES } from '../tmdb'
+import { details, season as fetchSeason, img, titleOf, yearOf, isAnime, brRelease, trailerOf, ptRole, GENRES } from '../tmdb'
 import Collection from '../components/Collection'
 import DubCast from '../components/DubCast'
 import Theaters from '../components/Theaters'
@@ -16,7 +17,7 @@ import BubbleLine from '../components/Bubble'
 import ShareSheet, { SHARE_ICON } from '../components/ShareSheet'
 import { summarize, STATUS_PT, fmtDate } from '../tvwatch'
 import { useDislikedSet, addDislike, removeDislike } from '../dislike'
-import { STATUS, Stars, Icon, HEART, BACK, CHECK, Spinner, ErrorBox, Poster } from '../components/ui'
+import { STATUS, Stars, Icon, HEART, BACK, CHECK, Spinner, ErrorBox, Poster, bar } from '../components/ui'
 import { isGuest, needAccount } from '../guest'
 
 // Sem conta: o que cada toque pede (e qual título guardar depois do cadastro)
@@ -62,6 +63,7 @@ export default function Details() {
   const [moreSyn, setMoreSyn] = useState(false)
   const [listsOpen, setListsOpen] = useState(false)
   const { progress } = useGroupProgress(type === 'tv' ? id : 0)
+  useEffect(() => { countTitleOpen() }, [type, id]) // o aviso de instalar só aparece depois de 2 títulos abertos (ou 2ª visita)
   useEffect(() => {
     if (q.data && row && !row.genre_ids && !genreTried.has(row.key)) {
       genreTried.add(row.key) // uma tentativa por título, para nunca entrar em ciclo
@@ -119,6 +121,8 @@ export default function Details() {
 
   const rs = releaseState(type, d)
   const soonNow = rs.soon && !rs.early
+  // botão principal (antes de marcar): ainda não estreou → Quero assistir; já estreou → Já vi (série: Assistindo)
+  const mainStatus = rs.soon ? 'quero' : type === 'tv' ? 'assistindo' : 'assistido'
   return (
     <div className="page details">
       {d?.backdrop_path && <div className="backdrop" style={{ backgroundImage: `url(${img(d.backdrop_path, window.innerWidth >= 1024 ? 'w1280' : 'w780')})` }} />}
@@ -143,9 +147,10 @@ export default function Details() {
       {indicado?.visitante && <p className="indicado">✓ Conta criada! {indicado.salvo === 'quero' ? 'Já está no seu Quero assistir' : indicado.salvo === 'assistido' ? 'Já está marcado como visto' : 'Já está em Assistindo: marque os episódios que viu'}</p>}
       {indicado?.indicadoPor && <p className="indicado">🍿 Indicado por <b>{indicado.indicadoPor}</b>{indicado.salvo ? ' · já está no seu Quero assistir' : ''}</p>}
       <div className="dhead">
-        <Poster path={info.poster_path} alt={info.title} />
+        <Poster path={info.poster_path} alt={info.title} captioned eager />
         <div>
           <h1>{info.title}</h1>
+          {d && <SceneChip scene={scene} type={type} canTell={!sceneAsked && !sceneOpen} onTell={() => { if (!needAccount('cena')) setSceneOpen(true) }} />}
           {d && (
             <p className="muted">
               {[type === 'tv' ? 'Série' : 'Filme', yearOf(d),
@@ -172,16 +177,6 @@ export default function Details() {
             )
           })()}
           {d?.vote_count > 0 && <p className="sm">TMDB ★ {d.vote_average.toFixed(1).replace('.', ',')} <span className="muted">({d.vote_count} votos)</span></p>}
-          {d && scene.loaded && (
-            <p className={`scene s-${scene.state}`}>
-              {scene.state === 'tem' ? <>🎬 {type === 'tv' ? 'Costuma ter cena pós-créditos' : sceneText(scene.count)}</> : scene.state === 'nao' ? 'Sem cena pós-créditos' : 'Cena pós-créditos: sem informação ainda'}
-              {scene.confirm > 0 && <span className="muted"> · confirmado por {scene.confirm} {scene.confirm === 1 ? 'pessoa' : 'pessoas'}</span>}
-              {scene.state === '?' && scene.mine !== null && <span className="muted"> · seu aviso já conta</span>}
-            </p>
-          )}
-          {d && scene.loaded && scene.state === '?' && scene.mine === null && !sceneAsked && !sceneOpen && (
-            <button className="link sm scenetell" onClick={() => { if (!needAccount('cena')) setSceneOpen(true) }}>🎬 Viu? Avise se tem cena pós-créditos</button>
-          )}
           {d && !guest && <BubbleLine info={info} />}
           {type === 'tv' && d?.status && <span className={`tvstatus s-${d.status.replace(/\s/g, '')}`}>{STATUS_PT[d.status] || d.status}</span>}
         </div>
@@ -191,7 +186,7 @@ export default function Details() {
       <div className="dcol dmine">
       <div className="statusgrid">
         {STATUS.filter((st) => row?.status === st.id || (soonNow ? st.id === 'quero' : type === 'tv' || st.id === 'quero' || st.id === 'assistido')).map((st) => (
-          <button key={st.id} className={`chip ${row?.status === st.id ? 'on' : ''}`}
+          <button key={st.id} className={`chip ${row?.status === st.id ? 'on' : ''} ${!row?.status && st.id === mainStatus ? 'main' : ''}`}
             onClick={() => upd({ status: row?.status === st.id ? null : st.id })}>{st.label}</button>
         ))}
       </div>
@@ -270,7 +265,7 @@ export default function Details() {
             <h2>Episódios</h2>
             <span className="muted sm">{watchedCount}{total ? ` de ${total}` : ''} assistidos</span>
           </div>
-          {total > 0 && <div className="pbar"><div style={{ width: `${Math.min(100, (watchedCount / total) * 100)}%` }} /></div>}
+          {total > 0 && <div className="pbar"><div style={bar(watchedCount / total)} /></div>}
           {d && (
             <div className="btnrow">
               <button className="btn" disabled={!!busy} onClick={() => markSeasons(seasons.filter((s) => s.season_number > 0), true)}>
@@ -295,7 +290,7 @@ export default function Details() {
                     <div className="grow">
                       <strong>{s.name}</strong>
                       <span className="muted sm">{n} de {s.episode_count} episódios</span>
-                      <div className="pbar sm"><div style={{ width: `${s.episode_count ? (n / s.episode_count) * 100 : 0}%` }} /></div>
+                      <div className="pbar sm"><div style={bar(s.episode_count ? n / s.episode_count : 0)} /></div>
                     </div>
                   </Link>
                   <button className={`tick ${full ? 'on' : ''}`} disabled={!!busy} aria-label={full ? `Desmarcar ${s.name}` : `Marcar ${s.name} inteira`}
@@ -328,9 +323,9 @@ export default function Details() {
           <div className="hscroll cast">
             {d.credits.cast.slice(0, 15).map((c) => (
               <Link key={c.credit_id} to={`/pessoa/${c.id}`} className="person">
-                <Poster path={c.profile_path} alt={c.name} size="w185" />
+                <Poster path={c.profile_path} alt={c.name} size="w185" captioned />
                 <strong>{c.name}</strong>
-                <span className="muted xs">{c.character}</span>
+                <span className="muted xs">{ptRole(c.character)}</span>
               </Link>
             ))}
           </div>
@@ -343,4 +338,14 @@ export default function Details() {
       {d && <ShareSheet info={info} progress={progress} open={sheet} onClose={() => setSheet(false)} />}
     </div>
   )
+}
+
+/** Cena pós-créditos: sempre à vista logo abaixo do nome, em três situações (tem, não tem, ainda não sabemos) */
+function SceneChip({ scene, type, canTell, onTell }) {
+  if (!scene.loaded) return <p className="scene s-wait" aria-hidden="true">Cena pós-créditos…</p>
+  const confirmed = scene.confirm > 0 && <span className="sub"> · confirmado por {scene.confirm} {scene.confirm === 1 ? 'pessoa' : 'pessoas'}</span>
+  if (scene.state === 'tem') return <p className="scene s-tem">🎬 {type === 'tv' ? 'Costuma ter cena pós-créditos' : sceneText(scene.count)}{confirmed}</p>
+  if (scene.state === 'nao') return <p className="scene s-nao">Sem cena pós-créditos{confirmed}</p>
+  if (scene.mine !== null || !canTell) return <p className="scene s-q">Cena pós-créditos: ainda não sabemos{scene.mine !== null && <span className="sub"> · seu aviso já conta</span>}</p>
+  return <button type="button" className="scene s-q" onClick={onTell}>Ainda não sabemos, viu {type === 'tv' ? 'a série' : 'o filme'}? Conte</button>
 }

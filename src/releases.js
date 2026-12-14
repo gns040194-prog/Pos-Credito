@@ -1,7 +1,7 @@
 // Lançamentos: sabe se um título ainda vai estrear ("Em breve") ou está nos cinemas agora.
 // Busca a data de estreia no Brasil só quando precisa e guarda no aparelho (S.U.B.L.U.: leve).
 import { useEffect, useState } from 'react'
-import { tmdb } from './tmdb'
+import { tmdb, brDate } from './tmdb'
 import { getCity, chains } from './cinemas'
 
 const K = 'poscredito:lanc:v1'
@@ -48,10 +48,8 @@ async function fetchInfo(type, id) {
     return { d: d.first_air_date || null, st: d.status || null }
   }
   const d = await tmdb(`/movie/${id}`, { append_to_response: 'release_dates' })
-  const br = d.release_dates?.results?.find((r) => r.iso_3166_1 === 'BR')?.release_dates || []
-  const th = br.find((r) => r.type === 3) || br.find((r) => r.type === 2)
-  const any = th || br.find((r) => r.type === 4) || br[0]
-  return { d: any?.release_date?.slice(0, 10) || d.release_date || null, th: !!th, t: d.title, o: d.original_title }
+  const { date, th } = brDate(d)
+  return { d: date || d.release_date || null, th, t: d.title, o: d.original_title }
 }
 
 // a informação ainda vale? perto da estreia confere todo dia; longe, uma vez por mês
@@ -76,7 +74,9 @@ export function useRelease(type, id, it = {}) {
   // precisa buscar? títulos já vistos não; datas antigas do catálogo também não
   let need = !seen && id != null && !fresh(e)
   if (need && hint && !e) {
-    if (type === 'tv' || hint > today) need = false // catálogo já diz que é futuro (ou série já no ar)
+    // série: a data do catálogo basta. Filme que vai estrear: busca a data do Brasil (a do catálogo é de outro país
+    // e fazia o cartaz mostrar um dia e a página outro)
+    if (type === 'tv') need = false
     else if (daysFrom(hint) < -CINEMA_DAYS - 10) need = false // lançou há muito tempo
   }
 
@@ -92,14 +92,16 @@ export function useRelease(type, id, it = {}) {
   }, [key, need]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (seen) return { phase: null, date: null, known: true }
-  const info = e ? (e.d || !hint ? e : { ...e, d: hint }) : hint ? { d: hint, th: null } : null
+  // filme que vai estrear, antes de saber a data do Brasil: mostra "EM BREVE" sem dia (nunca o dia de outro país)
+  const brPending = !e && type === 'movie' && hint && hint > today
+  const info = e ? (e.d || !hint ? e : { ...e, d: hint }) : brPending ? { d: hint, th: null, wait: true } : hint ? { d: hint, th: null } : null
   if (!info) return { phase: null, date: null, known: false }
   const d = info.d
   if (type === 'tv') {
     if (d ? d > today : SOON_TV.includes(info.st)) return { phase: 'soon', date: d, known: true }
     return { phase: null, date: d, known: true }
   }
-  if (!d || d > today) return { phase: 'soon', date: d, known: true, early: !!d && daysFrom(d) <= PRE_DAYS }
+  if (!d || d > today) return { phase: 'soon', date: info.wait ? null : d, known: true, early: !info.wait && !!d && daysFrom(d) <= PRE_DAYS }
   // nos cinemas: estreou nos cinemas do Brasil há até 60 dias
   if (!e?.th || -daysFrom(d) > CINEMA_DAYS) return { phase: null, date: d, known: true }
   if (!city) return { phase: 'cinema', date: d, known: true }
@@ -123,9 +125,7 @@ export function releaseState(type, d) {
   if (!d) return { soon: false, early: false, date: null }
   const today = todayBR()
   if (type === 'tv') return { soon: d.first_air_date ? d.first_air_date > today : SOON_TV.includes(d.status), early: false, date: d.first_air_date || null }
-  const br = d.release_dates?.results?.find((r) => r.iso_3166_1 === 'BR')?.release_dates || []
-  const first = br.map((r) => r.release_date?.slice(0, 10)).filter(Boolean).sort()[0]
-  const date = first || d.release_date || null
+  const date = brDate(d).date || d.release_date || null
   const soon = !date || date > today
   return { soon, early: soon && !!date && daysFrom(date) <= PRE_DAYS, date }
 }

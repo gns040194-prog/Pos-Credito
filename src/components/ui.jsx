@@ -3,7 +3,7 @@ import { useRelease, ribbonDate } from '../releases'
 import { useSceneCard } from '../scenes'
 import { img, titleOf, yearOf, typeOf } from '../tmdb'
 import { useSyncStatus } from '../store'
-import { HomeCard as QuickHome } from './QuickCard'
+import { HomeCard as QuickHome, CheckHint } from './QuickCard'
 import { Dislikeable, DislikeHint } from '../dislike'
 
 export const STATUS = [
@@ -59,13 +59,25 @@ export function SyncBadge() {
   return <div className={`syncbadge ${s}`}>{txt}</div>
 }
 
-export function Poster({ path, alt, size = 'w342' }) {
+/** Barra de progresso: anima por transform (mais leve que mudar a largura). v de 0 a 1 */
+export const bar = (v) => ({ transform: `scaleX(${Math.max(0, Math.min(1, v || 0))})` })
+
+// Largura da capa nas fileiras (igual ao CSS de .hscroll .card): o navegador escolhe w185 ou w342 pela tela
+const ROW_SIZES = '(min-width: 1440px) 180px, (min-width: 1024px) 168px, (min-width: 768px) 150px, 112px'
+
+/**
+ * Capa. captioned: o nome já aparece escrito ao lado (o leitor de tela não lê duas vezes).
+ * row: capa de fileira (leve: w185 ou w342 conforme a tela). eager: das primeiras da tela (carrega antes das outras).
+ */
+export function Poster({ path, alt, size = 'w342', captioned = false, row = false, eager = false }) {
   const src = img(path, size)
-  return src ? <img className="poster" src={src} alt={alt} loading="lazy" /> : <div className="poster ph">{alt}</div>
+  if (!src) return <div className="poster ph" aria-hidden={captioned || undefined}>{alt}</div>
+  const set = row ? { srcSet: `${img(path, 'w185')} 185w, ${img(path, 'w342')} 342w`, sizes: ROW_SIZES } : {}
+  return <img className="poster" src={src} {...set} alt={captioned ? '' : alt} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding="async" />
 }
 
 /** Cartão a partir de um resultado do TMDB */
-export function Card({ it, type, badge, progress, note }) {
+export function Card({ it, type, badge, progress, note, row = false, eager = false }) {
   const t = typeOf(it, type)
   const id = it.id ?? it.tmdb_id
   const name = it.title && !it.id ? it.title : titleOf(it)
@@ -75,34 +87,40 @@ export function Card({ it, type, badge, progress, note }) {
   return (
     <Link to={`/t/${t}/${id}`} className="card">
       <div className={`cardimg ${soon ? 'soon' : ''}`}>
-        <Poster path={it.poster_path} alt={name} />
+        <Poster path={it.poster_path} alt={name} captioned row={row} eager={eager} />
         {soon && <span className="ribbon" aria-label={`Em breve${rel.date ? `, estreia em ${new Date(rel.date + 'T12:00').toLocaleDateString('pt-BR')}` : ''}`}>EM BREVE{rel.date ? <> · {ribbonDate(rel.date)}</> : null}</span>}
         {rel.phase === 'cinema' && <span className="cinebadge">{scene && <i className="pcpill" title="Tem cena pós-créditos">✦ pós-créditos</i>}🎬 Nos cinemas</span>}
         {badge && !(soon && /Quero|Em breve/.test(badge)) && <span className="badge">{badge}</span>}
         {progress != null && (
-          <div className="pbar sm"><div style={{ width: `${Math.min(100, progress * 100)}%` }} /></div>
+          <div className="pbar sm"><div style={bar(progress)} /></div>
         )}
       </div>
       <div className="cardtitle">{name}</div>
       {note && <div className="cardnote">{note}</div>}
-      {it.id && <div className="cardsub">{[t === 'tv' ? 'Série' : 'Filme', yearOf(it)].filter(Boolean).join(' · ')}</div>}
+      {it.id && <div className="cardsub">{it.rerelease ? <><span className="rerelease">Relançamento</span> · {yearOf(it)}</> : [t === 'tv' ? 'Série' : 'Filme', yearOf(it)].filter(Boolean).join(' · ')}</div>}
     </Link>
   )
 }
 
-export function Row({ title, items, type, loading, more, moreLabel = 'Ver tudo', note, quick = true, dislike = false }) {
+/** Lugar guardado de uma capa enquanto a fileira carrega (mesma altura da capa com nome e ano: a tela não pula) */
+export const SkelCard = () => <div className="card skel" aria-hidden="true"><div className="skelimg" /><div className="skelline" /><div className="skelline short" /></div>
+
+/** priority: quantas capas do começo carregam primeiro (só na primeira fileira da tela) */
+export function Row({ title, items, type, loading, more, moreLabel = 'Ver tudo', note, quick = true, dislike = false, priority = 0 }) {
   if (!loading && !items?.length) return null
   return (
     <section className="row">
       <div className="rowhead">
         <h2>{title}</h2>
-        {more && <Link to={more} className="seeall">{moreLabel}</Link>}
+        {more && <Link to={more} className="seeall" aria-label={`${moreLabel} de ${title}`}>{moreLabel}</Link>}
       </div>
       {dislike && <DislikeHint />}
+      {priority > 0 && quick && <CheckHint />}
       <div className="hscroll">
-        {loading && Array.from({ length: 6 }).map((_, i) => <div key={i} className="card skel" />)}
-        {items?.map((it) => {
-          const el = quick && it.id ? <QuickHome key={(it.media_type || type) + it.id} it={it} type={type} note={note?.(it)} /> : <Card key={(it.media_type || type) + (it.id ?? it.tmdb_id)} it={it} type={type} note={note?.(it)} />
+        {loading && Array.from({ length: 6 }).map((_, i) => <SkelCard key={i} />)}
+        {items?.map((it, i) => {
+          const eager = i < priority
+          const el = quick && it.id ? <QuickHome key={(it.media_type || type) + it.id} it={it} type={type} note={note?.(it)} inRow eager={eager} /> : <Card key={(it.media_type || type) + (it.id ?? it.tmdb_id)} it={it} type={type} note={note?.(it)} row eager={eager} />
           return dislike ? <Dislikeable key={(it.media_type || type) + (it.id ?? it.tmdb_id)} it={it} type={type}>{el}</Dislikeable> : el
         })}
         {more && !loading && (

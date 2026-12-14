@@ -2,6 +2,7 @@ import { useAsync } from '../useAsync'
 import { collection } from '../tmdb'
 import { useStore } from '../store'
 import QuickCard from './QuickCard'
+import { bar } from './ui'
 
 /** Outros filmes da mesma franquia, em ordem de lançamento */
 export default function Collection({ col, currentId }) {
@@ -19,7 +20,7 @@ export default function Collection({ col, currentId }) {
         <h2 className="nomb">{q.data.name.replace(/\s*-\s*Coleção$|^Coleção\s*/i, '') || q.data.name}</h2>
         <span className="muted sm">{seen} de {parts.length} vistos</span>
       </div>
-      <div className="pbar sm"><div style={{ width: `${(seen / parts.length) * 100}%` }} /></div>
+      <div className="pbar sm"><div style={bar(seen / parts.length)} /></div>
       <div className="hscroll colrow">
         {parts.map((p, i) => (
           <div key={p.id} className={`colitem ${p.id === currentId ? 'current' : ''}`}>

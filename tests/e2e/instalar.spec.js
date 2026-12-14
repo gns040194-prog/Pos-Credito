@@ -1,5 +1,6 @@
 // Aviso de instalar o app: botão que abre a janela de instalação do navegador (Android/Chrome),
 // balão com o caminho no iPhone, nada para quem já instalou, e o × esconde sem insistir.
+// Só aparece para quem já voltou (2ª visita) ou abriu 2 títulos, e nunca na tela de entrada (R3).
 import { test, expect, devices } from '@playwright/test'
 import { mockApp, login } from './helpers'
 
@@ -13,11 +14,14 @@ const offerInstall = (page, outcome = 'accepted') => page.evaluate((outcome) => 
 }, outcome)
 
 const bar = (page) => page.locator('.installbar')
+// pessoa que já usou o app antes (2ª visita, alguns títulos abertos)
+const engaged = (page) => page.addInitScript(() => { if (!localStorage.getItem('poscredito:uso')) localStorage.setItem('poscredito:uso', JSON.stringify({ v: 1, t: 3 })) })
 
-test('Android: na tela de entrada aparece "Instalar", que abre a janela do navegador e some depois de instalar', async ({ page }) => {
+test('Android: quem volta ao app vê "Instalar", que abre a janela do navegador e some depois de instalar', async ({ page }) => {
   const { errors } = await mockApp(page)
-  await page.goto('/#/entrar')
-  await expect(page.locator('.authform')).toBeVisible()
+  await engaged(page)
+  await page.goto('/')
+  await expect(page.locator('.homesearch')).toBeVisible()
   await expect(bar(page)).toHaveCount(0) // sem o aviso do navegador, não mostra nada
   await offerInstall(page)
   await expect(bar(page)).toContainText('Instale o Pós-Crédito')
@@ -27,14 +31,28 @@ test('Android: na tela de entrada aparece "Instalar", que abre a janela do naveg
   expect(errors).toEqual([])
 })
 
+test('nunca aparece na tela de entrada (nem no cadastro), mesmo para quem já voltou', async ({ page }) => {
+  await mockApp(page)
+  await engaged(page)
+  await page.goto('/#/entrar')
+  await expect(page.locator('.authform')).toBeVisible()
+  await offerInstall(page)
+  await page.waitForTimeout(300)
+  await expect(bar(page)).toHaveCount(0)
+  await page.locator('.authform').getByRole('button', { name: 'Criar conta', exact: true }).click()
+  await expect(page.locator('.authform h2')).toHaveText('Criar conta')
+  await expect(bar(page)).toHaveCount(0)
+})
+
 test('o × esconde o aviso e ele não volta ao abrir de novo', async ({ page }) => {
   await mockApp(page)
-  await page.goto('/#/entrar')
+  await engaged(page)
+  await page.goto('/')
   await offerInstall(page)
   await page.getByRole('button', { name: 'Agora não' }).click()
   await expect(bar(page)).toHaveCount(0)
   await page.reload()
-  await expect(page.locator('.authform')).toBeVisible()
+  await expect(page.locator('.homesearch')).toBeVisible()
   await offerInstall(page)
   await page.waitForTimeout(300)
   await expect(bar(page)).toHaveCount(0)
@@ -42,6 +60,7 @@ test('o × esconde o aviso e ele não volta ao abrir de novo', async ({ page }) 
 
 test('recusar na janela do navegador também esconde o aviso', async ({ page }) => {
   await mockApp(page)
+  await engaged(page)
   await page.goto('/')
   await offerInstall(page, 'dismissed')
   await page.getByRole('button', { name: 'Instalar' }).click()
@@ -54,12 +73,13 @@ test('recusar na janela do navegador também esconde o aviso', async ({ page }) 
 
 test('quem já abre pelo app instalado não vê o aviso', async ({ page }) => {
   await mockApp(page)
+  await engaged(page)
   await page.addInitScript(() => {
     const mm = window.matchMedia.bind(window)
     window.matchMedia = (q) => (q.includes('display-mode: standalone') ? { matches: true, media: q, addEventListener() {}, removeEventListener() {} } : mm(q))
   })
-  await page.goto('/#/entrar')
-  await expect(page.locator('.authform')).toBeVisible()
+  await page.goto('/')
+  await expect(page.locator('.homesearch')).toBeVisible()
   await offerInstall(page)
   await page.waitForTimeout(300)
   await expect(bar(page)).toHaveCount(0)
@@ -67,6 +87,7 @@ test('quem já abre pelo app instalado não vê o aviso', async ({ page }) => {
 
 test('quem já entrou e usa pelo navegador vê o aviso acima da barra de baixo', async ({ page }) => {
   const { errors } = await mockApp(page)
+  await engaged(page)
   await login(page)
   await expect(page.locator('.bottomnav')).toBeVisible()
   await offerInstall(page)
@@ -80,6 +101,7 @@ test.describe('iPhone', () => {
   test.use({ userAgent: devices['iPhone 13'].userAgent })
   test('mostra o caminho Compartilhar → "Adicionar à Tela de Início", sem botão de instalar', async ({ page }) => {
     await mockApp(page)
+    await engaged(page)
     await page.goto('/')
     await expect(bar(page)).toContainText('Adicionar à Tela de Início')
     await expect(page.getByRole('button', { name: 'Instalar' })).toHaveCount(0)

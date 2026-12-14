@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Card } from './ui'
 import { useStore, updateTitle, removeTitle, setMeta, setEpisodes, getState } from '../store'
 import { details, season, titleOf, typeOf } from '../tmdb'
@@ -86,7 +86,7 @@ export default function QuickCard({ it, type, note }) {
 }
 
 /** Capa compacta do Início: selo de status + botão pequeno no canto */
-export function HomeCard({ it, type, note, progress }) {
+export function HomeCard({ it, type, note, progress, inRow = false, eager = false }) {
   const t = typeOf(it, type)
   const key = `${t}:${it.id}`
   const row = useStore((s) => s.titles[key])
@@ -97,6 +97,7 @@ export function HomeCard({ it, type, note, progress }) {
 
   function mark(e) {
     e.preventDefault()
+    hintDone()
     const prev = row?.status ? { status: row.status } : null
     const status = soon ? 'quero' : t === 'movie' ? 'assistido' : 'assistindo'
     if (blocked(it, t, status)) return
@@ -111,12 +112,38 @@ export function HomeCard({ it, type, note, progress }) {
 
   return (
     <div className="hcard">
-      <Card it={it} type={type} badge={BADGE[row?.status]} note={note} progress={progress} />
+      <Card it={it} type={type} badge={BADGE[row?.status]} note={note} progress={progress} row={inRow} eager={eager} />
       {!done && (
         <button className="minicheck" onClick={mark} aria-label={soon ? `Quero assistir ${titleOf(it)}` : t === 'movie' ? `Já vi ${titleOf(it)}` : `Assistindo ${titleOf(it)}`}>
           {soon ? '☆' : '✓'}
         </button>
       )}
     </div>
+  )
+}
+
+// Dica das capas do Início: aparece até a pessoa usar o ☆/✓ pela primeira vez (ou fechar no ×)
+const HINT = 'poscredito:dica-capas' // preferência da pessoa (não é cache)
+const HINT_EV = 'poscredito:dica-capas'
+const hintSeen = () => { try { return !!localStorage.getItem(HINT) } catch { return true } }
+function hintDone() {
+  if (hintSeen()) return
+  try { localStorage.setItem(HINT, '1') } catch { /* ignora */ }
+  window.dispatchEvent(new Event(HINT_EV))
+}
+
+export function CheckHint() {
+  const [seen, setSeen] = useState(hintSeen)
+  useEffect(() => {
+    const f = () => setSeen(true)
+    window.addEventListener(HINT_EV, f)
+    return () => window.removeEventListener(HINT_EV, f)
+  }, [])
+  if (seen) return null
+  return (
+    <p className="checkhint">
+      <span>Nas capas: <b>☆</b> quero ver · <b>✓</b> já vi</span>
+      <button type="button" className="introx" onClick={hintDone} aria-label="Fechar dica">×</button>
+    </p>
   )
 }

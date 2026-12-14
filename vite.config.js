@@ -17,7 +17,7 @@ export default defineConfig({
       manifest: {
         name: 'Pós-Crédito',
         short_name: 'Pós-Crédito',
-        description: 'Registre os filmes e séries que você assiste',
+        description: 'Onde assistir, cena pós-créditos e dublagem. Tudo num lugar. 100% gratuito, estamos em fase de testes.',
         lang: 'pt-BR',
         theme_color: '#0b0c10',
         background_color: '#0b0c10',
