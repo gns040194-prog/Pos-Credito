@@ -26,3 +26,18 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm test
+
+  # M5: os caminhos principais no motor do Safari (WebKit), com a tela do iPhone 13.
+  # Não é um iPhone de verdade; pega diferenças do Safari (layout, CSS, toque) antes de publicar.
+  iphone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npm run test:iphone

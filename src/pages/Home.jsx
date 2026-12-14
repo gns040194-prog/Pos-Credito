@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import HomeCustomizer, { loadPrefs, savePrefs } from '../components/HomeCustomizer'
 import { CategoryRow, FavActorsRow, FavVoicesRow } from '../components/ExtraRows'
 import { catByKey } from '../tmdb'
@@ -22,6 +22,25 @@ import { GuestIntro } from '../components/Pitch'
 // O que quem está sem conta vê no Início (só o que não depende da lista da pessoa)
 const PUBLIC_SECTIONS = new Set(['em-alta', 'cinemas', 'lancamentos-filmes', 'lancamentos-series', 'filmes', 'series', 'animes'])
 
+// Fileiras que vêm do TMDB (públicas): carregam sob demanda e não repetem título entre si
+const LISTS_ON_HOME = ['em-alta', 'cinemas', 'lancamentos-filmes', 'lancamentos-series', 'filmes', 'series', 'animes']
+// as fileiras que já carregaram nesta visita (voltar ao Início não faz esperar de novo)
+const reached = new Set()
+
+/** Avisa quando o lugar da fileira chega a menos de ~1 tela de distância (aí ela busca as capas) */
+function Near({ on, onNear, children }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    if (on) return
+    const el = ref.current
+    if (!el || typeof IntersectionObserver === 'undefined') { onNear(); return }
+    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { io.disconnect(); onNear() } }, { rootMargin: '600px 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [on]) // eslint-disable-line react-hooks/exhaustive-deps
+  return <div ref={ref} className="rowslot">{children}</div>
+}
+
 const reasonText = (t) =>
   t.reason === 'genero' && t.genre_id ? (t.genre_id === 16 && t.anime ? 'Porque você curte anime' : `Porque você curte ${GENRES[t.genre_id] || 'esse gênero'}`)
     : t.reason === 'gosto' ? 'Gosto parecido com o seu' : null
@@ -41,13 +60,20 @@ export default function Home() {
     () => Object.values(titles).filter((t) => t.status === 'quero').sort((a, b) => b.updated_at.localeCompare(a.updated_at)).slice(0, 20),
     [titles],
   )
-  const tr = useAsync(() => fetchList('em-alta'), [], 'home:em-alta')
-  const pm = useAsync(() => fetchList('filmes'), [], 'home:filmes')
-  const pt = useAsync(() => fetchList('series'), [], 'home:series')
-  const pa = useAsync(() => fetchList('animes'), [], 'home:animes')
-  const lf = useAsync(() => fetchList('lancamentos-filmes'), [], 'home:lancamentos-filmes')
-  const cn = useAsync(() => fetchList('cinemas'), [], 'home:cinemas')
-  const ls = useAsync(() => fetchList('lancamentos-series'), [], 'home:lancamentos-series')
+  const [prefs, setPrefs] = useState(loadPrefs)
+  const visible = prefs.order.filter((id) => !prefs.hidden.includes(id) && (!guest || PUBLIC_SECTIONS.has(id)))
+  // M5: as fileiras públicas de baixo só buscam no TMDB quando a pessoa chega perto delas.
+  // "Em alta" e "Em cartaz" sempre carregam (a campanha de cinema usa a lista), e também as 2 primeiras que aparecem.
+  const [near, setNear] = useState(() => new Set([...reached, 'em-alta', 'cinemas', ...visible.filter((id) => LISTS_ON_HOME.includes(id)).slice(0, 2)]))
+  const reach = (id) => { reached.add(id); setNear((n) => (n.has(id) ? n : new Set(n).add(id))) }
+  const list = (id) => (near.has(id) ? fetchList(id) : Promise.resolve(null))
+  const tr = useAsync(() => list('em-alta'), [near.has('em-alta')], 'home:em-alta')
+  const pm = useAsync(() => list('filmes'), [near.has('filmes')], 'home:filmes')
+  const pt = useAsync(() => list('series'), [near.has('series')], 'home:series')
+  const pa = useAsync(() => list('animes'), [near.has('animes')], 'home:animes')
+  const lf = useAsync(() => list('lancamentos-filmes'), [near.has('lancamentos-filmes')], 'home:lancamentos-filmes')
+  const cn = useAsync(() => list('cinemas'), [near.has('cinemas')], 'home:cinemas')
+  const ls = useAsync(() => list('lancamentos-series'), [near.has('lancamentos-series')], 'home:lancamentos-series')
   const nTitles = Object.keys(titles).length
   const nShows = Object.values(titles).filter((t) => t.media_type === 'tv' && (t.status === 'assistindo' || t.status === 'assistido')).length
   const tw = useAsync(mine(() => followedShows()), [nShows], 'home:tv')
@@ -65,7 +91,7 @@ export default function Home() {
     setHidden((h) => new Set(h).add(k))
     try { await dismissRecommendation(t.media_type, t.tmdb_id) } catch { setHidden((h) => { const n = new Set(h); n.delete(k); return n }) }
   }
-  const offline = tr.error && pm.error
+  const offline = tr.error && cn.error
 
   // O que você já viu (ou abandonou) não aparece nas fileiras do Início
   const nope = useDislikedSet()
@@ -73,7 +99,6 @@ export default function Home() {
     const st = titles[`${it.media_type || type}:${it.id ?? it.tmdb_id}`]?.status
     return st !== 'assistido' && st !== 'abandonei'
   })
-  const [prefs, setPrefs] = useState(loadPrefs)
   useEffect(() => {
     const reload = () => setPrefs(loadPrefs())
     window.addEventListener('poscredito:inicio', reload)
@@ -84,7 +109,17 @@ export default function Home() {
   const [editing, setEditing] = useState(!!loc.state?.personalizar)
   useEffect(() => { if (loc.state?.personalizar) navTo('.', { replace: true, state: null }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const visible = prefs.order.filter((id) => !prefs.hidden.includes(id) && (!guest || PUBLIC_SECTIONS.has(id)))
+  // M1: cada título aparece uma vez só no Início, na primeira fileira pública em que entra (de cima para baixo)
+  const data = { 'em-alta': [tr, null], cinemas: [cn, 'movie'], 'lancamentos-filmes': [lf, 'movie'], 'lancamentos-series': [ls, 'tv'], filmes: [pm, 'movie'], series: [pt, 'tv'], animes: [pa, 'tv'] }
+  const rows = {}
+  const shown = new Set()
+  for (const id of visible) {
+    if (!data[id]) continue
+    const [q, type] = data[id]
+    rows[id] = fresh(q.data?.results, type).filter((it) => !shown.has(`${it.media_type || type}:${it.id}`))
+    for (const it of rows[id]) shown.add(`${it.media_type || type}:${it.id}`)
+  }
+  const wait = (id, q) => !near.has(id) || q.loading
   // as 4 primeiras capas da primeira fileira que aparece carregam antes das outras (o resto só quando chega perto da tela)
   const empty = { continuar: !watching.length, quero: !wanted.length, novidades: !tw.data?.news?.length, proximos: !tw.data?.upcoming?.length,
     sugeridos: !sg.loading && !sg.data?.length, nota: true, indicados: !recs.length, bolha: !bt.data?.length, 'fav-atores': true, 'fav-vozes': true }
@@ -125,24 +160,24 @@ export default function Home() {
         </div>
       </section>
     ),
-    'em-alta': !offline && <Row priority={P('em-alta')} title="Em alta na semana" items={fresh(tr.data?.results)} loading={tr.loading} more="/explorar/em-alta" />,
-    cinemas: !offline && <Row priority={P('cinemas')} title="Em cartaz nos cinemas" items={fresh(cn.data?.results, 'movie')} type="movie" loading={cn.loading} more="/explorar/cinemas" />,
-    'lancamentos-filmes': !offline && <Row priority={P('lancamentos-filmes')} title="Filmes em lançamento" items={fresh(lf.data?.results, 'movie')} type="movie" loading={lf.loading} more="/explorar/lancamentos-filmes" />,
-    'lancamentos-series': !offline && <Row priority={P('lancamentos-series')} title="Séries com episódios novos" items={fresh(ls.data?.results, 'tv')} type="tv" loading={ls.loading} more="/explorar/lancamentos-series" />,
-    filmes: !offline && <Row priority={P('filmes')} title="Filmes populares" items={fresh(pm.data?.results, 'movie')} type="movie" loading={pm.loading} more="/explorar/filmes" />,
-    series: !offline && <Row priority={P('series')} title="Séries populares" items={fresh(pt.data?.results, 'tv')} type="tv" loading={pt.loading} more="/explorar/series" />,
-    animes: !offline && <Row priority={P('animes')} title="Animes populares" items={fresh(pa.data?.results, 'tv')} type="tv" loading={pa.loading} more="/explorar/animes" />,
+    'em-alta': !offline && <Row priority={P('em-alta')} title="Em alta na semana" items={rows['em-alta']} loading={wait('em-alta', tr)} more="/explorar/em-alta" />,
+    cinemas: !offline && <Row priority={P('cinemas')} title="Em cartaz nos cinemas" items={rows.cinemas} type="movie" loading={wait('cinemas', cn)} more="/explorar/cinemas" />,
+    'lancamentos-filmes': !offline && <Row priority={P('lancamentos-filmes')} title="Filmes em lançamento" items={rows['lancamentos-filmes']} type="movie" loading={wait('lancamentos-filmes', lf)} more="/explorar/lancamentos-filmes" />,
+    'lancamentos-series': !offline && <Row priority={P('lancamentos-series')} title="Séries com episódios novos" items={rows['lancamentos-series']} type="tv" loading={wait('lancamentos-series', ls)} more="/explorar/lancamentos-series" />,
+    filmes: !offline && <Row priority={P('filmes')} title="Filmes populares" items={rows.filmes} type="movie" loading={wait('filmes', pm)} more="/explorar/filmes" />,
+    series: !offline && <Row priority={P('series')} title="Séries populares" items={rows.series} type="tv" loading={wait('series', pt)} more="/explorar/series" />,
+    animes: !offline && <Row priority={P('animes')} title="Animes populares" items={rows.animes} type="tv" loading={wait('animes', pa)} more="/explorar/animes" />,
     'fav-atores': !offline && <FavActorsRow />,
     'fav-vozes': !offline && <FavVoicesRow />,
   }
   const section = (id) => (id.startsWith('cat:') ? !offline && catByKey(id.slice(4)) && <CategoryRow c={catByKey(id.slice(4))} /> : SECTIONS[id])
 
   return (
-    <div className="page">
+    <div className="page home">
       <header className="top brand">
         <img src="./icon.svg" alt="" width="34" height="34" />
         <h1 className="grow">Pós-Crédito</h1>
-        {guest ? <button className="btn primary enter" onClick={() => goAuth('entrar', 'entrar')}>Entrar</button> : (
+        {guest ? <button className="btn primary enter" onClick={() => goAuth('entrar', 'entrar', 'topo')}>Entrar</button> : (
           <>
             <Link to="/avisos" className="bell" aria-label={unread ? `${unread} avisos novos` : 'Avisos'}>
               <Icon d={BELL} />
@@ -158,7 +193,9 @@ export default function Home() {
       {!guest && <RetroCard titles={titles} episodes={episodes} />}
       {!guest && <SatisfactionCard />}
       <EventBlock items={fresh(cn.data?.results, 'movie')} loading={cn.loading} offline={offline} />
-      {visible.map((id) => <Fragment key={id}>{section(id)}</Fragment>)}
+      {visible.map((id) => (LISTS_ON_HOME.includes(id)
+        ? <Near key={id} on={near.has(id)} onNear={() => reach(id)}>{section(id)}</Near>
+        : <Fragment key={id}>{section(id)}</Fragment>))}
       {offline && <div className="empty"><p>{guest ? 'Sem conexão. Tente de novo quando a internet voltar.' : 'Sem conexão. Sua lista continua disponível em “Minha lista”.'}</p></div>}
       {!guest && <button className="btn wide ghost custom" onClick={() => setEditing(true)}>⚙️ Personalizar início</button>}
       {editing && <HomeCustomizer prefs={prefs} onChange={(p) => { setPrefs(p); savePrefs(p) }} onClose={() => setEditing(false)} />}

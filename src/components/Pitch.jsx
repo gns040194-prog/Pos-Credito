@@ -21,7 +21,7 @@ export function GuestIntro() {
       <button type="button" className="introx" onClick={close} aria-label="Fechar apresentação">×</button>
       <p className="pitch">{PITCH}</p>
       <Seal />
-      <button type="button" className="btn primary" onClick={() => goAuth('criar', 'entrar')}>Criar conta grátis</button>
+      <button type="button" className="btn primary" onClick={() => goAuth('criar', 'inicio', 'inicio')}>Criar conta grátis</button>
     </section>
   )
 }

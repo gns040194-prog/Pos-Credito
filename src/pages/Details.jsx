@@ -209,7 +209,8 @@ export default function Details() {
         </section>
       )}
       {type === 'movie' && d && <Theaters d={d} scene={scene.state === 'tem' ? sceneText(scene.count).replace('Tem', 'tem') : null} />}
-      {type === 'movie' && provBox}
+      {/* M3: "Onde assistir" vem logo depois dos botões, para filme e para série */}
+      {provBox}
 
       {(row?.status === 'assistido' || row?.status === 'abandonei' || row?.rating || row?.notes) && (
         <section className="box rated">
@@ -315,8 +316,8 @@ export default function Details() {
       )}
       {type === 'movie' && d?.belongs_to_collection && row?.status !== 'assistido' && <Collection col={d.belongs_to_collection} currentId={d.id} />}
 
-      {type === 'tv' && provBox}
-
+      {/* M3: a dublagem vem antes do elenco original */}
+      {d && <DubCast d={d} type={type} />}
       {d?.credits?.cast?.length > 0 && (
         <section className="box">
           <h2>Elenco</h2>
@@ -331,7 +332,6 @@ export default function Details() {
           </div>
         </section>
       )}
-      {d && <DubCast d={d} type={type} />}
       </div>
       </div>
       {listsOpen && <ListSheet it={{ media_type: type, tmdb_id: Number(id), title: info.title, poster_path: info.poster_path }} onClose={() => setListsOpen(false)} />}

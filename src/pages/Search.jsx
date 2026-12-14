@@ -15,6 +15,8 @@ export default function Search() {
   const decade = params.get('decada') || ''
   const stream = params.get('stream') || ''
   const [q, setQ] = useState(query)
+  const nFilters = [cat, decade, stream].filter(Boolean).length
+  const [moreOpen, setMoreOpen] = useState(() => nFilters > 0) // com filtro escolhido, já abre mostrando
   const active = Boolean(query || stream) // tem texto ou, sem texto, um streaming escolhido
   const url = useLocation().pathname + useLocation().search
   const cached = useRef(listCache.get(url))
@@ -89,26 +91,35 @@ export default function Search() {
       </header>
         {query && (
           <div className="filters2 sfilters">
+            {/* M4: só o tipo fica à mostra; categoria, época e streaming ficam dentro de "Filtros" */}
             <div className="chips">
               {TYPES.map(([id, l]) => (
                 <button key={id} className={`chip ${type === id ? 'on' : ''}`} onClick={() => setP({ tipo: id === 'todos' ? '' : id, cat: '' })}>{l}</button>
               ))}
+              <button className={`chip filtersbtn ${nFilters ? 'on' : ''}`} aria-expanded={moreOpen} aria-controls="maisfiltros" onClick={() => setMoreOpen(!moreOpen)}>
+                Filtros{nFilters ? ` (${nFilters})` : ''} {moreOpen ? '▴' : '▾'}
+              </button>
             </div>
-            <div className="chips">
-              <button className={`chip sm ${!cat ? 'on' : ''}`} onClick={() => setP({ cat: '' })}>Todas as categorias</button>
-              {cats.map((c) => (
-                <button key={c.key} className={`chip sm ${cat === c.key ? 'on' : ''}`} onClick={() => setP({ cat: c.key })}>{c.name}</button>
-              ))}
-            </div>
-            <div className="selrow">
-              <select value={decade} onChange={(e) => setP({ decada: e.target.value })} aria-label="Época">
-                {DECADES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-              </select>
-              <select value={stream} onChange={(e) => setP({ stream: e.target.value })} aria-label="Streaming">
-                <option value="">Todos os streamings</option>
-                {PROVIDERS.map(([id, n]) => <option key={id} value={id}>{n}</option>)}
-              </select>
-            </div>
+            {moreOpen && (
+              <div id="maisfiltros" className="morefilters">
+                <div className="chips">
+                  <button className={`chip sm ${!cat ? 'on' : ''}`} onClick={() => setP({ cat: '' })}>Todas as categorias</button>
+                  {cats.map((c) => (
+                    <button key={c.key} className={`chip sm ${cat === c.key ? 'on' : ''}`} onClick={() => setP({ cat: c.key })}>{c.name}</button>
+                  ))}
+                </div>
+                <div className="selrow">
+                  <select value={decade} onChange={(e) => setP({ decada: e.target.value })} aria-label="Época">
+                    {DECADES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                  </select>
+                  <select value={stream} onChange={(e) => setP({ stream: e.target.value })} aria-label="Streaming">
+                    <option value="">Todos os streamings</option>
+                    {PROVIDERS.map(([id, n]) => <option key={id} value={id}>{n}</option>)}
+                  </select>
+                </div>
+                {nFilters > 0 && <button className="link sm" onClick={() => setP({ cat: '', decada: '', stream: '' })}>Limpar filtros</button>}
+              </div>
+            )}
           </div>
         )}
 
