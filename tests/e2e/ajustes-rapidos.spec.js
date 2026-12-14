@@ -151,6 +151,8 @@ test('R8: retorno ao apertar, contorno para o teclado, barras leves e menos movi
   const pbar = await page.evaluate(() => { const p = document.createElement('div'); p.className = 'pbar'; const c = document.createElement('div'); p.append(c); document.body.append(p); return getComputedStyle(c).transitionProperty })
   expect(pbar).toBe('transform')
   await page.goto('/#/t/movie/1')
+  await page.reload() // a tela de entrar fica até recarregar
+  await expect(page.locator('.dhead h1')).toBeVisible()
   await page.getByRole('button', { name: 'Quero assistir' }).click()
   const dur = await page.locator('.sheet').evaluate((e) => parseFloat(getComputedStyle(e).animationDuration))
   expect(dur).toBeLessThan(0.01)
@@ -176,7 +178,7 @@ test('R10: filme antigo de volta aos cinemas ganha "Relançamento" e vai para o 
   await page.goto('/')
   const row = page.locator('section.row', { has: page.getByRole('heading', { name: 'Em cartaz nos cinemas' }) })
   await expect(row.locator('.cardtitle')).toHaveText(['Estreia Nova', 'Outra Estreia', 'Clássico de Volta'])
-  await expect(row.locator('.card', { hasText: 'Clássico de Volta' }).locator('.cardsub')).toHaveText('Relançamento · 2001')
+  await expect(row.locator('.card', { hasText: 'Clássico de Volta' }).locator('.cardsub')).toHaveText('Relançamento')
   await expect(row.locator('.card', { hasText: 'Estreia Nova' }).locator('.cardsub')).not.toContainText('Relançamento')
 })
 

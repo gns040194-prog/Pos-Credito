@@ -97,13 +97,14 @@ export function Card({ it, type, badge, progress, note, row = false, eager = fal
       </div>
       <div className="cardtitle">{name}</div>
       {note && <div className="cardnote">{note}</div>}
-      {it.id && <div className="cardsub">{it.rerelease ? <><span className="rerelease">Relançamento</span> · {yearOf(it)}</> : [t === 'tv' ? 'Série' : 'Filme', yearOf(it)].filter(Boolean).join(' · ')}</div>}
+      {it.id && <div className="cardsub">{it.rerelease ? <span className="rerelease">Relançamento</span> : [t === 'tv' ? 'Série' : 'Filme', yearOf(it)].filter(Boolean).join(' · ')}</div>}
     </Link>
   )
 }
 
 /** Lugar guardado de uma capa enquanto a fileira carrega (mesma altura da capa com nome e ano: a tela não pula) */
-export const SkelCard = () => <div className="card skel" aria-hidden="true"><div className="skelimg" /><div className="skelline" /><div className="skelline short" /></div>
+// mesmas classes de texto da capa real (título de 2 linhas + 1 linha embaixo): a fileira não pula ao carregar
+export const SkelCard = () => <div className="card skel" aria-hidden="true"><div className="skelimg" /><div className="cardtitle"><span className="skelbar">&nbsp;</span><br />&nbsp;</div><div className="cardsub"><span className="skelbar short">&nbsp;</span></div></div>
 
 /** priority: quantas capas do começo carregam primeiro (só na primeira fileira da tela) */
 export function Row({ title, items, type, loading, more, moreLabel = 'Ver tudo', note, quick = true, dislike = false, priority = 0 }) {
