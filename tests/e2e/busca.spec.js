@@ -27,6 +27,7 @@ test('filtra a busca por streaming e guarda o filtro no endereço', async ({ pag
   await expect(page.getByRole('heading', { name: 'Pessoas' })).toBeVisible()
   expect(asked).toHaveLength(0) // sem filtro, não consulta streaming
 
+  await page.getByRole('button', { name: /^Filtros/ }).click()
   await page.getByLabel('Streaming').selectOption({ label: 'Prime Video' })
   await expect(page).toHaveURL(/stream=119/)
   await expect(page.getByText('Série no Prime')).toBeVisible()

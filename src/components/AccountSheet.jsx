@@ -18,8 +18,8 @@ export const WHY = {
 function Buttons({ reason, onClose }) {
   return (
     <div className="accbtns">
-      <button className="btn primary wide" onClick={() => { onClose?.(); goAuth('criar', reason) }}>Criar conta grátis</button>
-      <button className="btn wide" onClick={() => { onClose?.(); goAuth('entrar', reason) }}>Já tenho conta</button>
+      <button className="btn primary wide" onClick={() => { onClose?.(); goAuth('criar', reason, 'pedido-criar') }}>Criar conta grátis</button>
+      <button className="btn wide" onClick={() => { onClose?.(); goAuth('entrar', reason, 'pedido-entrar') }}>Já tenho conta</button>
       {onClose && <button className="link muted" onClick={onClose}>Agora não</button>}
     </div>
   )

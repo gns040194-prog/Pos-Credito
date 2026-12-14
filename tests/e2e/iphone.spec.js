@@ -1,0 +1,63 @@
+// M5: caminhos principais no motor do Safari (WebKit) com a tela do iPhone 13 (roda em npm run test:iphone).
+// Não substitui um iPhone de verdade (não testa instalar na Tela de Início, notificações nem o teclado do iOS).
+import { test, expect } from '@playwright/test'
+import { mockApp } from './helpers'
+
+const movie = (id, title, extra = {}) => ({ id, title, original_title: title, original_language: 'en', media_type: 'movie', release_date: '2024-05-10', poster_path: `/p${id}.svg`, ...extra })
+const many = (from, label) => Array.from({ length: 6 }, (_, i) => movie(from + i, `${label} ${i + 1}`))
+const page1 = (results) => ({ page: 1, total_pages: 1, results })
+const detail = { ...movie(101, 'Alta 2'), overview: 'Sinopse.', runtime: 100, genres: [], credits: { cast: [], crew: [] }, release_dates: { results: [] }, videos: { results: [] }, keywords: { keywords: [] },
+  'watch/providers': { results: { BR: { flatrate: [{ provider_id: 8, provider_name: 'Netflix', logo_path: '/n.svg' }] } } } }
+const tmdb = (p, u) => {
+  if (p === '/trending/all/week') return page1(many(100, 'Alta'))
+  if (p === '/movie/now_playing') return page1(many(200, 'Cinema'))
+  if (p === '/discover/movie') return page1(many(u.searchParams.get('with_release_type') ? 300 : 400, 'Filme'))
+  if (p === '/movie/101') return detail
+  if (p === '/search/multi') return page1([movie(1, 'Achado')])
+}
+
+test('iPhone: Início sem conta abre, rola e carrega as fileiras de baixo, sem erro', async ({ page }) => {
+  const { errors } = await mockApp(page, { tmdb })
+  await page.goto('/')
+  await expect(page.locator('.guestintro')).toBeVisible()
+  await expect(page.locator('section.row').first().locator('.cardtitle').first()).toBeVisible()
+  for (let i = 0; i < 6; i++) { await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await page.waitForTimeout(200) }
+  await expect(page.locator('section.row', { has: page.getByRole('heading', { name: 'Filmes populares' }) }).locator('.cardtitle').first()).toBeVisible()
+  // a barra de baixo fica presa embaixo e visível
+  const nav = await page.locator('.bottomnav').boundingBox()
+  expect(Math.round(nav.y + nav.height)).toBe(page.viewportSize().height)
+  expect(errors).toEqual([])
+})
+
+test('iPhone: página do título abre com Onde assistir e o pedido de conta aparece ao tocar em Quero assistir', async ({ page }) => {
+  const { errors } = await mockApp(page, { tmdb })
+  await page.goto('/#/t/movie/101')
+  await expect(page.locator('.dhead h1')).toHaveText('Alta 2')
+  await expect(page.getByRole('heading', { name: 'Onde assistir no Brasil' })).toBeVisible()
+  await page.locator('.statusgrid').getByRole('button', { name: 'Quero assistir' }).tap()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('iPhone: Busca com "Filtros" e campos com letra de 16 px (sem zoom ao tocar)', async ({ page }) => {
+  await mockApp(page, { tmdb })
+  await page.goto('/#/buscar?q=teste')
+  await expect(page.getByText('Achado')).toBeVisible()
+  expect(await page.locator('.searchbox').evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(16)
+  await page.getByRole('button', { name: /^Filtros/ }).tap()
+  const sel = page.getByLabel('Época')
+  await expect(sel).toBeVisible()
+  expect(await sel.evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(16)
+})
+
+test('iPhone: tela de entrar ocupa a tela toda, com o degradê e campos sem zoom', async ({ page }) => {
+  await mockApp(page)
+  await page.goto('/#/entrar')
+  const auth = page.locator('.auth')
+  await expect(auth).toBeVisible()
+  expect((await auth.boundingBox()).height).toBeGreaterThanOrEqual(page.viewportSize().height - 1)
+  expect(await auth.evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('gradient')
+  for (const input of await page.locator('.authform input').all()) {
+    expect(await input.evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(16)
+  }
+})

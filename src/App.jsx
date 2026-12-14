@@ -12,10 +12,10 @@ import Home from './pages/Home'
 import Search from './pages/Search'
 import Details from './pages/Details'
 const Season = lazy(() => import('./pages/Season'))
-import MyList from './pages/MyList'
+const MyList = lazy(() => import('./pages/MyList')) // M5: abre só quando a pessoa vai à aba
 const Stats = lazy(() => import('./pages/Stats'))
-import Profile from './pages/Profile'
-import Notifications from './pages/Notifications'
+const Profile = lazy(() => import('./pages/Profile')) // M5: abre só quando a pessoa vai à aba
+const Notifications = lazy(() => import('./pages/Notifications')) // M5: abre só quando a pessoa vai à aba
 const Invite = lazy(() => import('./pages/Invite'))
 const Recommendation = lazy(() => import('./pages/Recommendation'))
 const Explore = lazy(() => import('./pages/Explore'))

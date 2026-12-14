@@ -17,7 +17,11 @@ const ONCE = 'poscredito:visitante-contado'
 const PENDING_MS = 30 * 60 * 1000
 
 // Motivos aceitos pelo servidor (o mesmo vale no script do banco)
-export const REASONS = ['quero', 'javi', 'episodio', 'favorito', 'lista', 'naocurto', 'cena', 'juntos', 'minhalista', 'perfil', 'entrar']
+export const REASONS = ['quero', 'javi', 'episodio', 'favorito', 'lista', 'naocurto', 'cena', 'juntos', 'minhalista', 'perfil', 'entrar', 'inicio']
+
+// M7: os toques do caminho até a conta (o mesmo vale no script supabase/caminho-visitante.sql)
+// inicio = "Criar conta grátis" da apresentação; topo = "Entrar" do topo; pedido-criar / pedido-entrar = botões do pedido de conta
+export const STEPS = ['inicio', 'topo', 'pedido-criar', 'pedido-entrar']
 
 const rpc = (fn, args) => { try { supabase?.rpc(fn, args).then(() => {}, () => {}) } catch { /* nunca atrapalha */ } }
 
@@ -52,8 +56,20 @@ export function needAccount(reason, pending) {
   return true
 }
 
+/** Conta um toque no caminho até a conta (total do dia; uma vez por toque em cada aba; se o banco ainda não tiver o contador, nada acontece) */
+export function countStep(step) {
+  if (!STEPS.includes(step)) return
+  const k = `poscredito:passo-${step}`
+  try {
+    if (sessionStorage.getItem(k)) return
+    sessionStorage.setItem(k, '1')
+  } catch { return }
+  rpc('count_visitor_step', { p_step: step })
+}
+
 /** Vai para a tela de entrada (criar ou entrar), lembrando que veio do modo visitante */
-export function goAuth(mode, reason = 'entrar') {
+export function goAuth(mode, reason = 'entrar', step) {
+  if (guest && step) countStep(step)
   try { localStorage.setItem(CAME, reason) } catch { /* ignora */ }
   if (asked) savePending(asked.info, asked.status)
   asked = null

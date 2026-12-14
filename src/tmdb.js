@@ -98,11 +98,40 @@ export const LISTS = {
   'em-alta': { title: 'Em alta na semana', type: 'all', path: '/trending/all/week' },
   cinemas: { title: 'Em cartaz nos cinemas', type: 'movie', path: '/movie/now_playing', params: { region: 'BR' } },
   filmes: { title: 'Filmes populares', type: 'movie', discover: { sort_by: 'popularity.desc', 'vote_count.gte': '50' } },
-  series: { title: 'Séries populares', type: 'tv', discover: { sort_by: 'popularity.desc', 'vote_count.gte': '50' } },
+  series: { title: 'Séries populares', type: 'tv', discover: { sort_by: 'popularity.desc', 'vote_count.gte': '50', without_genres: '10763,10766,10767' } },
   animes: { title: 'Animes populares', type: 'tv', baseGenre: 16, discover: { with_original_language: 'ja', sort_by: 'popularity.desc', 'vote_count.gte': '50' } },
-  'lancamentos-filmes': { title: 'Filmes em lançamento', type: 'movie', recent: true, discover: () => ({ sort_by: 'popularity.desc', 'primary_release_date.gte': shift(-75), 'primary_release_date.lte': shift(0) }) },
-  'lancamentos-series': { title: 'Séries com episódios novos', type: 'tv', recent: true, discover: () => ({ sort_by: 'popularity.desc', 'air_date.gte': shift(-10), 'air_date.lte': shift(7) }) },
+  // estreias nos cinemas do Brasil (data brasileira, tipo cinema ou estreia limitada), não a data do país de origem
+  'lancamentos-filmes': { title: 'Filmes em lançamento', type: 'movie', recent: true, discover: () => ({ sort_by: 'popularity.desc', region: 'BR', with_release_type: '2|3', 'release_date.gte': shift(-75), 'release_date.lte': shift(0) }) },
+  // só séries que dá para ver no Brasil, sem talk show, jornal, novela diária e reality
+  'lancamentos-series': { title: 'Séries com episódios novos', type: 'tv', recent: true, discover: () => ({ sort_by: 'popularity.desc', 'air_date.gte': shift(-10), 'air_date.lte': shift(7), without_genres: NOT_SERIES.join(','), watch_region: 'BR', with_watch_monetization_types: 'flatrate|free|ads' }) },
 }
+
+/**
+ * Curadoria das fileiras do Início e do "Ver tudo" (M1): o que não é para o público brasileiro sai.
+ * - séries de talk show, jornal e novela diária (também os realities nas "Séries com episódios novos")
+ * - título sem tradução numa língua que não é português nem inglês (ex.: filme turco com o nome original)
+ * - sem capa
+ */
+const NOT_SERIES = [10763, 10764, 10766, 10767] // jornal, reality, novela, talk show
+const NEVER_SERIES = [10763, 10766, 10767]
+const untranslated = (r) => {
+  const lang = r.original_language
+  if (!lang || lang === 'pt' || lang === 'en') return false
+  const shown = r.title || r.name
+  const orig = r.original_title || r.original_name
+  return !!shown && !!orig && shown === orig
+}
+export function curate(results = [], id) {
+  const skip = id === 'lancamentos-series' ? NOT_SERIES : NEVER_SERIES
+  return results.filter((r) => {
+    if (!r.poster_path) return false
+    if (untranslated(r)) return false
+    const tv = r.media_type === 'tv' || (!r.media_type && r.first_air_date !== undefined)
+    if (tv && (r.genre_ids || []).some((g) => skip.includes(g))) return false
+    return true
+  })
+}
+const CURATED = new Set(['em-alta', 'cinemas', 'filmes', 'series', 'lancamentos-filmes', 'lancamentos-series'])
 
 export const DECADES = [
   ['', 'Todas as épocas'], ['2020', 'Anos 2020'], ['2010', 'Anos 2010'], ['2000', 'Anos 2000'], ['1990', 'Anos 90'], ['1980', 'Anos 80'], ['1900', 'Antes de 1980'],
@@ -111,8 +140,9 @@ export const DECADES = [
 /** Busca uma página de uma lista, com filtros opcionais de gênero e década */
 export function fetchList(id, page = 1, { genre, decade } = {}) {
   const L = LISTS[id]
+  const cur = (d) => (CURATED.has(id) ? { ...d, results: curate(d.results, id) } : d)
   if (L.path) return tmdb(L.path, { page, ...(L.params || {}) }).then((d) => (L.type === 'movie' ? { ...d, results: d.results.map((r) => ({ ...r, media_type: 'movie' })) } : d))
-    .then((d) => (id === 'cinemas' ? { ...d, results: markReReleases(d.results) } : d))
+    .then((d) => (id === 'cinemas' ? { ...d, results: markReReleases(d.results) } : d)).then(cur)
   const base = typeof L.discover === 'function' ? L.discover() : L.discover
   const p = { ...base, page, include_adult: 'false' }
   const genres = [L.baseGenre, genre].filter(Boolean)
@@ -124,7 +154,7 @@ export function fetchList(id, page = 1, { genre, decade } = {}) {
     p[`${f}.gte`] = from
     p[`${f}.lte`] = to
   }
-  return tmdb(`/discover/${L.type}`, p).then((d) => ({ ...d, results: d.results.map((r) => ({ ...r, media_type: L.type })) }))
+  return tmdb(`/discover/${L.type}`, p).then((d) => ({ ...d, results: d.results.map((r) => ({ ...r, media_type: L.type })) })).then(cur)
 }
 
 /**

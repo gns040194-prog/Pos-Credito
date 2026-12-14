@@ -19,8 +19,9 @@ const row = (page) => page.locator('.row', { has: page.locator('h2', { hasText: 
 test('sugestões respeitam a época: sem clássico para quem só vê coisa recente', async ({ page }) => {
   const { errors } = await mockApp(page, { tmdb, rows: rows() })
   await login(page)
-  await expect(row(page).locator('.cardtitle').first()).toBeVisible()
-  const names = await row(page).locator('.cardtitle').allTextContents()
+  // capas de verdade (o esqueleto que aparece enquanto carrega também tem nome vazio)
+  await expect(row(page).locator('.card:not(.skel) .cardtitle').first()).toBeVisible()
+  const names = await row(page).locator('.card:not(.skel) .cardtitle').allTextContents()
   expect(names).toContain('Filme de 2025')
   expect(names).not.toContain('O Poderoso Chefão')
   expect(errors).toEqual([])
@@ -29,7 +30,8 @@ test('sugestões respeitam a época: sem clássico para quem só vê coisa recen
 test('segurar a capa = Não curto (some, mostra Desfazer e não abre o título)', async ({ page }) => {
   const { errors } = await mockApp(page, { tmdb, rows: rows() })
   await login(page)
-  const first = row(page).locator('.card').first()
+  // capa de verdade (não o esqueleto que aparece enquanto carrega e some em seguida)
+  const first = row(page).locator('.card:not(.skel)').first()
   await expect(first).toBeVisible()
   const name = await first.locator('.cardtitle').textContent()
   await longPress(page, first)
