@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { readFiles, entriesIMDb, entriesLetterboxd, entriesNetflix, matchAll } from '../importers'
 import { importTitles, setEpisodes } from '../store'
 import { titleOf, img, isAnime } from '../tmdb'
-import { Icon, BACK } from '../components/ui'
+import { Icon, BACK, bar } from '../components/ui'
 
 const SOURCES = {
   imdb: {
@@ -96,7 +96,7 @@ export default function Import() {
       {(st.phase === 'reading' || st.phase === 'matching') && (
         <section className="box center-t">
           <p className="sm">{st.phase === 'reading' ? 'Lendo o arquivo…' : `Reconhecendo títulos… ${st.done} de ${st.total}`}</p>
-          {st.phase === 'matching' && <div className="pbar"><div style={{ width: `${(st.done / st.total) * 100}%` }} /></div>}
+          {st.phase === 'matching' && <div className="pbar"><div style={bar(st.done / st.total)} /></div>}
           <p className="muted xs">Pode levar alguns minutos em listas grandes. Mantenha esta tela aberta.</p>
         </section>
       )}

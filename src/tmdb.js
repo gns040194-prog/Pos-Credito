@@ -43,9 +43,23 @@ export const collection = (id) => tmdb(`/collection/${id}`)
 export function brRelease(d) {
   const br = d.release_dates?.results?.find((r) => r.iso_3166_1 === 'BR')?.release_dates || []
   const cert = br.find((r) => r.certification)?.certification || null
-  const theatrical = br.find((r) => r.type === 3) || br.find((r) => r.type === 2) || br.find((r) => r.type === 4) || br[0]
-  return { cert, date: theatrical?.release_date?.slice(0, 10) || null }
+  return { cert, date: brDate(d).date }
 }
+
+/**
+ * Data de estreia no Brasil — a MESMA regra em todo o app (cartaz "EM BREVE", página do título, calendário):
+ * estreia nos cinemas (tipo 3), depois estreia limitada (2), depois digital (4). Pré-estreias (tipo 1) não contam.
+ * th: tem estreia nos cinemas do Brasil.
+ */
+export function brDate(d) {
+  const br = d?.release_dates?.results?.find((r) => r.iso_3166_1 === 'BR')?.release_dates || []
+  const th = br.find((r) => r.type === 3) || br.find((r) => r.type === 2)
+  const any = th || br.find((r) => r.type === 4) || br.find((r) => r.type !== 1) || br[0]
+  return { date: any?.release_date?.slice(0, 10) || null, th: !!th }
+}
+
+/** Personagem em português: "(voice)" → "(voz)", "(uncredited)" → "(não creditado)" */
+export const ptRole = (c) => (c || '').replace(/\(voice\)/gi, '(voz)').replace(/\(uncredited\)/gi, '(não creditado)').replace(/\(archive footage\)/gi, '(imagens de arquivo)')
 
 /** Melhor trailer do YouTube (prefere português) */
 export function trailerOf(d) {
@@ -98,6 +112,7 @@ export const DECADES = [
 export function fetchList(id, page = 1, { genre, decade } = {}) {
   const L = LISTS[id]
   if (L.path) return tmdb(L.path, { page, ...(L.params || {}) }).then((d) => (L.type === 'movie' ? { ...d, results: d.results.map((r) => ({ ...r, media_type: 'movie' })) } : d))
+    .then((d) => (id === 'cinemas' ? { ...d, results: markReReleases(d.results) } : d))
   const base = typeof L.discover === 'function' ? L.discover() : L.discover
   const p = { ...base, page, include_adult: 'false' }
   const genres = [L.baseGenre, genre].filter(Boolean)
@@ -110,6 +125,16 @@ export function fetchList(id, page = 1, { genre, decade } = {}) {
     p[`${f}.lte`] = to
   }
   return tmdb(`/discover/${L.type}`, p).then((d) => ({ ...d, results: d.results.map((r) => ({ ...r, media_type: L.type })) }))
+}
+
+/**
+ * Em cartaz: filme antigo que voltou aos cinemas (ex.: lançado há mais de 1 ano e meio) ganha a marca
+ * "Relançamento" e vai para o fim da fileira, depois das estreias de verdade.
+ */
+export const isReRelease = (it) => !!it.release_date && Date.now() - new Date(it.release_date + 'T12:00').getTime() > 540 * 864e5
+export function markReReleases(list = []) {
+  const out = list.map((r) => (isReRelease(r) ? { ...r, rerelease: true } : r))
+  return [...out.filter((r) => !r.rerelease), ...out.filter((r) => r.rerelease)]
 }
 
 /** Categorias (cada uma aponta para o gênero de filme e/ou de série) */

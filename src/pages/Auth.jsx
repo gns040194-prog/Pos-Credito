@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 import { SUPABASE_ANON_KEY } from '../config'
 import { countLoginView } from '../visits'
-import InstallBanner from '../components/InstallBanner'
+import { PITCH, Seal } from '../components/Pitch'
 
 const MSG = {
   'Invalid login credentials': 'E-mail ou senha incorretos.',
@@ -66,10 +66,10 @@ export default function Auth({ recovery, start, onBack, backLabel = '← Voltar 
   return (
     <div className="auth">
       {onBack && <button className="link authback" onClick={onBack}>{backLabel}</button>}
-      {!recovery && <InstallBanner />}
       <img src="./simbolo.svg" alt="" width="72" height="72" />
       <h1>Pós-Crédito</h1>
-      <p className="muted">Seus filmes e séries, episódio por episódio.</p>
+      <p className="pitch">{PITCH}</p>
+      {!recovery && <Seal />}
       <form onSubmit={submit} className="authform">
         {mode !== 'nova' && (
           <>
@@ -95,10 +95,12 @@ export default function Auth({ recovery, start, onBack, backLabel = '← Voltar 
         )}
         {msg && <p className={msg.ok ? 'ok' : 'err'} role="alert">{msg.t}</p>}
         <button className="btn primary" disabled={busy}>{busy ? 'Aguarde…' : titles[mode]}</button>
+        {mode === 'entrar' && <button type="button" className="btn ghost" onClick={() => setMode('criar')}>Criar conta</button>}
+        {mode === 'criar' && <button type="button" className="btn ghost" onClick={() => setMode('entrar')}>Já tenho conta</button>}
         <p className="muted xs terms">Ao continuar, você concorda com os <a href="#/termos">Termos de uso</a> e a <a href="#/privacidade">Política de privacidade</a>.</p>
         <div className="authlinks">
-          {mode !== 'entrar' && <button type="button" className="link" onClick={() => setMode('entrar')}>Já tenho conta</button>}
-          {mode !== 'criar' && mode !== 'nova' && <button type="button" className="link" onClick={() => setMode('criar')}>Criar conta</button>}
+          {mode === 'esqueci' && <button type="button" className="link" onClick={() => setMode('entrar')}>Já tenho conta</button>}
+          {mode === 'esqueci' && <button type="button" className="link" onClick={() => setMode('criar')}>Criar conta</button>}
           {mode === 'entrar' && <button type="button" className="link" onClick={() => setMode('esqueci')}>Esqueci minha senha</button>}
         </div>
       </form>

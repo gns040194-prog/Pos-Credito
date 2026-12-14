@@ -17,6 +17,7 @@ import { retroYear, yearsWithData } from '../stats'
 import { useEvent, isHidden, hide, span, fmtDay } from '../events'
 import SatisfactionCard from '../components/SatisfactionCard'
 import { isGuest, goAuth } from '../guest'
+import { GuestIntro } from '../components/Pitch'
 
 // O que quem está sem conta vê no Início (só o que não depende da lista da pessoa)
 const PUBLIC_SECTIONS = new Set(['em-alta', 'cinemas', 'lancamentos-filmes', 'lancamentos-series', 'filmes', 'series', 'animes'])
@@ -83,6 +84,12 @@ export default function Home() {
   const [editing, setEditing] = useState(!!loc.state?.personalizar)
   useEffect(() => { if (loc.state?.personalizar) navTo('.', { replace: true, state: null }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const visible = prefs.order.filter((id) => !prefs.hidden.includes(id) && (!guest || PUBLIC_SECTIONS.has(id)))
+  // as 4 primeiras capas da primeira fileira que aparece carregam antes das outras (o resto só quando chega perto da tela)
+  const empty = { continuar: !watching.length, quero: !wanted.length, novidades: !tw.data?.news?.length, proximos: !tw.data?.upcoming?.length,
+    sugeridos: !sg.loading && !sg.data?.length, nota: true, indicados: !recs.length, bolha: !bt.data?.length, 'fav-atores': true, 'fav-vozes': true }
+  const firstId = visible.find((id) => !empty[id] && !id.startsWith('cat:'))
+  const P = (id) => (id === firstId ? 4 : 0)
   const SECTIONS = {
     continuar: watching.length > 0 && (
       <section className="row">
@@ -92,10 +99,10 @@ export default function Home() {
         </div>
       </section>
     ),
-    quero: <Row title="Quero assistir" items={wanted} quick={false} more="/lista?aba=quero" />,
+    quero: <Row priority={P('quero')} title="Quero assistir" items={wanted} quick={false} more="/lista?aba=quero" />,
     novidades: <Row title="Novidades das suas séries" items={tw.data?.news} type="tv" note={(it) => it.note} />,
     proximos: <Row title="Próximos episódios das suas séries" items={tw.data?.upcoming} type="tv" note={(it) => it.note} more="/calendario" moreLabel="Ver calendário" />,
-    sugeridos: <Row title="Sugeridos para você" items={fresh(sg.data).filter((it) => !nope.has(`${it.media_type}:${it.id}`))} loading={sg.loading && !sg.data} more="/explorar/sugeridos" note={(it) => it.reason} dislike />,
+    sugeridos: <Row priority={P('sugeridos')} title="Sugeridos para você" items={fresh(sg.data).filter((it) => !nope.has(`${it.media_type}:${it.id}`))} loading={sg.loading && !sg.data} more="/explorar/sugeridos" note={(it) => it.reason} dislike />,
     nota: <RateStrip />,
     indicados: recs.length > 0 && (
       <section className="row">
@@ -118,13 +125,13 @@ export default function Home() {
         </div>
       </section>
     ),
-    'em-alta': !offline && <Row title="Em alta na semana" items={fresh(tr.data?.results)} loading={tr.loading} more="/explorar/em-alta" />,
-    cinemas: !offline && <Row title="Em cartaz nos cinemas" items={fresh(cn.data?.results, 'movie')} type="movie" loading={cn.loading} more="/explorar/cinemas" />,
-    'lancamentos-filmes': !offline && <Row title="Filmes em lançamento" items={fresh(lf.data?.results, 'movie')} type="movie" loading={lf.loading} more="/explorar/lancamentos-filmes" />,
-    'lancamentos-series': !offline && <Row title="Séries com episódios novos" items={fresh(ls.data?.results, 'tv')} type="tv" loading={ls.loading} more="/explorar/lancamentos-series" />,
-    filmes: !offline && <Row title="Filmes populares" items={fresh(pm.data?.results, 'movie')} type="movie" loading={pm.loading} more="/explorar/filmes" />,
-    series: !offline && <Row title="Séries populares" items={fresh(pt.data?.results, 'tv')} type="tv" loading={pt.loading} more="/explorar/series" />,
-    animes: !offline && <Row title="Animes populares" items={fresh(pa.data?.results, 'tv')} type="tv" loading={pa.loading} more="/explorar/animes" />,
+    'em-alta': !offline && <Row priority={P('em-alta')} title="Em alta na semana" items={fresh(tr.data?.results)} loading={tr.loading} more="/explorar/em-alta" />,
+    cinemas: !offline && <Row priority={P('cinemas')} title="Em cartaz nos cinemas" items={fresh(cn.data?.results, 'movie')} type="movie" loading={cn.loading} more="/explorar/cinemas" />,
+    'lancamentos-filmes': !offline && <Row priority={P('lancamentos-filmes')} title="Filmes em lançamento" items={fresh(lf.data?.results, 'movie')} type="movie" loading={lf.loading} more="/explorar/lancamentos-filmes" />,
+    'lancamentos-series': !offline && <Row priority={P('lancamentos-series')} title="Séries com episódios novos" items={fresh(ls.data?.results, 'tv')} type="tv" loading={ls.loading} more="/explorar/lancamentos-series" />,
+    filmes: !offline && <Row priority={P('filmes')} title="Filmes populares" items={fresh(pm.data?.results, 'movie')} type="movie" loading={pm.loading} more="/explorar/filmes" />,
+    series: !offline && <Row priority={P('series')} title="Séries populares" items={fresh(pt.data?.results, 'tv')} type="tv" loading={pt.loading} more="/explorar/series" />,
+    animes: !offline && <Row priority={P('animes')} title="Animes populares" items={fresh(pa.data?.results, 'tv')} type="tv" loading={pa.loading} more="/explorar/animes" />,
     'fav-atores': !offline && <FavActorsRow />,
     'fav-vozes': !offline && <FavVoicesRow />,
   }
@@ -145,12 +152,13 @@ export default function Home() {
           </>
         )}
       </header>
+      {guest && <GuestIntro />}
       {guest && <GuestSearch />}
       {!guest && <StartCard n={nTitles} />}
       {!guest && <RetroCard titles={titles} episodes={episodes} />}
       {!guest && <SatisfactionCard />}
       <EventBlock items={fresh(cn.data?.results, 'movie')} loading={cn.loading} offline={offline} />
-      {prefs.order.filter((id) => !prefs.hidden.includes(id) && (!guest || PUBLIC_SECTIONS.has(id))).map((id) => <Fragment key={id}>{section(id)}</Fragment>)}
+      {visible.map((id) => <Fragment key={id}>{section(id)}</Fragment>)}
       {offline && <div className="empty"><p>{guest ? 'Sem conexão. Tente de novo quando a internet voltar.' : 'Sem conexão. Sua lista continua disponível em “Minha lista”.'}</p></div>}
       {!guest && <button className="btn wide ghost custom" onClick={() => setEditing(true)}>⚙️ Personalizar início</button>}
       {editing && <HomeCustomizer prefs={prefs} onChange={(p) => { setPrefs(p); savePrefs(p) }} onClose={() => setEditing(false)} />}
