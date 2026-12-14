@@ -62,8 +62,11 @@ export function SyncBadge() {
 /** Barra de progresso: anima por transform (mais leve que mudar a largura). v de 0 a 1 */
 export const bar = (v) => ({ transform: `scaleX(${Math.max(0, Math.min(1, v || 0))})` })
 
-// Largura da capa nas fileiras (igual ao CSS de .hscroll .card): o navegador escolhe w185 ou w342 pela tela
-const ROW_SIZES = '(min-width: 1440px) 180px, (min-width: 1024px) 168px, (min-width: 768px) 150px, 112px'
+// Largura da capa nas fileiras (igual ao CSS de .hscroll .card): no tablet e no computador o navegador escolhe w185 ou w342 pela tela
+const ROW_SIZES = '(min-width: 1440px) 180px, (min-width: 1024px) 168px, 150px'
+// No celular a capa da fileira tem 112 px: a de 185 px já fica nítida e pesa cerca de um terço da de 342 px
+// (sem isso, celular de tela densa pedia a de 342 px e a primeira capa demorava mais a aparecer)
+const PHONE = '(max-width: 767px)'
 
 /**
  * Capa. captioned: o nome já aparece escrito ao lado (o leitor de tela não lê duas vezes).
@@ -73,7 +76,9 @@ export function Poster({ path, alt, size = 'w342', captioned = false, row = fals
   const src = img(path, size)
   if (!src) return <div className="poster ph" aria-hidden={captioned || undefined}>{alt}</div>
   const set = row ? { srcSet: `${img(path, 'w185')} 185w, ${img(path, 'w342')} 342w`, sizes: ROW_SIZES } : {}
-  return <img className="poster" src={src} {...set} alt={captioned ? '' : alt} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding="async" />
+  const image = <img className="poster" src={src} {...set} alt={captioned ? '' : alt} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding="async" />
+  if (!row) return image
+  return <picture><source media={PHONE} srcSet={img(path, 'w185')} />{image}</picture>
 }
 
 /** Cartão a partir de um resultado do TMDB */
