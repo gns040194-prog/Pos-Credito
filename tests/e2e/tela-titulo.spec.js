@@ -72,23 +72,24 @@ test('sem imagem de fundo, o topo usa a capa ampliada e desfocada', async ({ pag
 })
 
 test('a marcação dos botões de status desliza até o escolhido e some ao desmarcar', async ({ page }) => {
-  const { errors } = await mockApp(page, { tmdb })
+  // o título já está na lista (o banco simulado só atualiza linhas que existem)
+  const { errors } = await mockApp(page, { tmdb, rows: [title('movie', 1, 'Farol de Inverno', 'quero')] })
   await login(page, '/t/movie/1')
   const slide = page.locator('.statusgrid > .slide')
   const btn = (name) => page.locator('.statusgrid').getByRole('button', { name })
-  await expect(btn('Já vi')).toHaveClass(/main/)
-  await expect(slide).toHaveCSS('opacity', '0')
-  await btn('Quero assistir').click()
-  await expect(btn('Quero assistir')).toHaveAttribute('aria-pressed', 'true')
   const over = async (name) => {
     const [s, b] = [await slide.boundingBox(), await btn(name).boundingBox()]
     return Math.abs(s.x - b.x) < 2 && Math.abs(s.y - b.y) < 2 && Math.abs(s.width - b.width) < 2
   }
+  await expect(btn('Quero assistir')).toHaveAttribute('aria-pressed', 'true')
   await expect.poll(() => over('Quero assistir')).toBe(true)
   await expect(slide).toHaveCSS('opacity', '1')
   await btn('Já vi').click()
+  await expect(btn('Já vi')).toHaveAttribute('aria-pressed', 'true')
   await expect.poll(() => over('Já vi')).toBe(true)
+  await expect(slide).toHaveCSS('opacity', '1')
   await btn('Já vi').click() // desmarca
+  await expect(btn('Já vi')).toHaveAttribute('aria-pressed', 'false')
   await expect(slide).toHaveCSS('opacity', '0')
   expect(errors).toEqual([])
 })
@@ -113,7 +114,7 @@ test('Início: capas em cascata só na primeira abertura', async ({ page }) => {
   await expect(page.locator('.page.home')).toHaveClass(/cascade/)
   const card = page.locator('section.row').first().locator('.hscroll > *').nth(2)
   await expect(card).toBeVisible()
-  expect(await card.evaluate((e) => [getComputedStyle(e).animationName, getComputedStyle(e).animationDelay])).toEqual(['casc', '0.1s'])
+  await expect.poll(() => card.evaluate((e) => [getComputedStyle(e).animationName, getComputedStyle(e).animationDelay])).toEqual(['casc', '0.1s'])
   await page.locator('.bottomnav a', { hasText: 'Buscar' }).click()
   await expect(page).toHaveURL(/#\/buscar/)
   await page.locator('.bottomnav a', { hasText: 'Início' }).click()
@@ -127,11 +128,12 @@ test('com "reduzir movimento", a cascata vira um esmaecer curto', async ({ page 
   await page.goto('/')
   const card = page.locator('section.row').first().locator('.hscroll > *').first()
   await expect(card).toBeVisible()
-  expect(await card.evaluate((e) => getComputedStyle(e).animationName)).toBe('fade')
+  // as capas chegam depois dos espaços de carregamento: confere no cartão que ficou na tela
+  await expect.poll(() => card.evaluate((e) => getComputedStyle(e).animationName)).toBe('fade')
 })
 
 test('ao abrir o título, a capa tocada se expande até o topo novo', async ({ page }) => {
-  await mockApp(page, { tmdb, rows: [title('movie', 1, 'Farol de Inverno', 'quero')] })
+  await mockApp(page, { tmdb, rows: [title('movie', 1, 'Farol de Inverno', 'assistindo')] })
   await page.addInitScript(() => {
     window.__alvo = []
     const orig = document.startViewTransition?.bind(document)
