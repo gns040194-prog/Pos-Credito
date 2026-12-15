@@ -101,14 +101,8 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 
 /* Detalhes */
 .details { position: relative; }
-.backdrop { position: absolute; top: 0; left: 0; right: 0; height: 230px; background-size: cover; background-position: center top; opacity: .45;
-  mask-image: linear-gradient(#000 30%, transparent); -webkit-mask-image: linear-gradient(#000 30%, transparent); }
 .back { position: relative; z-index: 2; margin: 14px 0 0; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(0,0,0,.55); display: inline-flex; align-items: center; justify-content: center; }
 .back.static { margin: 0; background: var(--surface2); flex: none; }
-.dhead { position: relative; display: flex; gap: 14px; margin: 70px 0 14px; align-items: flex-end; }
-.dhead .poster { width: 112px; flex: none; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
-.dhead h1 { font-size: 22px; margin-bottom: 4px; }
-.dhead p { margin: 0 0 3px; }
 .box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
 .seasons, .eplist { list-style: none; margin: 8px 0 0; padding: 0; }
 .seasons li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
@@ -222,7 +216,6 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .menuwrap { position: relative; }
 .menu { position: absolute; right: 0; top: 58px; background: var(--surface2); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-width: 210px; box-shadow: 0 10px 30px rgba(0,0,0,.5); z-index: 10; }
 .menu button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 12px; border-radius: 8px; font-size: 15px; }
-.dhead { margin-top: 40px; }
 .bline { margin: 2px 0 4px; }
 .bavg-s { color: #f5c451; font-weight: 700; }
 .actions { display: flex; align-items: center; gap: 8px; margin: 4px 0 12px; }
@@ -579,13 +572,7 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
   .hscroll .card, .hcard, .recard, .colitem, .moretile { width: 168px; }
   .grid { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
 
-  /* Página do filme/série: capa grande, fundo largo e duas colunas */
-  .details .backdrop { left: 50%; right: auto; width: 100vw; transform: translateX(-50%); height: 520px; opacity: .5;
-    mask-image: linear-gradient(#000 40%, transparent); -webkit-mask-image: linear-gradient(#000 40%, transparent); }
-  .dhead { gap: 28px; margin: 150px 0 28px; }
-  .dhead .poster { width: 220px; border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
-  .dhead h1 { font-size: 40px; line-height: 1.1; margin-bottom: 8px; }
-  .dhead p { font-size: 15px; margin-bottom: 5px; }
+  /* Página do filme/série: duas colunas (o topo novo fica no fim do arquivo) */
   .dbody { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: start; }
   .dmine { position: sticky; top: 16px; }
   .statusgrid { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
@@ -616,7 +603,7 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
   font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 7px; box-shadow: 0 3px 10px rgba(0,0,0,.4); }
 @media (min-width: 768px) { .ribbon { top: 34px; right: -52px; width: 210px; font-size: 11px; } .cinebadge { font-size: 12px; } }
 .soonnote { margin: -4px 0 12px; }
-.statusgrid .chip:only-child { grid-column: 1 / -1; }
+.statusgrid .chip:only-of-type { grid-column: 1 / -1; }
 /* Campanhas (Semana do Cinema…) */
 .eventcard .evinner { display: flex; align-items: center; gap: 12px; padding: 12px 44px 12px 14px; font-size: 22px; }
 .eventcard .evinner .grow { display: flex; flex-direction: column; font-size: 15px; }
@@ -800,7 +787,7 @@ button.scene.s-q { min-height: 32px; cursor: pointer; }
 .errscreen .btnrow { display: flex; gap: 10px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
 
 /* Transições entre telas (src/transitions.js). Abrir: a tela nova entra pela direita; voltar: sai pela direita;
-   abas da barra de baixo: esmaece. A barra de baixo fica parada. Quem pediu menos movimento no celular não vê animação. */
+   abas da barra de baixo: esmaece. A barra de baixo fica parada. Quem pediu menos movimento no celular vê só um esmaecer curto. */
 .bottomnav { view-transition-name: barra; }
 .syncbadge { view-transition-name: sincronia; }
 ::view-transition-group(barra), ::view-transition-group(sincronia) { animation: none; }
@@ -814,8 +801,9 @@ button.scene.s-q { min-height: 32px; cursor: pointer; }
 :root[data-vt=back]::view-transition-new(root) { animation-name: vt-entra-esq; }
 :root[data-vt=tab]::view-transition-old(root) { animation: vt-some .16s ease-out both; }
 :root[data-vt=tab]::view-transition-new(root) { animation: vt-sobe .24s cubic-bezier(.2, .8, .2, 1) both; }
-/* capa tocada vira a capa da página do título */
-::view-transition-group(poster) { animation-duration: .34s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+/* capa tocada se expande até o topo da página do título (a imagem preenche o espaço, sem esticar) */
+::view-transition-group(poster) { animation-duration: .34s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); overflow: hidden; border-radius: 10px; }
+::view-transition-old(poster), ::view-transition-new(poster) { height: 100%; object-fit: cover; }
 ::view-transition-old(poster):only-child { animation: vt-some .12s ease-out both; }
 @keyframes vt-entra-dir { from { transform: translateX(100%); } }
 @keyframes vt-sai-esq { to { transform: translateX(-28%); filter: brightness(.55); } }
@@ -823,8 +811,11 @@ button.scene.s-q { min-height: 32px; cursor: pointer; }
 @keyframes vt-entra-esq { from { transform: translateX(-28%); filter: brightness(.55); } }
 @keyframes vt-some { to { opacity: 0; } }
 @keyframes vt-sobe { from { opacity: 0; transform: translateY(14px); } }
+/* quem pediu menos movimento: sem deslizar e sem a capa voar, só um esmaecer curto entre as telas */
+:root[data-vt=fade]::view-transition-old(root) { animation: vt-some .15s ease-out both; }
+:root[data-vt=fade]::view-transition-new(root) { animation: fade .15s ease-out both; }
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  ::view-transition-group(*) { animation: none !important; }
 }
 
 /* Aviso de instalar o app (tela de entrada e, para quem já entrou, acima da barra de baixo) */
@@ -879,8 +870,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, summary:fo
 .introx { flex: none; margin-left: auto; width: 32px; height: 32px; border: 0; background: none; color: var(--muted); font-size: 20px; line-height: 1; border-radius: 99px; }
 
 /* R6: o botão principal da página do título (antes de marcar qualquer coisa) */
-.statusgrid .chip.main { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; font-weight: 700; }
-.statusgrid .chip:not(.main):not(.on) { color: var(--muted); }
+/* (o botão principal ganhou o visual novo da tela do título, no fim do arquivo) */
 
 /* R1 e R7: a frase do app e o selo da fase de testes */
 .pitch { margin: 0; font-size: 15px; line-height: 1.4; color: var(--text); max-width: 32ch; }
@@ -910,3 +900,71 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, summary:fo
 
 /* M5: no iPhone, campo com letra menor que 16 px faz a tela dar zoom ao tocar (as classes com tamanho próprio continuam valendo) */
 input, select, textarea { font-size: max(16px, 1em); }
+
+/* ---------- Tela do título nova (15/12/2026): sem a capa, imagem de fundo no topo ---------- */
+/* topo: imagem de fundo inteira, degradê vinho em cima e escuro embaixo para o texto ficar legível */
+.hero { position: absolute; top: 0; left: 0; right: 0; height: 400px; overflow: hidden; background: linear-gradient(180deg, var(--wine-top), var(--bg)); }
+.herobg { position: absolute; inset: 0; background-size: cover; background-position: center top; }
+.herobg.blur { inset: -40px; filter: blur(28px) saturate(1.15) brightness(.8); }
+.hero::after { content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(39,17,27,.7) 0%, rgba(39,17,27,0) 26%, rgba(11,12,16,.25) 52%, rgba(11,12,16,.85) 80%, var(--bg) 100%); }
+.details .dtop .back { border: 1px solid rgba(255,255,255,.14); background: rgba(11,12,16,.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.details .indicado { margin-top: 14px; }
+.dhead { position: relative; display: flex; flex-direction: column; gap: 10px; margin: 116px 0 0; }
+.dhead h1 { font-size: 34px; font-weight: 800; line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; text-shadow: 0 2px 16px rgba(0,0,0,.45); }
+.dhead p { margin: 0; }
+.dmeta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 15px; color: #c9ced6; }
+.drates { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 13px; color: #c9ced6; }
+.drates > * + *::before { content: '·'; margin-right: 8px; color: var(--muted); }
+.drates .bline { margin: 0; font-size: 13px; }
+/* selos sobre a imagem: mesma cara de pílula para a cena pós-créditos e a situação da série */
+.dpills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.dpills .scene, .dpills .tvstatus { margin: 0 !important; padding: 5px 11px; font-size: 13px; line-height: 1.35; border-radius: 99px;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.dpills .scene { background: rgba(245,196,81,.18); border-color: rgba(245,196,81,.5); }
+.dpills .scene.s-nao { background: rgba(11,12,16,.55); border-color: rgba(245,196,81,.35); }
+.dpills .scene.s-q, .dpills .scene.s-wait { background: rgba(11,12,16,.55); }
+.dpills .tvstatus { font-weight: 700; background: rgba(11,12,16,.55); border: 1px solid rgba(255,255,255,.18); color: #c9ced6; }
+.dpills .tvstatus.s-ReturningSeries, .dpills .tvstatus.s-InProduction { background: rgba(61,214,140,.16); border-color: rgba(61,214,140,.5); color: var(--ok); }
+.dpills .tvstatus.s-Canceled { background: rgba(229,72,77,.22); border-color: rgba(229,72,77,.55); color: #ff8589; }
+/* botões de status maiores; a marcação desliza até o escolhido (src/slide.js) */
+.details .dbody { margin-top: 20px; }
+.statusgrid { position: relative; }
+.statusgrid .chip { position: relative; z-index: 1; min-height: 44px; font-size: 15px; font-weight: 600; background: transparent;
+  transition: color .2s ease, border-color .2s ease, scale .12s ease; }
+.statusgrid .chip.main { background: transparent; border-color: var(--accent); color: #ff8589; font-weight: 700; }
+.statusgrid .chip.on { background: transparent; border-color: transparent; color: #fff; }
+.slide { position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none; border-radius: 99px; opacity: 0;
+  transition: transform .28s cubic-bezier(.34, 1.56, .64, 1), width .28s cubic-bezier(.34, 1.56, .64, 1), opacity .18s ease; }
+.statusgrid > .slide { background: var(--accent-strong); }
+.certrow { display: flex; flex-wrap: wrap; gap: 0 6px; margin: -4px 0 14px !important; }
+.certrow > * + *::before { content: '·'; margin-right: 6px; }
+/* mais respiro entre os blocos */
+.details .box { padding: 16px; margin-bottom: 14px; }
+.details .box h2 { font-size: 18px; margin-bottom: 12px; }
+
+/* filtro de tipo da Busca: a mesma marcação deslizando */
+.chips.slider { position: relative; }
+.chips.slider > .chip[data-slide] { position: relative; z-index: 1; transition: color .2s ease, border-color .2s ease, scale .12s ease; }
+.chips.slider > .chip[data-slide].on { background: transparent; border-color: transparent; }
+.chips.slider > .slide { background: var(--accent-soft); border: 1px solid var(--accent); }
+
+/* Início: na primeira abertura as capas entram em cascata (só as primeiras de cada fileira) */
+.home.cascade .hscroll > :not(.skel) { animation: casc .26s cubic-bezier(.23, 1, .32, 1) both; animation-delay: calc(var(--c, 5) * 50ms); }
+.home.cascade .hscroll > :nth-child(1) { --c: 0; } .home.cascade .hscroll > :nth-child(2) { --c: 1; }
+.home.cascade .hscroll > :nth-child(3) { --c: 2; } .home.cascade .hscroll > :nth-child(4) { --c: 3; }
+.home.cascade .hscroll > :nth-child(5) { --c: 4; }
+@keyframes casc { from { opacity: 0; transform: translateY(12px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .home.cascade .hscroll > :not(.skel) { animation: fade .15s ease-out both !important; }
+  .statusgrid .chip, .chips.slider > .chip[data-slide] { transition: color .15s ease !important; }
+}
+
+/* computador: topo mais alto e largo, título maior; o resto continua em duas colunas */
+@media (min-width: 1024px) {
+  .hero { left: 50%; right: auto; width: 100vw; transform: translateX(-50%); height: 520px; }
+  .dhead { margin-top: 200px; max-width: 760px; }
+  .dhead h1 { font-size: 52px; }
+  .details .dbody { margin-top: 28px; }
+}

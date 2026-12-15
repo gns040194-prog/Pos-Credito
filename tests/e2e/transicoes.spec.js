@@ -1,5 +1,5 @@
 // Transições entre telas: abrir desliza para a esquerda, voltar desliza ao contrário, abas esmaecem,
-// a capa tocada vira a capa do título, e quem pediu menos movimento troca de tela sem animação.
+// a capa tocada se expande até o topo do título, e quem pediu menos movimento vê só um esmaecer curto.
 import { test, expect } from '@playwright/test'
 import { mockApp, login, title } from './helpers'
 
@@ -22,7 +22,7 @@ async function prepara(page) {
   await expect(page.locator('.card', { hasText: 'Filme Teste' })).toBeVisible()
 }
 
-test('abre o título deslizando com a capa, volta ao contrário e as abas esmaecem', async ({ page }) => {
+test('abre o título deslizando com a capa se expandindo, volta ao contrário e as abas esmaecem', async ({ page }) => {
   await prepara(page)
   await page.locator('.card', { hasText: 'Filme Teste' }).click()
   await expect(page.locator('.dhead h1')).toHaveText('Filme Teste')
@@ -38,12 +38,12 @@ test('abre o título deslizando com a capa, volta ao contrário e as abas esmaec
     .toEqual([undefined, 0])
 })
 
-test('com "reduzir movimento" no celular, troca de tela na hora (sem animação)', async ({ page }) => {
+test('com "reduzir movimento" no celular, só esmaece (sem deslizar e sem a capa se expandir)', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await prepara(page)
   await page.locator('.card', { hasText: 'Filme Teste' }).click()
   await expect(page.locator('.dhead h1')).toHaveText('Filme Teste')
   await page.goBack()
   await expect(page.locator('.card', { hasText: 'Filme Teste' })).toBeVisible()
-  expect(await page.evaluate(() => window.__vt)).toEqual([])
+  await expect.poll(() => page.evaluate(() => window.__vt)).toEqual([{ kind: 'fade', capa: false }, { kind: 'fade', capa: false }])
 })
