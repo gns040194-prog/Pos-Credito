@@ -61,6 +61,9 @@ test('série: a situação vira pílula sobre a imagem e os quatro botões conti
   await expect(page.locator('.dmeta')).toHaveText(/Série · 2022 · 2 temporadas/)
   await expect(page.locator('.statusgrid .chip')).toHaveCount(4)
   await expect(page.locator('.certrow')).toHaveCount(0) // série não tem linha de direção/estreia (como antes)
+  // série e anime não mostram cena pós-créditos (pedido do Gui, 15/12/2026)
+  await expect(page.locator('.scene')).toHaveCount(0)
+  await expect(page.locator('.scenerow, .sceneask')).toHaveCount(0)
   expect(errors).toEqual([])
 })
 
@@ -91,6 +94,19 @@ test('a marcação dos botões de status desliza até o escolhido e some ao desm
   await btn('Já vi').click() // desmarca
   await expect(btn('Já vi')).toHaveAttribute('aria-pressed', 'false')
   await expect(slide).toHaveCSS('opacity', '0')
+  expect(errors).toEqual([])
+})
+
+test('filme sem informação de cena: nada no topo, uma linha discreta abaixo dos botões', async ({ page }) => {
+  const { errors } = await mockApp(page, { tmdb })
+  await page.goto('/#/t/movie/2')
+  await expect(page.locator('.dhead h1')).toHaveText('Sem Fundo')
+  const row = page.locator('.scenerow .scene')
+  await expect(row).toHaveText('Ainda não sabemos, viu o filme? Conte')
+  await expect(page.locator('.dhead .scene')).toHaveCount(0)
+  const [grid, linha] = [await page.locator('.statusgrid').boundingBox(), await row.boundingBox()]
+  expect(linha.y).toBeGreaterThan(grid.y + grid.height - 1)
+  expect(await row.evaluate((e) => [getComputedStyle(e).fontSize, getComputedStyle(e).fontWeight])).toEqual(['13px', '500'])
   expect(errors).toEqual([])
 })
 

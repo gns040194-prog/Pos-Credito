@@ -55,15 +55,18 @@ test('R1: "Criar conta grátis" da apresentação abre o cadastro; quem tem cont
   await expect(page.locator('.guestintro')).toHaveCount(0)
 })
 
-test('R2: a cena pós-créditos fica à vista no topo do título, nas três situações', async ({ page }) => {
+test('R2: cena pós-créditos do filme: "tem" no topo; "sem" e "conte" numa linha abaixo dos botões', async ({ page }) => {
   const { errors } = await mockApp(page, { tmdb, db: { scene_stats: (req) => (JSON.parse(req.postData()).p_tmdb === 1 ? { nao: 4, sim: 0 } : {}) } })
   await page.goto('/#/t/movie/3')
   await expect(page.locator('.dhead .dpills .scene')).toHaveText(/Tem 1 cena pós-créditos/)
+  await expect(page.locator('.scenerow')).toHaveCount(0)
   await page.goto('/#/t/movie/1')
-  await expect(page.locator('.dhead .dpills .scene')).toHaveText('Sem cena pós-créditos · confirmado por 4 pessoas')
+  await expect(page.locator('.scenerow .scene')).toHaveText('Sem cena pós-créditos · confirmado por 4 pessoas')
+  await expect(page.locator('.dhead .scene')).toHaveCount(0)
   await page.goto('/#/t/movie/2')
-  const ask = page.locator('.dhead .dpills .scene')
+  const ask = page.locator('.scenerow .scene')
   await expect(ask).toHaveText('Ainda não sabemos, viu o filme? Conte')
+  await expect(page.locator('.dhead .scene')).toHaveCount(0)
   await ask.click() // sem conta: pede a conta
   await expect(page.getByRole('dialog', { name: 'Avise da cena pós-créditos' })).toBeVisible()
   expect(errors).toEqual([])
