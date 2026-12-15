@@ -164,6 +164,7 @@ export default function Details() {
         {d && (
           <div className="dpills">
             {type === 'movie' && scene.loaded && scene.state === 'tem' && <SceneChip scene={scene} type={type} />}
+            {type === 'movie' && scene.loaded && scene.note && <span className="scenenote">{scene.note}</span>}
             {type === 'tv' && d.status && <span className={`tvstatus s-${d.status.replace(/\s/g, '')}`}>{STATUS_PT[d.status] || d.status}</span>}
           </div>
         )}
@@ -226,7 +227,7 @@ export default function Details() {
           </div>
         </section>
       )}
-      {type === 'movie' && d && <Theaters d={d} scene={scene.state === 'tem' ? sceneText(scene.count).replace('Tem', 'tem') : null} />}
+      {type === 'movie' && d && <Theaters d={d} scene={scene.state === 'tem' ? sceneText(scene.count).replace('Tem', 'tem') + (scene.note ? `, ${scene.note.replace('A 2ª', 'a 2ª')}` : '') : null} />}
       {/* M3: "Onde assistir" vem logo depois dos botões, para filme e para série */}
       {provBox}
 
