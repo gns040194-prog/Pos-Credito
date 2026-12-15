@@ -157,4 +157,10 @@ test('computador: topo largo, título maior e as duas colunas de sempre', async 
   await expect(page.locator('.hero .herobg:not(.blur)')).toHaveAttribute('style', /\/w1280\/b1\.svg/)
   const [a, b] = [await page.locator('.dmine').boundingBox(), await page.locator('.dinfo').boundingBox()]
   expect(b.x).toBeGreaterThan(a.x + a.width - 1)
+  // a coluna da direita não fica escondida atrás da imagem do topo
+  const topo = await page.locator('.dinfo > *').first().evaluate((e) => {
+    const r = e.getBoundingClientRect()
+    return e.contains(document.elementFromPoint(r.x + 20, r.y + 8))
+  })
+  expect(topo).toBe(true)
 })
