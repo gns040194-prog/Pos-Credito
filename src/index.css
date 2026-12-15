@@ -937,6 +937,10 @@ input, select, textarea { font-size: max(16px, 1em); }
 .slide { position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none; border-radius: 99px; opacity: 0;
   transition: transform .28s cubic-bezier(.34, 1.56, .64, 1), width .28s cubic-bezier(.34, 1.56, .64, 1), opacity .18s ease; }
 .statusgrid > .slide { background: var(--accent-strong); }
+/* cena pós-créditos sem cena ou sem informação: linha discreta abaixo dos botões */
+.scenerow { margin: -6px 0 14px; }
+.scenerow .scene { display: inline; margin: 0 !important; padding: 0; border: 0; background: none; border-radius: 0; font-size: 13px; font-weight: 500; color: var(--muted); }
+.scenerow button.scene { min-height: 32px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .certrow { display: flex; flex-wrap: wrap; gap: 0 6px; margin: -4px 0 14px !important; }
 .certrow > * + *::before { content: '·'; margin-right: 6px; }
 /* mais respiro entre os blocos */

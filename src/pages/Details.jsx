@@ -159,10 +159,11 @@ export default function Details() {
       {indicado?.visitante && <p className="indicado">✓ Conta criada! {indicado.salvo === 'quero' ? 'Já está no seu Quero assistir' : indicado.salvo === 'assistido' ? 'Já está marcado como visto' : 'Já está em Assistindo: marque os episódios que viu'}</p>}
       {indicado?.indicadoPor && <p className="indicado">🍿 Indicado por <b>{indicado.indicadoPor}</b>{indicado.salvo ? ' · já está no seu Quero assistir' : ''}</p>}
       <div className="dhead">
-        {/* selos sobre a imagem: cena pós-créditos (dourado) e, na série, a situação */}
+        {/* selos sobre a imagem: cena pós-créditos só no filme e só quando tem (dourado); na série, a situação.
+            "Sem cena" e "ainda não sabemos, conte" ficam numa linha discreta abaixo dos botões (pedido do Gui, 15/12/2026) */}
         {d && (
           <div className="dpills">
-            <SceneChip scene={scene} type={type} canTell={!sceneAsked && !sceneOpen} onTell={() => { if (!needAccount('cena')) setSceneOpen(true) }} />
+            {type === 'movie' && scene.loaded && scene.state === 'tem' && <SceneChip scene={scene} type={type} />}
             {type === 'tv' && d.status && <span className={`tvstatus s-${d.status.replace(/\s/g, '')}`}>{STATUS_PT[d.status] || d.status}</span>}
           </div>
         )}
@@ -205,12 +206,18 @@ export default function Details() {
           {brDate && <span>{brDate > today() ? 'Estreia' : 'Estreou'} no Brasil em {new Date(brDate + 'T12:00').toLocaleDateString('pt-BR')}</span>}
         </p>
       )}
+      {/* cena pós-créditos só em filmes: sem cena ou sem informação, uma linha discreta (série e anime não mostram) */}
+      {type === 'movie' && d && scene.loaded && scene.state !== 'tem' && (
+        <div className="scenerow">
+          <SceneChip scene={scene} type={type} canTell={!sceneAsked && !sceneOpen} onTell={() => { if (!needAccount('cena')) setSceneOpen(true) }} />
+        </div>
+      )}
       {soonNow && <p className="muted sm soonnote">⏳ Ainda não estreou. O “Já vi” libera {type === 'movie' && rs.date ? 'uma semana antes da estreia (para quem vai à pré-estreia)' : 'no dia da estreia'}.</p>}
       {rs.early && row?.status !== 'assistido' && <p className="muted sm soonnote">🎟️ Estreia em {new Date(rs.date + 'T12:00').toLocaleDateString('pt-BR')}. Foi na pré-estreia? Já pode marcar “Já vi”.</p>}
       {trailer && (
         <a className="btn wide trailer" href={trailer} target="_blank" rel="noreferrer">▶ Ver trailer</a>
       )}
-      {d && !guest && scene.loaded && scene.mine === null && !sceneAsked && (sceneOpen || (type === 'movie' && row?.status === 'assistido' && maybeInTheaters(d))) && (
+      {type === 'movie' && d && !guest && scene.loaded && scene.mine === null && !sceneAsked && (sceneOpen || (type === 'movie' && row?.status === 'assistido' && maybeInTheaters(d))) && (
         <section className="box sceneask">
           <p className="sm"><b>🎬 {type === 'tv' ? 'Esta série costuma ter cena pós-créditos?' : 'Quantas cenas pós-créditos tinha?'}</b> <span className="muted">Ajuda quem ainda vai ver (sem spoiler).</span></p>
           <div className="btnrow">
