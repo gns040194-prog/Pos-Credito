@@ -1,6 +1,6 @@
 // Transições entre telas (View Transitions do navegador): deslizar ao abrir e ao voltar, esmaecer entre as abas
-// e a capa tocada "voando" até a página do título. Leve: sem biblioteca, só CSS animado pelo próprio navegador.
-// Onde o navegador não suporta, ou quem pediu menos movimento no celular, a tela troca na hora, como antes.
+// e a capa tocada se expandindo até o topo da página do título. Leve: sem biblioteca, só CSS animado pelo próprio navegador.
+// Quem pediu menos movimento no celular vê só um esmaecer curto. Onde o navegador não suporta, a tela troca na hora.
 import { startTransition, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useLocation, useNavigationType } from 'react-router-dom'
@@ -16,10 +16,10 @@ export function kindOf(from, to, type) {
   return TABS.has(to) ? 'tab' : 'forward'
 }
 
-const canAnimate = () => !!document.startViewTransition && !document.hidden &&
-  !matchMedia('(prefers-reduced-motion: reduce)').matches
+const canAnimate = () => !!document.startViewTransition && !document.hidden
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
-// Capa tocada por último (para virar a capa da página do título)
+// Capa tocada por último (para se expandir até o topo da página do título)
 let tapped = null
 if (typeof document !== 'undefined') {
   document.addEventListener('click', (e) => { tapped = e.target.closest?.('a[href*="#/t/"]')?.querySelector('img.poster') || null }, true)
@@ -39,7 +39,8 @@ export function useShownLocation() {
 
   useLayoutEffect(() => {
     if (loc === shown.loc) return
-    const kind = kindOf(shown.loc.pathname, loc.pathname, type)
+    const k = kindOf(shown.loc.pathname, loc.pathname, type)
+    const kind = k && reduced() ? 'fade' : k
     if (!kind || !canAnimate()) { startTransition(() => setShown(latest.current)); return } // como antes: sem animação
 
     const root = document.documentElement
@@ -52,7 +53,7 @@ export function useShownLocation() {
       flushSync(() => setShown(latest.current))
       if (from) {
         from.style.viewTransitionName = ''
-        to = document.querySelector('.dhead .poster')
+        to = document.querySelector('.details .hero')
         if (to) { to.style.viewTransitionName = 'poster'; flying = to }
       }
     })

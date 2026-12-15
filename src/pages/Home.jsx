@@ -45,8 +45,12 @@ const reasonText = (t) =>
   t.reason === 'genero' && t.genre_id ? (t.genre_id === 16 && t.anime ? 'Porque você curte anime' : `Porque você curte ${GENRES[t.genre_id] || 'esse gênero'}`)
     : t.reason === 'gosto' ? 'Gosto parecido com o seu' : null
 
+// as capas entram em cascata só na primeira vez que o Início abre (voltar para ele não repete)
+let cascaded = false
+
 export default function Home() {
   const guest = isGuest()
+  const [cascade] = useState(() => { const first = !cascaded; cascaded = true; return first })
   const mine = (fn) => () => (guest ? Promise.resolve(null) : fn())
   const titles = useStore((s) => s.titles)
   const episodes = useStore((s) => s.episodes)
@@ -173,7 +177,7 @@ export default function Home() {
   const section = (id) => (id.startsWith('cat:') ? !offline && catByKey(id.slice(4)) && <CategoryRow c={catByKey(id.slice(4))} /> : SECTIONS[id])
 
   return (
-    <div className="page home">
+    <div className={`page home${cascade ? ' cascade' : ''}`}>
       <header className="top brand">
         <img src="./icon.svg" alt="" width="34" height="34" />
         <h1 className="grow">Pós-Crédito</h1>

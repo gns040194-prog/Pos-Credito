@@ -40,10 +40,10 @@ test('Passo 2: no celular a capa da fileira é a de 185 px; no computador contin
   const big = page.locator('section.row').first().locator('img.poster').first()
   await expect(big).toBeVisible()
   await expect.poll(() => big.evaluate((e) => e.currentSrc)).toContain('/w342/')
-  // a página do filme não muda (capa grande, sem versão de celular)
+  // a página do filme não usa a troca de capas (o topo é a imagem de fundo)
   await page.setViewportSize({ width: 412, height: 839 })
   await page.goto('/#/t/movie/10')
-  await expect(page.locator('.dhead img.poster')).toBeVisible()
+  await expect(page.locator('.dhead h1')).toBeVisible()
   await expect(page.locator('.dhead picture')).toHaveCount(0)
 })
 

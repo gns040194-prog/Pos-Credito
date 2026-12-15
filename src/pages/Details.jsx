@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import BecauseRow from '../components/BecauseRow'
 import { releaseState } from '../releases'
 import { countTitleOpen } from '../install'
@@ -19,6 +19,7 @@ import { summarize, STATUS_PT, fmtDate } from '../tvwatch'
 import { useDislikedSet, addDislike, removeDislike } from '../dislike'
 import { STATUS, Stars, Icon, HEART, BACK, CHECK, Spinner, ErrorBox, Poster, bar } from '../components/ui'
 import { isGuest, needAccount } from '../guest'
+import { useSlide } from '../slide'
 
 // Sem conta: o que cada toque pede (e qual título guardar depois do cadastro)
 const GUEST_STATUS = { quero: 'quero', assistido: 'javi', assistindo: 'episodio', abandonei: 'javi' }
@@ -63,6 +64,8 @@ export default function Details() {
   const [moreSyn, setMoreSyn] = useState(false)
   const [listsOpen, setListsOpen] = useState(false)
   const { progress } = useGroupProgress(type === 'tv' ? id : 0)
+  const statusRef = useRef(null)
+  useSlide(statusRef)
   useEffect(() => { countTitleOpen() }, [type, id]) // o aviso de instalar só aparece depois de 2 títulos abertos (ou 2ª visita)
   useEffect(() => {
     if (q.data && row && !row.genre_ids && !genreTried.has(row.key)) {
@@ -72,7 +75,8 @@ export default function Details() {
   }, [q.data, row?.key, row?.genre_ids]) // eslint-disable-line react-hooks/exhaustive-deps
   const d = q.data
 
-  if (q.loading && !row) return <div className="page"><Spinner /></div>
+  // enquanto carrega, o topo já existe: a capa tocada tem para onde se expandir
+  if (q.loading && !row) return <div className="page details"><div className="hero" aria-hidden="true" /><Spinner /></div>
   if (!d && !row) return <div className="page"><ErrorBox retry={q.retry}>Não foi possível carregar. Verifique sua internet.</ErrorBox></div>
 
   const info = d ? infoFrom(d, type) : { media_type: type, tmdb_id: Number(id), title: row.title, poster_path: row.poster_path }
@@ -119,13 +123,21 @@ export default function Details() {
     setBusy(null)
   }
 
+  // filme: classificação, direção e estreia no Brasil
+  const { cert, date: brDate } = type === 'movie' && d ? brRelease(d) : {}
+  const dirs = type === 'movie' && d ? (d.credits?.crew || []).filter((c) => c.job === 'Director').slice(0, 2) : []
   const rs = releaseState(type, d)
   const soonNow = rs.soon && !rs.early
   // botão principal (antes de marcar): ainda não estreou → Quero assistir; já estreou → Já vi (série: Assistindo)
   const mainStatus = rs.soon ? 'quero' : type === 'tv' ? 'assistindo' : 'assistido'
   return (
     <div className="page details">
-      {d?.backdrop_path && <div className="backdrop" style={{ backgroundImage: `url(${img(d.backdrop_path, window.innerWidth >= 1024 ? 'w1280' : 'w780')})` }} />}
+      {/* Topo: a imagem de fundo do título ocupa o alto da tela (sem a capa). Sem imagem de fundo, a própria capa ampliada e desfocada */}
+      <div className="hero" aria-hidden="true">
+        {d?.backdrop_path
+          ? <div className="herobg" style={{ backgroundImage: `url(${img(d.backdrop_path, window.innerWidth >= 1024 ? 'w1280' : 'w780')})` }} />
+          : info.poster_path && <div className="herobg blur" style={{ backgroundImage: `url(${img(info.poster_path, 'w342')})` }} />}
+      </div>
       <div className="dtop">
         <button className="back" onClick={() => nav(-1)} aria-label="Voltar"><Icon d={BACK} /></button>
         <div className="topbtns">
@@ -147,53 +159,52 @@ export default function Details() {
       {indicado?.visitante && <p className="indicado">✓ Conta criada! {indicado.salvo === 'quero' ? 'Já está no seu Quero assistir' : indicado.salvo === 'assistido' ? 'Já está marcado como visto' : 'Já está em Assistindo: marque os episódios que viu'}</p>}
       {indicado?.indicadoPor && <p className="indicado">🍿 Indicado por <b>{indicado.indicadoPor}</b>{indicado.salvo ? ' · já está no seu Quero assistir' : ''}</p>}
       <div className="dhead">
-        <Poster path={info.poster_path} alt={info.title} captioned eager />
-        <div>
-          <h1>{info.title}</h1>
-          {d && <SceneChip scene={scene} type={type} canTell={!sceneAsked && !sceneOpen} onTell={() => { if (!needAccount('cena')) setSceneOpen(true) }} />}
-          {d && (
-            <p className="muted">
-              {[type === 'tv' ? 'Série' : 'Filme', yearOf(d),
-                type === 'movie' && d.runtime ? `${Math.floor(d.runtime / 60)}h${String(d.runtime % 60).padStart(2, '0')}` : null,
-                type === 'tv' && d.number_of_seasons ? `${d.number_of_seasons} temporada${d.number_of_seasons > 1 ? 's' : ''}` : null,
-              ].filter(Boolean).join(' · ')}
-            </p>
-          )}
-          {d?.genres?.length > 0 && <p className="muted sm">{d.genres.map((g) => GENRES[g.id] || g.name).join(', ')}</p>}
-          {type === 'movie' && d && (() => {
-            const dirs = (d.credits?.crew || []).filter((c) => c.job === 'Director').slice(0, 2)
-            const dir = dirs.length ? dirs.map((c, i) => <span key={c.id}>{i ? ', ' : ''}<Link className="plink" to={`/pessoa/${c.id}`}>{c.name}</Link></span>) : null
-            const { cert, date } = brRelease(d)
-            return (
-              <>
-                {dir && <p className="muted sm">Direção: {dir}</p>}
-                {(cert || date) && (
-                  <p className="sm certrow">
-                    {cert && <span className={`cert c-${cert}`} title="Classificação indicativa">{cert}</span>}
-                    {date && <span className="muted">{date > new Date().toISOString().slice(0, 10) ? 'Estreia' : 'Estreou'} no Brasil em {new Date(date + 'T12:00').toLocaleDateString('pt-BR')}</span>}
-                  </p>
-                )}
-              </>
-            )
-          })()}
-          {d?.vote_count > 0 && <p className="sm">TMDB ★ {d.vote_average.toFixed(1).replace('.', ',')} <span className="muted">({d.vote_count} votos)</span></p>}
-          {d && !guest && <BubbleLine info={info} />}
-          {type === 'tv' && d?.status && <span className={`tvstatus s-${d.status.replace(/\s/g, '')}`}>{STATUS_PT[d.status] || d.status}</span>}
-        </div>
+        {/* selos sobre a imagem: cena pós-créditos (dourado) e, na série, a situação */}
+        {d && (
+          <div className="dpills">
+            <SceneChip scene={scene} type={type} canTell={!sceneAsked && !sceneOpen} onTell={() => { if (!needAccount('cena')) setSceneOpen(true) }} />
+            {type === 'tv' && d.status && <span className={`tvstatus s-${d.status.replace(/\s/g, '')}`}>{STATUS_PT[d.status] || d.status}</span>}
+          </div>
+        )}
+        <h1>{info.title}</h1>
+        {d && (
+          <p className="dmeta">
+            <span>{[type === 'tv' ? 'Série' : 'Filme', yearOf(d),
+              type === 'movie' && d.runtime ? `${Math.floor(d.runtime / 60)}h${String(d.runtime % 60).padStart(2, '0')}` : null,
+              type === 'tv' && d.number_of_seasons ? `${d.number_of_seasons} temporada${d.number_of_seasons > 1 ? 's' : ''}` : null,
+            ].filter(Boolean).join(' · ')}</span>
+            {cert && <span className={`cert c-${cert}`} title="Classificação indicativa">{cert}</span>}
+            {d.genres?.length > 0 && <span>{d.genres.map((g) => GENRES[g.id] || g.name).join(', ')}</span>}
+          </p>
+        )}
+        {d && (d.vote_count > 0 || !guest) && (
+          <div className="drates">
+            {d.vote_count > 0 && <span>TMDB ★ {d.vote_average.toFixed(1).replace('.', ',')} <span className="muted">({d.vote_count.toLocaleString('pt-BR')} votos)</span></span>}
+            {!guest && <BubbleLine info={info} />}
+          </div>
+        )}
       </div>
 
       <div className="dbody">
       <div className="dcol dmine">
-      <div className="statusgrid">
+      <div className="statusgrid" ref={statusRef}>
+        <span className="slide" aria-hidden="true" />
         {STATUS.filter((st) => row?.status === st.id || (soonNow ? st.id === 'quero' : type === 'tv' || st.id === 'quero' || st.id === 'assistido')).map((st) => (
-          <button key={st.id} className={`chip ${row?.status === st.id ? 'on' : ''} ${!row?.status && st.id === mainStatus ? 'main' : ''}`}
-            onClick={() => upd({ status: row?.status === st.id ? null : st.id })}>{st.label}</button>
+          <button key={st.id} data-slide className={`chip ${row?.status === st.id ? 'on' : ''} ${!row?.status && st.id === mainStatus ? 'main' : ''}`}
+            aria-pressed={row?.status === st.id} onClick={() => upd({ status: row?.status === st.id ? null : st.id })}>{st.label}</button>
         ))}
       </div>
 
       {!row?.status && d && !guest && (disliked
         ? <p className="muted xs nopeline">🙅 Você não curte este título: ele não aparece nas suas recomendações. <button className="link" onClick={() => removeDislike(`${type}:${id}`)}>Desfazer</button></p>
         : <p className="nopeline"><button className="link muted xs" onClick={() => addDislike({ ...d, id: Number(id) }, type)}>🙅 Não curto</button></p>)}
+      {/* direção e estreia no Brasil: logo abaixo dos botões (antes ficavam espremidos ao lado da capa) */}
+      {(dirs.length > 0 || brDate) && (
+        <p className="muted sm certrow">
+          {dirs.length > 0 && <span>Direção: {dirs.map((c, i) => <span key={c.id}>{i ? ', ' : ''}<Link className="plink" to={`/pessoa/${c.id}`}>{c.name}</Link></span>)}</span>}
+          {brDate && <span>{brDate > today() ? 'Estreia' : 'Estreou'} no Brasil em {new Date(brDate + 'T12:00').toLocaleDateString('pt-BR')}</span>}
+        </p>
+      )}
       {soonNow && <p className="muted sm soonnote">⏳ Ainda não estreou. O “Já vi” libera {type === 'movie' && rs.date ? 'uma semana antes da estreia (para quem vai à pré-estreia)' : 'no dia da estreia'}.</p>}
       {rs.early && row?.status !== 'assistido' && <p className="muted sm soonnote">🎟️ Estreia em {new Date(rs.date + 'T12:00').toLocaleDateString('pt-BR')}. Foi na pré-estreia? Já pode marcar “Já vi”.</p>}
       {trailer && (

@@ -55,14 +55,14 @@ test('R1: "Criar conta grátis" da apresentação abre o cadastro; quem tem cont
   await expect(page.locator('.guestintro')).toHaveCount(0)
 })
 
-test('R2: a cena pós-créditos fica logo abaixo do nome, nas três situações', async ({ page }) => {
+test('R2: a cena pós-créditos fica à vista no topo do título, nas três situações', async ({ page }) => {
   const { errors } = await mockApp(page, { tmdb, db: { scene_stats: (req) => (JSON.parse(req.postData()).p_tmdb === 1 ? { nao: 4, sim: 0 } : {}) } })
   await page.goto('/#/t/movie/3')
-  await expect(page.locator('.dhead h1 + .scene')).toHaveText(/Tem 1 cena pós-créditos/)
+  await expect(page.locator('.dhead .dpills .scene')).toHaveText(/Tem 1 cena pós-créditos/)
   await page.goto('/#/t/movie/1')
-  await expect(page.locator('.dhead h1 + .scene')).toHaveText('Sem cena pós-créditos · confirmado por 4 pessoas')
+  await expect(page.locator('.dhead .dpills .scene')).toHaveText('Sem cena pós-créditos · confirmado por 4 pessoas')
   await page.goto('/#/t/movie/2')
-  const ask = page.locator('.dhead h1 + .scene')
+  const ask = page.locator('.dhead .dpills .scene')
   await expect(ask).toHaveText('Ainda não sabemos, viu o filme? Conte')
   await ask.click() // sem conta: pede a conta
   await expect(page.getByRole('dialog', { name: 'Avise da cena pós-créditos' })).toBeVisible()
@@ -196,7 +196,7 @@ test('R12: personagem de voz em português e capa sem nome repetido para o leito
   await mockApp(page, { tmdb })
   await page.goto('/#/t/movie/3')
   await expect(page.locator('.cast .person')).toContainText('Woody (voz)')
-  await expect(page.locator('.dhead img.poster')).toHaveAttribute('alt', '')
+  // (a página do título não tem mais a capa no topo, só a imagem de fundo, que é decorativa)
   await expect(page.locator('.cast img.poster')).toHaveAttribute('alt', '')
 })
 
@@ -213,8 +213,6 @@ test('R13 e R14: capas leves nas fileiras e as 4 primeiras carregam antes', asyn
   await expect(imgs.nth(4)).toHaveAttribute('loading', 'lazy')
   // as fileiras de baixo não têm prioridade
   await expect(page.locator('section.row').nth(1).locator('img.poster').first()).toHaveAttribute('loading', 'lazy')
-  await page.goto('/#/t/movie/1')
-  await expect(page.locator('.dhead img.poster')).not.toHaveAttribute('srcset', /.+/)
 })
 
 test('R15: enquanto "Em cartaz" carrega, o lugar das capas já tem a altura certa (a tela não pula)', async ({ page }) => {

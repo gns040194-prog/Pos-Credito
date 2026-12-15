@@ -3,6 +3,7 @@ import { listCache } from '../scrollMemory'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { Spinner, ErrorBox } from '../components/ui'
 import QuickCard from '../components/QuickCard'
+import { useSlide } from '../slide'
 import { searchTyped, discoverStream, CATEGORIES, DECADES, PROVIDERS, catLink, img } from '../tmdb'
 
 const TYPES = [['todos', 'Todos'], ['movie', 'Filmes'], ['tv', 'Séries'], ['anime', 'Animes']]
@@ -11,6 +12,10 @@ export default function Search() {
   const [params, setParams] = useSearchParams()
   const query = params.get('q') || ''
   const type = params.get('tipo') || 'todos'
+  const typeRef = useRef(null) // filtro de tipo: a marcação desliza até a opção (src/slide.js)
+  const typeRef2 = useRef(null)
+  useSlide(typeRef)
+  useSlide(typeRef2)
   const cat = params.get('cat') || ''
   const decade = params.get('decada') || ''
   const stream = params.get('stream') || ''
@@ -92,9 +97,10 @@ export default function Search() {
         {query && (
           <div className="filters2 sfilters">
             {/* M4: só o tipo fica à mostra; categoria, época e streaming ficam dentro de "Filtros" */}
-            <div className="chips">
+            <div className="chips slider" ref={typeRef}>
+              <span className="slide" aria-hidden="true" />
               {TYPES.map(([id, l]) => (
-                <button key={id} className={`chip ${type === id ? 'on' : ''}`} onClick={() => setP({ tipo: id === 'todos' ? '' : id, cat: '' })}>{l}</button>
+                <button key={id} data-slide aria-pressed={type === id} className={`chip ${type === id ? 'on' : ''}`} onClick={() => setP({ tipo: id === 'todos' ? '' : id, cat: '' })}>{l}</button>
               ))}
               <button className={`chip filtersbtn ${nFilters ? 'on' : ''}`} aria-expanded={moreOpen} aria-controls="maisfiltros" onClick={() => setMoreOpen(!moreOpen)}>
                 Filtros{nFilters ? ` (${nFilters})` : ''} {moreOpen ? '▴' : '▾'}
@@ -133,9 +139,10 @@ export default function Search() {
             ))}
           </div>
           {stream && (
-            <div className="chips" style={{ marginTop: 8 }}>
+            <div className="chips slider" style={{ marginTop: 8 }} ref={typeRef2}>
+              <span className="slide" aria-hidden="true" />
               {TYPES.map(([id, l]) => (
-                <button key={id} className={`chip ${type === id ? 'on' : ''}`} onClick={() => setP({ tipo: id === 'todos' ? '' : id })}>{l}</button>
+                <button key={id} data-slide aria-pressed={type === id} className={`chip ${type === id ? 'on' : ''}`} onClick={() => setP({ tipo: id === 'todos' ? '' : id })}>{l}</button>
               ))}
             </div>
           )}
