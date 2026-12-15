@@ -928,7 +928,7 @@ input, select, textarea { font-size: max(16px, 1em); }
 .dpills .tvstatus.s-ReturningSeries, .dpills .tvstatus.s-InProduction { background: rgba(61,214,140,.16); border-color: rgba(61,214,140,.5); color: var(--ok); }
 .dpills .tvstatus.s-Canceled { background: rgba(229,72,77,.22); border-color: rgba(229,72,77,.55); color: #ff8589; }
 /* botões de status maiores; a marcação desliza até o escolhido (src/slide.js) */
-.details .dbody { margin-top: 20px; }
+.details .dbody { margin-top: 20px; position: relative; } /* fica por cima da imagem do topo (no computador a coluna da direita começa sobre ela) */
 .statusgrid { position: relative; }
 .statusgrid .chip { position: relative; z-index: 1; min-height: 44px; font-size: 15px; font-weight: 600; background: transparent;
   transition: color .2s ease, border-color .2s ease, scale .12s ease; }
