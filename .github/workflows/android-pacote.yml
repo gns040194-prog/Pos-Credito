@@ -1,8 +1,8 @@
 name: Android - gerar o pacote para a Play
 
 # Monta o app Android (TWA) que abre o poscredito.sublu.com.br em tela cheia e assina o .aab com a
+# chave de envio guardada nos segredos ANDROID_KEYSTORE_BASE64 e ANDROID_KEY_PASSWORD.
 # Sem a chave, só confere se o projeto compila (o pacote não serve para a Play). Passo a passo: docs/ANDROID-PLAY.md.
-# Sem a chave, só confere se o projeto compila (o pacote não serve para a Play).
 # Passo a passo: docs/ANDROID-PLAY.md
 
 on:
