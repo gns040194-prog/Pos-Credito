@@ -61,3 +61,16 @@ test('iPhone: tela de entrar ocupa a tela toda, com o degradê e campos sem zoom
     expect(await input.evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(16)
   }
 })
+
+test('iPhone: link de recuperação de senha abre a tela de nova senha (sem tela vazia)', async ({ page }) => {
+  const { errors } = await mockApp(page)
+  const user = { id: 'u1', email: 'teste@exemplo.com', app_metadata: { provider: 'email', providers: ['email'] } }
+  await page.context().route('https://fake.supabase.co/auth/v1/user**', (r) => r.fulfill({ json: user }))
+  const b64 = (o) => btoa(JSON.stringify(o)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_')
+  const jwt = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: 'u1', exp: 4102444800, aud: 'authenticated' })}.assinatura`
+  await page.goto(`/#access_token=${jwt}&expires_at=4102444800&expires_in=3600&refresh_token=r-rec&token_type=bearer&type=recovery`)
+  await expect(page.getByRole('heading', { name: 'Nova senha' })).toBeVisible()
+  await expect(page.getByLabel('Confirme a nova senha')).toBeVisible()
+  expect(page.url()).not.toContain('access_token')
+  expect(errors).toEqual([])
+})
