@@ -72,9 +72,11 @@ jobs:
           echo "arquivo=$ARQ" >> "$GITHUB_OUTPUT"
       - name: Conferir o pacote (bundletool)
         if: steps.assinar.outputs.assinado == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          V=$(curl -fsSL https://dl.google.com/android/maven2/com/android/tools/build/bundletool/maven-metadata.xml | sed -n 's:.*<release>\(.*\)</release>.*:\1:p')
-          curl -fsSL -o "$RUNNER_TEMP/bundletool.jar" "https://dl.google.com/android/maven2/com/android/tools/build/bundletool/$V/bundletool-$V.jar"
+          V=$(gh api repos/google/bundletool/releases/latest --jq .tag_name)
+          gh release download "$V" --repo google/bundletool --pattern 'bundletool-all-*.jar' --output "$RUNNER_TEMP/bundletool.jar"
           BT="java -jar $RUNNER_TEMP/bundletool.jar"
           ARQ="${{ steps.assinar.outputs.arquivo }}"
           $BT validate --bundle "$ARQ" > /dev/null
