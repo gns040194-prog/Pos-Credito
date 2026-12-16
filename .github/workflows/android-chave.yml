@@ -4,7 +4,7 @@ name: Android - criar a chave de envio (uma vez só)
 # segredo ANDROID_KEY_PASSWORD. A senha nunca aparece aqui nem nos registros.
 # Se o segredo ANDROID_KEYSTORE_BASE64 já existe, não faz nada: a chave é uma só para sempre.
 # O arquivo da chave sai como download desta execução por 1 dia, para o backup e para o segredo.
-# Passo a passo: docs/ANDROID-PLAY.md
+# Passo a passo: docs/ANDROID-PLAY.md (passos 1 a 3)
 
 on:
   push:
