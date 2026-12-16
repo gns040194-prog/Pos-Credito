@@ -1,0 +1,75 @@
+name: Android - criar a chave de envio (uma vez só)
+
+# Cria a chave de envio (upload key) da Google Play, usando a senha que o Guilherme guardou no
+# segredo ANDROID_KEY_PASSWORD. A senha nunca aparece aqui nem nos registros.
+# Se o segredo ANDROID_KEYSTORE_BASE64 já existe, não faz nada: a chave é uma só para sempre.
+# O arquivo da chave sai como download desta execução por 1 dia, para o backup e para o segredo.
+# Passo a passo: docs/ANDROID-PLAY.md
+
+on:
+  push:
+    branches: [android-play]
+    paths: ['.github/workflows/android-chave.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chave:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SENHA: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      JA_EXISTE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - name: Conferir os segredos
+        id: conferir
+        run: |
+          if [ "$JA_EXISTE" = "true" ]; then
+            echo "::notice title=Chave de envio::A chave já existe no segredo ANDROID_KEYSTORE_BASE64. Nada foi criado."
+            echo "pular=1" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "$SENHA" ]; then
+            echo "::error title=Falta a senha::Crie o segredo ANDROID_KEY_PASSWORD (docs/ANDROID-PLAY.md, passo 1) e clique em Re-run jobs."
+            exit 1
+          fi
+          if [ "${#SENHA}" -lt 16 ]; then
+            echo "::error title=Senha curta::Use uma senha de pelo menos 16 caracteres no segredo ANDROID_KEY_PASSWORD."
+            exit 1
+          fi
+      - name: Criar a chave
+        if: steps.conferir.outputs.pular != '1'
+        run: |
+          mkdir -p saida
+          keytool -genkeypair -noprompt \
+            -keystore saida/chave-de-envio.p12 -storetype PKCS12 \
+            -alias upload -keyalg RSA -keysize 4096 -validity 10000 \
+            -dname "CN=Sublu, O=Sublu, L=Sao Paulo, ST=SP, C=BR" \
+            -storepass:env SENHA -keypass:env SENHA
+          base64 -w0 saida/chave-de-envio.p12 > saida/chave-de-envio-base64.txt
+          SHA=$(keytool -list -v -keystore saida/chave-de-envio.p12 -storetype PKCS12 -alias upload -storepass:env SENHA | sed -n 's/.*SHA256: *//p' | head -1)
+          echo "$SHA" > saida/sha256-da-chave-de-envio.txt
+          cat > saida/LEIA-ME.txt <<'TXT'
+          Chave de envio do Pós-Crédito na Google Play (alias: upload)
+          - chave-de-envio.p12: o arquivo da chave. Guarde fora do GitHub (Google Drive pessoal e um pendrive).
+          - chave-de-envio-base64.txt: o mesmo arquivo em texto, para colar no segredo ANDROID_KEYSTORE_BASE64.
+          - sha256-da-chave-de-envio.txt: a "impressão digital" pública da chave (pode mostrar a qualquer um).
+          A senha é a do segredo ANDROID_KEY_PASSWORD: guarde-a junto do backup, num lugar só seu.
+          Passo a passo completo: docs/ANDROID-PLAY.md no repositório.
+          TXT
+          echo "::notice title=SHA-256 da chave de envio::$SHA"
+          {
+            echo "## Chave de envio criada"
+            echo "Impressão digital (SHA-256): \`$SHA\`"
+            echo ""
+            echo "Baixe **chave-de-envio** em Artifacts (fica 1 dia) e siga o passo 3 de docs/ANDROID-PLAY.md."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Disponibilizar para download (1 dia)
+        if: steps.conferir.outputs.pular != '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chave-de-envio
+          path: saida/
+          retention-days: 1
