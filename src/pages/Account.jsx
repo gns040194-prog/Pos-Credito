@@ -1,4 +1,4 @@
-// Minha conta: dados da conta, backup, sair e excluir conta
+// Minha conta: dados da conta, trocar senha, backup, sair e excluir conta
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../supabase'
@@ -74,13 +74,93 @@ function DeleteSheet({ user, onClose }) {
   )
 }
 
+// Mesma regra do cadastro (tela de entrada)
+const PW_RULE = 'A senha precisa ter pelo menos 8 caracteres, com letras e números.'
+const strongPw = (p) => p.length >= 8 && /[a-zA-Z]/.test(p) && /\d/.test(p)
+const offline = (e) => /fetch|network/i.test(e?.message || '')
+
+/** Trocar senha logado: confere a senha atual, depois grava a nova (sem chave especial, só o próprio login) */
+function PasswordSheet({ user, onClose }) {
+  const [cur, setCur] = useState('')
+  const [next, setNext] = useState('')
+  const [again, setAgain] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState(null)
+  const [done, setDone] = useState(false)
+  const fail = (t) => { setMsg(t); setBusy(false) }
+
+  async function save(e) {
+    e.preventDefault()
+    setMsg(null)
+    if (!cur) return setMsg('Digite sua senha atual.')
+    if (!strongPw(next)) return setMsg(PW_RULE)
+    if (next !== again) return setMsg('A confirmação não bate com a nova senha.')
+    if (next === cur) return setMsg('A nova senha precisa ser diferente da atual.')
+    setBusy(true)
+    // 1) Confere a senha atual entrando de novo com ela (mesma conta, nada muda se estiver errada)
+    const chk = await supabase.auth.signInWithPassword({ email: user.email, password: cur })
+    if (chk.error) return fail(offline(chk.error) ? 'Sem internet. Conecte-se e tente de novo.'
+      : /invalid login/i.test(chk.error.message || '') ? 'Senha atual incorreta.'
+      : 'Não consegui conferir sua senha agora. Tente de novo em instantes.')
+    if (chk.data?.user?.id && chk.data.user.id !== user.id) return fail('Não consegui conferir sua senha agora. Tente de novo em instantes.')
+    // 2) Grava a nova senha
+    const { error } = await supabase.auth.updateUser({ password: next })
+    if (error) {
+      const m = error.message || ''
+      return fail(offline(error) ? 'Sem internet. Conecte-se e tente de novo.'
+        : /different from the old|same_password/i.test(m + (error.code || '')) ? 'A nova senha precisa ser diferente da atual.'
+        : /password should|weak/i.test(m) ? PW_RULE
+        : 'Não consegui trocar a senha agora. Tente de novo em instantes.')
+    }
+    setBusy(false)
+    setDone(true)
+  }
+
+  return (
+    <div className="sheetwrap" onClick={busy ? undefined : onClose}>
+      <div className="sheet" role="dialog" aria-label="Trocar senha" onClick={(e) => e.stopPropagation()}>
+        <div className="grab" />
+        <p className="sheettitle"><b>Trocar senha</b></p>
+        {done ? (
+          <>
+            <p className="ok" role="status">Senha trocada! Da próxima vez que entrar, use a nova senha.</p>
+            <button className="btn primary wide" onClick={onClose}>Pronto</button>
+          </>
+        ) : (
+          <form className="pwform" onSubmit={save}>
+            <label>Senha atual
+              <input type="password" autoComplete="current-password" value={cur} onChange={(e) => setCur(e.target.value)} />
+            </label>
+            <label>Nova senha
+              <input type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
+              <span className="xs">Mínimo de 8 caracteres, com letras e números.</span>
+            </label>
+            <label>Confirme a nova senha
+              <input type="password" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} />
+            </label>
+            {msg && <p className="err" role="alert">{msg}</p>}
+            <p className="muted xs">Esqueceu a senha atual? Saia e toque em “Esqueci minha senha” na tela de entrada.</p>
+            <div className="delbtns">
+              <button type="button" className="btn ghost" onClick={onClose} disabled={busy}>Cancelar</button>
+              <button className="btn primary" disabled={busy}>{busy ? 'Trocando…' : 'Trocar senha'}</button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  )
+}
+
 export default function Account({ user }) {
   const nav = useNavigate()
   const lastSync = useStore((s) => s.lastSync)
   const pending = useStore((s) => s.outbox.length)
   const status = useSyncStatus()
   const [del, setDel] = useState(false)
+  const [pw, setPw] = useState(false)
   const providers = user.app_metadata?.providers || [user.app_metadata?.provider].filter(Boolean)
+  // Quem entrou só com Google não tem senha aqui (a senha é a da conta Google)
+  const hasPassword = providers.length === 0 || providers.includes('email')
   const how = providers.includes('google') ? (providers.includes('email') ? 'Google e e-mail com senha' : 'Conta Google') : 'E-mail e senha'
   const since = user.created_at ? new Date(user.created_at).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) : null
   const syncText = status === 'offline' ? 'Sem internet — tudo salvo no aparelho' : status === 'error' ? 'Falha ao sincronizar — toque para tentar' :
@@ -104,6 +184,7 @@ export default function Account({ user }) {
       <h1 className="h-sm">Minha conta</h1>
       <Group>
         <Row icon="✉️" title={user.email} sub={`Entrada: ${how}${since ? ` · desde ${since}` : ''}`} />
+        {hasPassword && <Row icon="🔑" title="Trocar senha" sub="Pede a senha atual e a nova" onClick={() => setPw(true)} />}
         <Row icon="🔄" title="Sincronizar" sub={syncText} onClick={sync} />
       </Group>
       <Group title="Seus dados">
@@ -115,6 +196,7 @@ export default function Account({ user }) {
         <Row icon="↩️" title="Sair" onClick={async () => { await disablePush(); supabase.auth.signOut() }} />
         <Row icon="🗑️" title="Excluir conta" sub="Apaga a conta e todos os dados" danger onClick={() => setDel(true)} />
       </Group>
+      {pw && <PasswordSheet user={user} onClose={() => setPw(false)} />}
       {del && <DeleteSheet user={user} onClose={() => setDel(false)} />}
     </div>
   )

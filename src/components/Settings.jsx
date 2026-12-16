@@ -1,13 +1,18 @@
 // Linhas e blocos das telas de Perfil, Minha conta e Sobre
 export function Row({ icon, title, sub, onClick, danger, right, children, chevron }) {
+  const body = (
+    <>
+      <span className="sicon" aria-hidden="true">{icon}</span>
+      <span className="grow"><span className="stitle">{title}</span>{sub && <span className="muted xs">{sub}</span>}</span>
+      {right}
+      {chevron && <span className="chev">›</span>}
+    </>
+  )
   return (
     <li>
-      <button className={`srow ${danger ? 'danger' : ''}`} onClick={onClick}>
-        <span className="sicon" aria-hidden="true">{icon}</span>
-        <span className="grow"><span className="stitle">{title}</span>{sub && <span className="muted xs">{sub}</span>}</span>
-        {right}
-        {chevron && <span className="chev">›</span>}
-      </button>
+      {/* Sem ação, a linha só informa: nada de botão que não faz nada */}
+      {onClick ? <button className={`srow ${danger ? 'danger' : ''}`} onClick={onClick}>{body}</button>
+        : <div className={`srow static ${danger ? 'danger' : ''}`}>{body}</div>}
       {children}
     </li>
   )
