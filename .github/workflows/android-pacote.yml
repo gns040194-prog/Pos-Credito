@@ -1,0 +1,102 @@
+name: Android - gerar o pacote para a Play
+
+# Monta o app Android (TWA) que abre o poscredito.sublu.com.br em tela cheia e assina o .aab com a
+# chave de envio guardada nos segredos ANDROID_KEYSTORE_BASE64 e ANDROID_KEY_PASSWORD.
+# Sem a chave, só confere se o projeto compila (o pacote não serve para a Play).
+# Passo a passo: docs/ANDROID-PLAY.md
+
+on:
+  push:
+    branches: [android-play, main]
+    paths: ['android/**', '.github/workflows/android-pacote.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-pacote-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pacote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SENHA: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      CHAVE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Montar o pacote (.aab)
+        working-directory: android
+        run: |
+          set -o pipefail
+          ./gradlew bundleRelease --no-daemon --stacktrace 2>&1 | tee ../gradle.log
+      - name: Mostrar o erro da montagem
+        if: failure()
+        run: |
+          [ -f gradle.log ] || exit 0
+          TRECHO=$(grep -n -A12 -E "What went wrong|error:|FAILURE" gradle.log | head -60 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=Erro ao montar o pacote::$TRECHO"
+      - name: Assinar com a chave de envio
+        id: assinar
+        run: |
+          VNAME=$(sed -n 's/^ *versionName "\(.*\)"/\1/p' android/app/build.gradle)
+          VCODE=$(sed -n 's/^ *versionCode \([0-9]*\)/\1/p' android/app/build.gradle)
+          mkdir -p saida
+          ARQ="saida/pos-credito-${VNAME}-versao-${VCODE}.aab"
+          cp android/app/build/outputs/bundle/release/app-release.aab "$ARQ"
+          if [ -z "$CHAVE_B64" ] || [ -z "$SENHA" ]; then
+            echo "::warning title=Pacote sem assinatura::O projeto compilou, mas a chave de envio ainda não está nos segredos. Este pacote não serve para a Play (docs/ANDROID-PLAY.md)."
+            echo "assinado=0" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "$CHAVE_B64" | base64 -d > "$RUNNER_TEMP/chave.p12"
+          jarsigner -keystore "$RUNNER_TEMP/chave.p12" -storetype PKCS12 \
+            -storepass:env SENHA -keypass:env SENHA \
+            -sigalg SHA256withRSA -digestalg SHA-256 "$ARQ" upload > /dev/null
+          rm -f "$RUNNER_TEMP/chave.p12"
+          jarsigner -verify "$ARQ" | grep -q "jar verified" || { echo "::error title=Assinatura::O pacote não ficou assinado."; exit 1; }
+          SHA=$(keytool -printcert -jarfile "$ARQ" | sed -n 's/.*SHA256: *//p' | head -1)
+          ESPERADO=$(tr -d ' \n' < android/chave-de-envio.sha256 2>/dev/null || true)
+          if [ -n "$ESPERADO" ] && [ "$SHA" != "$ESPERADO" ]; then
+            echo "::error title=Chave errada::O pacote foi assinado com outra chave ($SHA). A Play só aceita a chave de envio registrada ($ESPERADO)."
+            exit 1
+          fi
+          echo "::notice title=Pacote assinado::versão ${VNAME} (código ${VCODE}), chave de envio ${SHA}"
+          echo "assinado=1" >> "$GITHUB_OUTPUT"
+          echo "arquivo=$ARQ" >> "$GITHUB_OUTPUT"
+      - name: Conferir o pacote (bundletool)
+        if: steps.assinar.outputs.assinado == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(gh api repos/google/bundletool/releases/latest --jq .tag_name)
+          gh release download "$V" --repo google/bundletool --pattern 'bundletool-all-*.jar' --output "$RUNNER_TEMP/bundletool.jar"
+          BT="java -jar $RUNNER_TEMP/bundletool.jar"
+          ARQ="${{ steps.assinar.outputs.arquivo }}"
+          $BT validate --bundle "$ARQ" > /dev/null
+          PKG=$($BT dump manifest --bundle "$ARQ" --xpath /manifest/@package)
+          TGT=$($BT dump manifest --bundle "$ARQ" --xpath /manifest/uses-sdk/@android:targetSdkVersion)
+          MIN=$($BT dump manifest --bundle "$ARQ" --xpath /manifest/uses-sdk/@android:minSdkVersion)
+          VC=$($BT dump manifest --bundle "$ARQ" --xpath /manifest/@android:versionCode)
+          VN=$($BT dump manifest --bundle "$ARQ" --xpath /manifest/@android:versionName)
+          echo "::notice title=Conferência do pacote::pacote ${PKG}, versão ${VN} (código ${VC}), Android alvo ${TGT}, mínimo ${MIN}, bundletool ${V} ok"
+          {
+            echo "## Pacote pronto para a Play"
+            echo "- Arquivo: \`$(basename "$ARQ")\` (baixe em **Artifacts**, logo abaixo)"
+            echo "- Pacote: \`${PKG}\`, versão ${VN} (código ${VC})"
+            echo "- Android alvo (targetSdk): ${TGT}, mínimo: ${MIN}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$PKG" != "br.com.sublu.poscredito" ]; then echo "::error::Nome do pacote errado: $PKG"; exit 1; fi
+      - name: Disponibilizar o .aab para download
+        if: steps.assinar.outputs.assinado == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pacote-play
+          path: saida/*.aab
+          retention-days: 30

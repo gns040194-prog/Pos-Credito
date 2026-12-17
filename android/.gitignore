@@ -1,0 +1,12 @@
+# Projeto Android (TWA). Nunca entram no repositório: chave, senhas e arquivos gerados.
+*.p12
+*.jks
+*.keystore
+*-base64.txt
+local.properties
+.gradle/
+build/
+app/build/
+*.aab
+*.apk
+*.idsig

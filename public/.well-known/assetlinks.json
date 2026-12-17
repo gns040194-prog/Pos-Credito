@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "br.com.sublu.poscredito",
+      "sha256_cert_fingerprints": [
+        "40:B7:71:DA:A5:76:12:73:0D:68:3F:1F:87:50:95:73:5D:C1:17:36:C4:7D:4A:E8:04:F8:6E:37:75:D1:48:65",
+        "3D:30:A2:AA:4A:65:38:59:F1:92:8E:EA:CC:18:83:61:9B:9D:8C:36:18:28:D9:10:E5:06:C2:73:9F:8B:AD:9A"
+      ]
+    }
+  }
+]
