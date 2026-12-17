@@ -37,6 +37,12 @@ A Play sobe essa exigência todo ano em agosto: em julho, conferir a página e s
 - `.github/workflows/android-pacote.yml`: monta e assina o `.aab` (roda sozinho quando muda algo em `android/`).
 - `public/.well-known/assetlinks.json`: o arquivo que prova ao Android que o app e o site são do mesmo dono.
   Sem ele (ou com a impressão digital errada), o app abre **com a barra do navegador** no topo.
+  Tem duas impressões digitais (SHA-256), ambas públicas:
+  - **Chave de assinatura do app** (a da Play, que vale no celular de quem instala pela loja), copiada pelo Guilherme
+    do Play Console em 17/12/2026: `40:B7:71:DA:A5:76:12:73:0D:68:3F:1F:87:50:95:73:5D:C1:17:36:C4:7D:4A:E8:04:F8:6E:37:75:D1:48:65`
+  - **Chave de envio** (a nossa, `android/chave-de-envio.sha256`), para um pacote instalado direto, fora da loja.
+  O teste `tests/e2e/android.spec.js` confere as duas. Só muda se a Play trocar a chave dela (raro) ou se a chave de
+  envio for redefinida.
 
 ## A chave de envio (upload key)
 
