@@ -277,6 +277,7 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .settings > li + li { border-top: 1px solid var(--line); }
 .srow { width: 100%; display: flex; align-items: center; gap: 12px; background: none; border: 0; padding: 14px; text-align: left; }
 .srow:disabled { opacity: .6; }
+.srow.static { cursor: default; } .srow.static .stitle { overflow-wrap: anywhere; }
 .srow .grow { gap: 1px; }
 .stitle { font-size: 15px; font-weight: 600; }
 .srow.danger .stitle { color: #ff8589; }
@@ -512,6 +513,10 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .delconfirm { display: flex; flex-direction: column; gap: 6px; margin: 16px 0 8px; }
 .delconfirm input { min-height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--text); padding: 0 14px; font-size: 16px; letter-spacing: .08em; }
 .delbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.pwform { display: flex; flex-direction: column; gap: 12px; }
+.pwform label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+.pwform input { min-height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--text); padding: 0 14px; font-size: 16px; }
+.pwform .delbtns { margin-top: 2px; }
 .btn.danger { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff !important; }
 .btn.danger:disabled { opacity: .4; }
 /* Privacidade e termos */

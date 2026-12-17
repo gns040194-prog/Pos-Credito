@@ -135,3 +135,10 @@
 - [x] Cada abertura da tela de entrar/criar conta soma 1 no total do dia (tabela `login_views`). Não guarda quem abriu: sem IP, sem e-mail, sem identificador. Recarregar na mesma aba não conta de novo; quem já está logado e a troca de senha não contam. Se o servidor falhar, a tela de login segue normal. Política de privacidade atualizada.
 - [x] Teste novo: `tests/e2e/visitas.spec.js`.
 - [ ] **Você:** rodar `supabase/visitas-login.sql`. Ver os números: SQL Editor → `select day, n from login_views order by day desc;` (no painel: função `admin_login_views()`, aberturas e contas novas por dia, só para admin).
+
+## Erro corrigido: recuperar e trocar senha (16/12/2026)
+- [x] **Link de recuperação do e-mail:** só funcionava no mesmo navegador onde a pessoa pediu (o app esperava uma "chave" guardada ali). Aberto em outro navegador ou app, não chegava à tela de nova senha. Agora o pedido sai num formato que abre em qualquer navegador; o app tira a entrada do endereço na hora e abre "Nova senha" (com confirmação). Ao salvar, mostra "Senha nova salva!" e entra no app. Sem mudar nada nas configurações do Supabase.
+- [x] **Link gasto ou vencido:** antes abria uma tela vazia. Agora a tela de entrada avisa e explica como pedir outro. Qualquer endereço desconhecido do app volta para o Início.
+- [x] **Minha conta:** a linha do e-mail parecia botão e não fazia nada; agora é só informação. Nova linha "Trocar senha" (só para quem entrou com e-mail e senha): pede a senha atual, a nova e a confirmação. Quem entrou só com Google não vê a opção (a senha é a da conta Google).
+- [x] Testes novos: `tests/e2e/recuperar-senha.spec.js`, `tests/e2e/conta-senha.spec.js` e um no `iphone.spec.js`.
+- Links de recuperação enviados antes desta correção continuam sem servir: peça um novo.

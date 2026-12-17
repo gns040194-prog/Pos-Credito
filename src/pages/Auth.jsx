@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { supabase } from '../supabase'
+import { supabase, sendRecoveryEmail } from '../supabase'
 import { SUPABASE_ANON_KEY } from '../config'
 import { countLoginView } from '../visits'
 import { PITCH, Seal } from '../components/Pitch'
@@ -8,17 +8,22 @@ const MSG = {
   'Invalid login credentials': 'E-mail ou senha incorretos.',
   'User already registered': 'Este e-mail já tem conta. Use "Entrar".',
   'Email not confirmed': 'Confirme seu e-mail pelo link que enviamos antes de entrar.',
+  'New password should be different from the old password.': 'A nova senha precisa ser diferente da atual.',
 }
 const RULE = 'A senha precisa ter pelo menos 8 caracteres, com letras e números.'
 const strong = (p) => p.length >= 8 && /[a-zA-Z]/.test(p) && /\d/.test(p)
 const tr = (m) => MSG[m] || (m?.includes('Password should') || m?.toLowerCase().includes('weak') ? RULE : m)
 
-export default function Auth({ recovery, start, onBack, backLabel = '← Voltar ao convite', onVisit }) {
+const LINK_ERROR = 'Esse link do e-mail já foi usado ou venceu. Para trocar a senha, toque em “Esqueci minha senha” e peça um novo.'
+
+export default function Auth({ recovery, start, onBack, backLabel = '← Voltar ao convite', onVisit, linkError }) {
   const [mode, setMode] = useState(recovery ? 'nova' : start || 'entrar')
   const [email, setEmail] = useState('')
   const [pass, setPass] = useState('')
+  const [again, setAgain] = useState('')
   const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState(null)
+  const [msg, setMsg] = useState(linkError ? { ok: false, t: LINK_ERROR } : null)
+  const [saved, setSaved] = useState(false)
 
   // Conta a abertura da tela de login (só o total do dia, sem saber quem é). Troca de senha não conta.
   useEffect(() => { if (!recovery) countLoginView() }, [recovery])
@@ -26,6 +31,7 @@ export default function Auth({ recovery, start, onBack, backLabel = '← Voltar 
   async function submit(e) {
     e.preventDefault()
     if ((mode === 'criar' || mode === 'nova') && !strong(pass)) return setMsg({ ok: false, t: RULE })
+    if (mode === 'nova' && pass !== again) return setMsg({ ok: false, t: 'A confirmação não bate com a nova senha.' })
     setBusy(true)
     setMsg(null)
     let r
@@ -35,13 +41,16 @@ export default function Auth({ recovery, start, onBack, backLabel = '← Voltar 
       r = await supabase.auth.signUp({ email, password: pass, options: { emailRedirectTo: redirectTo } })
       if (!r.error && !r.data.session) setMsg({ ok: true, t: 'Conta criada! Abra o link que enviamos para o seu e-mail para confirmar.' })
     } else if (mode === 'esqueci') {
-      r = await supabase.auth.resetPasswordForEmail(email, { redirectTo })
+      r = await sendRecoveryEmail(email, redirectTo)
       if (!r.error) setMsg({ ok: true, t: 'Se o e-mail tiver conta, você vai receber um link para criar uma nova senha.' })
     } else if (mode === 'nova') {
       r = await supabase.auth.updateUser({ password: pass })
       if (!r.error) {
-        window.history.replaceState(null, '', window.location.pathname)
-        window.location.reload()
+        // confirma na tela e entra no app já com a senha nova
+        setSaved(true)
+        setMsg({ ok: true, t: 'Senha nova salva! Entrando…' })
+        setTimeout(() => { window.history.replaceState(null, '', window.location.pathname); window.location.reload() }, 1500)
+        return
       }
     }
     if (r?.error) setMsg({ ok: false, t: tr(r.error.message) })
@@ -93,8 +102,13 @@ export default function Auth({ recovery, start, onBack, backLabel = '← Voltar 
             {mode !== 'entrar' && <span className="xs">Mínimo de 8 caracteres, com letras e números.</span>}
           </label>
         )}
+        {mode === 'nova' && (
+          <label>Confirme a nova senha
+            <input type="password" required minLength={8} autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} />
+          </label>
+        )}
         {msg && <p className={msg.ok ? 'ok' : 'err'} role="alert">{msg.t}</p>}
-        <button className="btn primary" disabled={busy}>{busy ? 'Aguarde…' : titles[mode]}</button>
+        <button className="btn primary" disabled={busy || saved}>{busy || saved ? 'Aguarde…' : titles[mode]}</button>
         {mode === 'entrar' && <button type="button" className="btn ghost" onClick={() => setMode('criar')}>Criar conta</button>}
         {mode === 'criar' && <button type="button" className="btn ghost" onClick={() => setMode('entrar')}>Já tenho conta</button>}
         <p className="muted xs terms">Ao continuar, você concorda com os <a href="#/termos">Termos de uso</a> e a <a href="#/privacidade">Política de privacidade</a>.</p>
