@@ -33,3 +33,12 @@ export const supportVisible = () => SUPPORT.enabled && !!SUPPORT.pixKey && !isSt
 // Guardar qualquer coisa (Quero assistir, Já vi, episódios, listas, social) pede para criar conta.
 // Para desligar: trocar por false (a tela de entrada volta a ser obrigatória).
 export const VISITOR_MODE = true
+
+// Chamada de testadores do teste fechado na Google Play (temporária): aviso discreto no Início para quem usa pelo navegador.
+// Some no app instalado pela Play, no iPhone/iPad (lá não dá para entrar no teste) e depois do ×.
+// Para desligar (quando o app for para a produção): trocar enabled por false.
+export const TESTER_CALL = {
+  enabled: true,
+  group: 'https://groups.google.com/g/testadores-poscredito',
+  test: 'https://play.google.com/apps/testing/br.com.sublu.poscredito',
+}
