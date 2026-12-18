@@ -218,7 +218,7 @@ export default function Details() {
       {trailer && (
         <a className="btn wide trailer" href={trailer} target="_blank" rel="noreferrer">▶ Ver trailer</a>
       )}
-      {type === 'movie' && d && !guest && scene.loaded && scene.mine === null && !sceneAsked && (sceneOpen || (type === 'movie' && row?.status === 'assistido' && maybeInTheaters(d))) && (
+      {type === 'movie' && d && !guest && scene.loaded && !scene.fixed && scene.mine === null && !sceneAsked && (sceneOpen || (type === 'movie' && row?.status === 'assistido' && maybeInTheaters(d))) && (
         <section className="box sceneask">
           <p className="sm"><b>🎬 {type === 'tv' ? 'Esta série costuma ter cena pós-créditos?' : 'Quantas cenas pós-créditos tinha?'}</b> <span className="muted">Ajuda quem ainda vai ver (sem spoiler).</span></p>
           <div className="btnrow">
