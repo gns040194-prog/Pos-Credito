@@ -18,6 +18,7 @@ import { useEvent, isHidden, hide, span, fmtDay } from '../events'
 import SatisfactionCard from '../components/SatisfactionCard'
 import { isGuest, goAuth } from '../guest'
 import { GuestIntro } from '../components/Pitch'
+import TesterCall from '../components/TesterCall'
 
 // O que quem está sem conta vê no Início (só o que não depende da lista da pessoa)
 const PUBLIC_SECTIONS = new Set(['em-alta', 'cinemas', 'lancamentos-filmes', 'lancamentos-series', 'filmes', 'series', 'animes'])
@@ -192,6 +193,7 @@ export default function Home() {
         )}
       </header>
       {guest && <GuestIntro />}
+      <TesterCall />
       {guest && <GuestSearch />}
       {!guest && <StartCard n={nTitles} />}
       {!guest && <RetroCard titles={titles} episodes={episodes} />}
