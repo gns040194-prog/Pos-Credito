@@ -36,7 +36,8 @@ export const VISITOR_MODE = true
 
 // Chamada de testadores do teste fechado na Google Play (temporária): aviso discreto no Início para quem usa pelo navegador.
 // Some no app instalado pela Play, no iPhone/iPad (lá não dá para entrar no teste) e depois do ×.
-// Para desligar (quando o app for para a produção): trocar enabled por false.
+// Enquanto o aviso aparece, quem está sem conta não vê as boas-vindas com "Criar conta grátis" (um convite por vez).
+// Para desligar (quando o app for para a produção): trocar enabled por false. As boas-vindas voltam sozinhas.
 export const TESTER_CALL = {
   enabled: true,
   group: 'https://groups.google.com/g/testadores-poscredito',
