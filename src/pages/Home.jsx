@@ -18,7 +18,7 @@ import { useEvent, isHidden, hide, span, fmtDay } from '../events'
 import SatisfactionCard from '../components/SatisfactionCard'
 import { isGuest, goAuth } from '../guest'
 import { GuestIntro } from '../components/Pitch'
-import TesterCall from '../components/TesterCall'
+import TesterCall, { testerCallVisible } from '../components/TesterCall'
 
 // O que quem está sem conta vê no Início (só o que não depende da lista da pessoa)
 const PUBLIC_SECTIONS = new Set(['em-alta', 'cinemas', 'lancamentos-filmes', 'lancamentos-series', 'filmes', 'series', 'animes'])
@@ -52,6 +52,9 @@ let cascaded = false
 export default function Home() {
   const guest = isGuest()
   const [cascade] = useState(() => { const first = !cascaded; cascaded = true; return first })
+  // Um convite por vez: enquanto o aviso de testadores aparece, o "Criar conta grátis" das boas-vindas fica guardado.
+  // Volta sozinho quando o teste fechado acabar (TESTER_CALL.enabled = false em src/config.js).
+  const [tester] = useState(testerCallVisible)
   const mine = (fn) => () => (guest ? Promise.resolve(null) : fn())
   const titles = useStore((s) => s.titles)
   const episodes = useStore((s) => s.episodes)
@@ -192,7 +195,7 @@ export default function Home() {
           </>
         )}
       </header>
-      {guest && <GuestIntro />}
+      {guest && !tester && <GuestIntro />}
       <TesterCall />
       {guest && <GuestSearch />}
       {!guest && <StartCard n={nTitles} />}

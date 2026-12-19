@@ -1,5 +1,6 @@
 // Chamada de testadores do teste fechado na Google Play (temporária, src/config.js → TESTER_CALL):
 // aparece no Início para quem usa pelo navegador, com e sem conta; some no app da Play, no iPhone e depois do ×.
+// Um convite por vez: enquanto ele aparece, quem está sem conta não vê as boas-vindas com "Criar conta grátis".
 import { test, expect, devices } from '@playwright/test'
 import { mockApp, login } from './helpers'
 
@@ -29,9 +30,14 @@ test('no navegador, sem conta: aviso discreto com o selo, os dois passos na orde
   for (const i of [0, 1]) await expect(links.nth(i)).toHaveAttribute('target', '_blank')
   await expect(a.getByRole('img', { name: 'por Sublu' })).toHaveAttribute('src', './por-sublu.svg')
   await expect(page.getByText(/teste grátis|assista grátis/i)).toHaveCount(0)
-  // não atrapalha: as boas-vindas e a busca continuam no Início
-  await expect(page.locator('.guestintro')).toBeVisible()
+  // um convite por vez: as boas-vindas com "Criar conta grátis" ficam guardadas; a busca e o Entrar do topo continuam
+  await expect(page.locator('.guestintro')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Criar conta grátis' })).toHaveCount(0)
   await expect(page.locator('.homesearch')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeVisible()
+  // fica no topo do Início, acima da busca, como antes
+  const [t, b] = [await a.boundingBox(), await page.locator('.homesearch').boundingBox()]
+  expect(t.y).toBeLessThan(b.y)
   expect(errors).toEqual([])
 })
 
@@ -52,6 +58,8 @@ test('o × esconde o aviso de vez neste aparelho, mesmo recarregando', async ({ 
   await expect(page.locator('.homesearch')).toBeVisible()
   await expect(aviso(page)).toHaveCount(0)
   expect(await page.evaluate(() => localStorage.getItem('poscredito:testadores-fechado'))).toBe('1')
+  // sem o aviso, as boas-vindas de quem está sem conta voltam (nunca os dois juntos)
+  await expect(page.locator('.guestintro')).toBeVisible()
   expect(errors).toEqual([])
 })
 
@@ -61,6 +69,8 @@ test('no app instalado pela Play o aviso não aparece, e depois some também no 
   await page.goto('/')
   await expect(page.locator('.homesearch')).toBeVisible()
   await expect(aviso(page)).toHaveCount(0)
+  // no app da Play, sem conta, as boas-vindas com "Criar conta grátis" continuam
+  await expect(page.locator('.guestintro')).toBeVisible()
   // no app da Play, com conta, também não
   await login(page)
   await expect(page.locator('.bottomnav')).toBeVisible()
@@ -89,6 +99,16 @@ test.describe('iPhone e iPad', () => {
     await page.goto('/')
     await expect(page.locator('.homesearch')).toBeVisible()
     await expect(aviso(page)).toHaveCount(0)
+    // lá o convite para criar conta continua
+    await expect(page.locator('.guestintro')).toBeVisible()
     expect(errors).toEqual([])
   })
+})
+
+test('com conta, nada muda: sem boas-vindas e com o aviso de testadores', async ({ page }) => {
+  await mockApp(page)
+  await login(page)
+  await expect(page.locator('.bottomnav')).toBeVisible()
+  await expect(aviso(page)).toBeVisible()
+  await expect(page.locator('.guestintro')).toHaveCount(0)
 })

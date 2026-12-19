@@ -9,7 +9,7 @@
 - [ ] Próximo: APK.
 
 ## Para fazer
-- [ ] **Chamada de testadores (18/12/2026, temporária):** aviso no Início para quem usa pelo navegador (Android e computador, com e sem conta), com os dois passos do teste fechado (grupo `testadores-poscredito` e aceitar o teste na Play). Some no app instalado pela Play, no iPhone/iPad e no ×. Quando o app for para a produção: desligar em `src/config.js` → `TESTER_CALL.enabled = false`.
+- [ ] **Chamada de testadores (18/12/2026, temporária):** aviso no Início para quem usa pelo navegador (Android e computador, com e sem conta), com os dois passos do teste fechado (grupo `testadores-poscredito` e aceitar o teste na Play). Some no app instalado pela Play, no iPhone/iPad e no ×. Um convite por vez (19/12/2026): enquanto o aviso aparece, quem está sem conta não vê as boas-vindas com "Criar conta grátis" (no app da Play, no iPhone e depois do × elas aparecem). Quando o app for para a produção: desligar em `src/config.js` → `TESTER_CALL.enabled = false`; as boas-vindas voltam sozinhas.
 - [ ] **Função `cinemas` protegida (07/12/2026):** publicar de novo a função `cinemas` no Supabase (Edge Functions → cinemas), agora com os arquivos `index.ts` e `guard.ts`. Até publicar, ela segue aberta para qualquer um.
 - [ ] **Contador do tutorial:** rodar `supabase/tutorial-contador.sql` no Supabase (SQL Editor). Sem ele o app funciona normal, só não conta.
 - [ ] **Opcional:** rodar `supabase/uso-diario-leitura.sql` para aparelhos ainda na versão antiga contarem no painel (testar num aparelho antigo).
