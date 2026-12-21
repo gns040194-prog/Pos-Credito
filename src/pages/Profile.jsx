@@ -9,6 +9,7 @@ import CityPicker from '../components/CityPicker'
 import { getCity } from '../cinemas'
 import { spoilerProtection, setSpoilerProtection } from '../prefs'
 import { Avatar, Icon, BACK } from '../components/ui'
+import { supportVisible } from '../config'
 
 const PEN = 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'
 
@@ -74,6 +75,7 @@ export default function Profile({ user }) {
       <Group>
         <Row icon="👤" title="Minha conta" sub="Dados, backup, sair e excluir conta" onClick={() => nav('/conta')} chevron />
         <Row icon="ℹ️" title="Sobre" sub="Tutorial, privacidade e termos" onClick={() => nav('/sobre')} chevron />
+        {supportVisible() && <Row icon="🤝" title="Apoiar o desenvolvedor" sub="Opcional, por Pix. Não libera nada." onClick={() => nav('/apoie')} chevron />}
       </Group>
 
       </div>

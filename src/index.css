@@ -669,12 +669,14 @@ a.srow { color: inherit; text-decoration: none; }
 .because .hscroll { margin-top: 4px; }
 .because .cardnote { color: #f5c451; }
 /* Apoie */
-.support .supic { font-size: 52px; }
 .support .phero p { max-width: 34em; }
 .support .qr { width: min(240px, 70vw); margin: 16px auto 8px; padding: 10px; background: #fff; border-radius: 16px; }
 .support .qr svg { display: block; width: 100%; height: auto; }
-.support .chip.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 .pixcode { margin: 10px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--surface2); color: var(--muted); word-break: break-all; font-family: ui-monospace, monospace; user-select: all; }
+.support .supbox { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.support .supbox .pixcode { margin: 0; width: 100%; box-sizing: border-box; text-align: center; }
+.support .supbox p { margin: 0; }
+.support .supcode { min-height: 44px; color: var(--accent); }
 .center-t { text-align: center; }
 /* Sugestões e pesquisa */
 .feedback .box { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }

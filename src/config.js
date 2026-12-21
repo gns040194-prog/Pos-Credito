@@ -10,14 +10,17 @@ export const isConfigured = Boolean(TMDB_TOKEN && SUPABASE_URL && SUPABASE_ANON_
 // Contato do app (política de privacidade e "Fale conosco"). Deixe vazio até ter o e-mail.
 export const CONTACT_EMAIL = 'contato@sublu.com.br'
 
-// "Apoie o desenvolvimento" — DESLIGADO até o TMDB responder sobre doações (uso não comercial).
-// Para ligar: enabled: true e preencher a chave Pix. Na versão da Play Store fica escondido de qualquer jeito.
+// "Apoiar o desenvolvedor": doação voluntária por Pix, num lugar só (Perfil → última linha). LIGADO em 21/12/2026.
+// Valor livre (o QR não traz valor), não libera nada e não dá vantagem. Some no app instalado pela Play Store
+// (regra de pagamentos do Google: só doações de entidades isentas de impostos ficam fora da cobrança da Play).
+// Para desligar: enabled: false (a linha do Perfil e a tela /apoie somem).
 export const SUPPORT = {
-  enabled: import.meta.env.VITE_APOIE === '1', // ← trocar por true quando liberar
-  pixKey: import.meta.env.VITE_APOIE_PIX || '', // ← chave Pix (ex.: contato@sublu.com.br, CPF/CNPJ ou aleatória)
-  pixName: 'Sublu', // nome do recebedor (aparece no app do banco)
-  pixCity: 'SAO PAULO', // cidade do recebedor
-  suggested: [5, 10, 20], // valores sugeridos (R$)
+  enabled: true,
+  pixKey: '254e7fa9-5196-43ce-a806-1da73e216378', // chave aleatória (aparece na tela de qualquer jeito)
+  pixName: 'Guilherme Nogueira Souza', // nome no código Pix (no máximo 25 letras)
+  pixCity: 'SAO PAULO', // cidade no código Pix (no máximo 15 letras)
+  receiver: 'Guilherme Nogueira de Souza', // nome mostrado na tela
+  bank: 'Banco Inter',
 }
 
 /** Aberto pelo app da Play Store (TWA)? Lá o "Apoie" não aparece por causa das regras de pagamento do Google. */
