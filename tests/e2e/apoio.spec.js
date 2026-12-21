@@ -104,7 +104,7 @@ test('no app instalado pela Play Store: nenhuma linha de apoio e /apoie volta ao
 test('privacidade e termos dizem que doar é opcional e não muda o uso dos dados', async ({ page }) => {
   const { errors } = await mockApp(page)
   await page.goto('/#/privacidade')
-  await expect(page.getByText(/Doações\..*o Pós-Crédito não recebe, não vê e não guarda nenhum dado do pagamento/)).toBeVisible()
+  await expect(page.getByText(/Doações\..*O Pós-Crédito não recebe, não vê e não guarda nenhum dado do pagamento/)).toBeVisible()
   await expect(page.getByText(/Doar não muda o uso dos seus dados: eles seguem sem venda e sem compartilhamento/)).toBeVisible()
   await page.goto('/#/termos')
   await expect(page.getByRole('heading', { name: '2. Apoio voluntário' })).toBeVisible()
