@@ -110,7 +110,7 @@ test.describe('no computador', () => {
     await cards.first().hover()
     await row(page).locator('.nopebtn').first().click()
     await expect(cards).toHaveCount(before - 1)
-    await page.waitForTimeout(800)
+    await page.waitForTimeout(1100) // o app ignora um segundo "Não curto" logo depois do primeiro (toque duplo)
     await cards.first().click({ button: 'right' })
     await expect(cards).toHaveCount(before - 2)
     expect(await page.evaluate(() => location.hash || '#/')).toBe('#/')
