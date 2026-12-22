@@ -20,6 +20,9 @@ test('registra o uso do dia com inserção simples e trata "já existe" como suc
   expect(posts[0].method).toBe('POST')
   expect(posts[0].query).not.toContain('on_conflict')
   expect(posts[0].body).toMatchObject({ user_id: 'u1', platform: 'android' })
+  // o app guarda "já registrei hoje" só quando o servidor responde: espera isso antes de recarregar
+  // (sem esperar, o recarregar às vezes chegava antes da resposta e o teste mandava de novo)
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('poscredito:dia:u1'))).toBeTruthy()
   // abriu de novo no mesmo dia: não manda de novo
   await page.reload(); await page.waitForTimeout(1500)
   expect(posts).toHaveLength(1)

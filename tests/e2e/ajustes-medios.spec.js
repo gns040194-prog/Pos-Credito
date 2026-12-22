@@ -1,7 +1,7 @@
 // Ajustes médios do relatório do site (M1, M3 a M7): reorganização e qualidade do que já existe, sem funcionalidade nova.
 // O M2 (marcar títulos antes de criar conta) é funcionalidade nova e ficou de fora.
 import { test, expect } from '@playwright/test'
-import { mockApp, login } from './helpers'
+import { mockApp, login, semAvisoTestadores } from './helpers'
 
 const movie = (id, title, extra = {}) => ({ id, title, original_title: title, original_language: 'en', media_type: 'movie', release_date: '2024-05-10', poster_path: `/p${id}.svg`, ...extra })
 const show = (id, name, extra = {}) => ({ id, name, original_name: name, original_language: 'en', media_type: 'tv', first_air_date: '2024-05-10', poster_path: `/s${id}.svg`, genre_ids: [18], ...extra })
@@ -152,6 +152,7 @@ test('M6: degradê vinho discreto no topo do Início e da tela de entrar, sem me
 })
 
 test('M7: conta (só o total do dia) os toques do visitante até a conta: apresentação, Entrar do topo e pedido de conta', async ({ page }) => {
+  await semAvisoTestadores(page) // as boas-vindas só aparecem sem o aviso de testadores na tela
   const { calls } = await mockApp(page, { tmdb: lists({ other: (p) => (p === '/movie/101' ? { ...movie(101, 'Alta 2'), genres: [], credits: { cast: [], crew: [] }, release_dates: { results: [] }, videos: { results: [] }, keywords: { keywords: [] } } : undefined) }) })
   const steps = () => calls.rpc.filter((c) => c.name === 'count_visitor_step').map((c) => c.args.p_step)
   await page.goto('/')

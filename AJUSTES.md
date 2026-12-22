@@ -9,11 +9,12 @@
 - [ ] Próximo: APK.
 
 ## Para fazer
+- [ ] **Chamada de testadores (18/12/2026, temporária):** aviso no Início para quem usa pelo navegador (Android e computador, com e sem conta), com os dois passos do teste fechado (grupo `testadores-poscredito` e aceitar o teste na Play). Some no app instalado pela Play, no iPhone/iPad e no ×. Um convite por vez (19/12/2026): enquanto o aviso aparece, quem está sem conta não vê as boas-vindas com "Criar conta grátis" (no app da Play, no iPhone e depois do × elas aparecem). Quando o app for para a produção: desligar em `src/config.js` → `TESTER_CALL.enabled = false`; as boas-vindas voltam sozinhas.
 - [ ] **Função `cinemas` protegida (07/12/2026):** publicar de novo a função `cinemas` no Supabase (Edge Functions → cinemas), agora com os arquivos `index.ts` e `guard.ts`. Até publicar, ela segue aberta para qualquer um.
 - [ ] **Contador do tutorial:** rodar `supabase/tutorial-contador.sql` no Supabase (SQL Editor). Sem ele o app funciona normal, só não conta.
 - [ ] **Opcional:** rodar `supabase/uso-diario-leitura.sql` para aparelhos ainda na versão antiga contarem no painel (testar num aparelho antigo).
 - [x] **Modo visitante (07/12/2026):** `supabase/visitante.sql` rodado no Supabase em 07/12/2026. Sem ele o modo visitante funciona, mas não conta visitas, pedidos de conta nem cadastros vindos dele, e quem está sem conta não vê os totais de cena pós-créditos vindos das pessoas (só os do TMDB). Regra para manter ligado: entradas por 100 visitas pelo menos dobram (de ~9 para 18+) e contas novas com 1+ título seguem em 60% ou mais; se não subir, desligar em `src/config.js` → `VISITOR_MODE = false`.
-- [ ] **"Apoie o desenvolvimento" (pronto, DESLIGADO):** aguardar resposta do TMDB (e-mail formal enviado em 29/11/2026 para sales@themoviedb.org, assinado "Guilherme Nogueira, Owner, Sublu"). Se liberarem: em `src/config.js` → `SUPPORT.enabled: true` + `pixKey` (+ nome e cidade do recebedor). No app da Play Store fica escondido até confirmar as regras de pagamento do Google.
+- [x] **"Apoiar o desenvolvedor" (LIGADO em 21/12/2026):** o TMDB não respondeu até 20/12; pela decisão de 14/12 o apoio voluntário entrou mesmo assim. Um lugar só: última linha do Perfil, só para quem tem conta (visitante não vê). Pix com valor livre (chave aleatória do Banco Inter, nome no código "Guilherme Nogueira Souza", cidade SAO PAULO), botões "Copiar chave Pix" e "Copiar código Pix copia e cola", assinatura por Sublu. Não libera nada. Some no app instalado pela Play Store (regra de pagamentos do Google: só doações de entidades isentas de impostos ficam fora da cobrança da Play). Privacidade e termos atualizados. Para desligar: `src/config.js` → `SUPPORT.enabled: false`. Testes: `tests/e2e/apoio.spec.js`.
 - [ ] **Painel:** falta adicionar `https://sublu.com.br/painel/**` nas Redirect URLs e reenviar a função `push` (script e chave já feitos).
 - [ ] Celulares: entrar por `https://poscredito.sublu.com.br`, instalar de novo, reativar notificações e apagar o ícone antigo.
 - [ ] Testar o e-mail `contato@sublu.com.br` (ImprovMX com "Forwarding" verde).
@@ -136,3 +137,10 @@
 - [x] Cada abertura da tela de entrar/criar conta soma 1 no total do dia (tabela `login_views`). Não guarda quem abriu: sem IP, sem e-mail, sem identificador. Recarregar na mesma aba não conta de novo; quem já está logado e a troca de senha não contam. Se o servidor falhar, a tela de login segue normal. Política de privacidade atualizada.
 - [x] Teste novo: `tests/e2e/visitas.spec.js`.
 - [ ] **Você:** rodar `supabase/visitas-login.sql`. Ver os números: SQL Editor → `select day, n from login_views order by day desc;` (no painel: função `admin_login_views()`, aberturas e contas novas por dia, só para admin).
+
+## Erro corrigido: recuperar e trocar senha (16/12/2026)
+- [x] **Link de recuperação do e-mail:** só funcionava no mesmo navegador onde a pessoa pediu (o app esperava uma "chave" guardada ali). Aberto em outro navegador ou app, não chegava à tela de nova senha. Agora o pedido sai num formato que abre em qualquer navegador; o app tira a entrada do endereço na hora e abre "Nova senha" (com confirmação). Ao salvar, mostra "Senha nova salva!" e entra no app. Sem mudar nada nas configurações do Supabase.
+- [x] **Link gasto ou vencido:** antes abria uma tela vazia. Agora a tela de entrada avisa e explica como pedir outro. Qualquer endereço desconhecido do app volta para o Início.
+- [x] **Minha conta:** a linha do e-mail parecia botão e não fazia nada; agora é só informação. Nova linha "Trocar senha" (só para quem entrou com e-mail e senha): pede a senha atual, a nova e a confirmação. Quem entrou só com Google não vê a opção (a senha é a da conta Google).
+- [x] Testes novos: `tests/e2e/recuperar-senha.spec.js`, `tests/e2e/conta-senha.spec.js` e um no `iphone.spec.js`.
+- Links de recuperação enviados antes desta correção continuam sem servir: peça um novo.

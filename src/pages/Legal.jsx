@@ -2,7 +2,7 @@
 import { CONTACT_EMAIL } from '../config'
 import { Icon, BACK } from '../components/ui'
 
-const UPDATED = '3 de dezembro de 2026 (contagem de visitas à tela de entrada)'
+const UPDATED = '21 de dezembro de 2026 (apoio voluntário por Pix)'
 const contact = CONTACT_EMAIL
   ? <>pelo e-mail <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></>
   : <>pelo próprio app (Perfil → Sobre)</>
@@ -56,6 +56,7 @@ function Privacy() {
       </li>
     </ul>
     <p>Alguns desses serviços ficam fora do Brasil. Eles são usados somente para fazer o app funcionar, conforme a LGPD.</p>
+    <p><b>Doações.</b> Se você escolher apoiar o app por Pix, o pagamento acontece só no app do seu banco. O Pós-Crédito não recebe, não vê e não guarda nenhum dado do pagamento. Como em qualquer Pix, quem recebe vê no extrato o nome de quem pagou, sem ligação com a sua conta no app. Doar não muda o uso dos seus dados: eles seguem sem venda e sem compartilhamento.</p>
 
     <h2>4. Por quanto tempo guardamos</h2>
     <p>Enquanto sua conta existir. Ao excluir a conta, todos os seus dados são apagados na hora e de forma definitiva. Cópias de segurança técnicas do provedor podem levar alguns dias para serem descartadas.</p>
@@ -90,26 +91,29 @@ function Terms() {
     <h2>1. O app</h2>
     <p>O Pós-Crédito é um app gratuito e independente para registrar o que você assiste, ver estatísticas e acompanhar séries com outras pessoas. Ele não exibe filmes nem séries.</p>
 
-    <h2>2. Sua conta</h2>
+    <h2>2. Apoio voluntário</h2>
+    <p>Você pode apoiar os custos do Pós-Crédito com um Pix, no valor que quiser, em Perfil → Apoiar o desenvolvedor. É uma doação voluntária, não uma compra: não libera nenhuma função e não dá nenhuma vantagem. Todo mundo usa tudo, do mesmo jeito. Doar também não muda o uso dos seus dados, que seguem sem venda e sem compartilhamento.</p>
+
+    <h2>3. Sua conta</h2>
     <ul>
       <li>Você é responsável por manter sua senha em segredo.</li>
       <li>Use um apelido que não ofenda ninguém e não finja ser outra pessoa.</li>
       <li>Você pode excluir sua conta quando quiser, em Perfil → Minha conta.</li>
     </ul>
 
-    <h2>3. Uso permitido</h2>
+    <h2>4. Uso permitido</h2>
     <p>Use o app de forma pessoal. Não tente acessar dados de outras pessoas, sobrecarregar o serviço ou usá-lo para enviar spam.</p>
 
-    <h2>4. Informações de terceiros</h2>
+    <h2>5. Informações de terceiros</h2>
     <p>Dados de filmes e séries vêm do TMDB; cinemas, do Ingresso.com; dubladores, da Dublagem Wiki. Eles podem ter erros ou mudar sem aviso. Este app usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. Imagens e marcas pertencem aos seus donos.</p>
 
-    <h2>5. Disponibilidade</h2>
+    <h2>6. Disponibilidade</h2>
     <p>O app é oferecido “como está”. Fazemos o possível para que funcione bem e seus dados fiquem seguros, mas ele pode ficar fora do ar, mudar ou ter recursos removidos. Recomendamos baixar seus dados de vez em quando.</p>
 
-    <h2>6. Encerramento</h2>
+    <h2>7. Encerramento</h2>
     <p>Contas usadas para abuso podem ser suspensas. Se o app for encerrado, avisaremos com antecedência para você baixar seus dados.</p>
 
-    <h2>7. Lei aplicável</h2>
+    <h2>8. Lei aplicável</h2>
     <p>Estes termos seguem as leis do Brasil. Dúvidas: {contact}.</p>
   </>
 }

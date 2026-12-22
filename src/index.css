@@ -277,6 +277,7 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .settings > li + li { border-top: 1px solid var(--line); }
 .srow { width: 100%; display: flex; align-items: center; gap: 12px; background: none; border: 0; padding: 14px; text-align: left; }
 .srow:disabled { opacity: .6; }
+.srow.static { cursor: default; } .srow.static .stitle { overflow-wrap: anywhere; }
 .srow .grow { gap: 1px; }
 .stitle { font-size: 15px; font-weight: 600; }
 .srow.danger .stitle { color: #ff8589; }
@@ -512,6 +513,10 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .delconfirm { display: flex; flex-direction: column; gap: 6px; margin: 16px 0 8px; }
 .delconfirm input { min-height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--text); padding: 0 14px; font-size: 16px; letter-spacing: .08em; }
 .delbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.pwform { display: flex; flex-direction: column; gap: 12px; }
+.pwform label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+.pwform input { min-height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--text); padding: 0 14px; font-size: 16px; }
+.pwform .delbtns { margin-top: 2px; }
 .btn.danger { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff !important; }
 .btn.danger:disabled { opacity: .4; }
 /* Privacidade e termos */
@@ -664,12 +669,14 @@ a.srow { color: inherit; text-decoration: none; }
 .because .hscroll { margin-top: 4px; }
 .because .cardnote { color: #f5c451; }
 /* Apoie */
-.support .supic { font-size: 52px; }
 .support .phero p { max-width: 34em; }
 .support .qr { width: min(240px, 70vw); margin: 16px auto 8px; padding: 10px; background: #fff; border-radius: 16px; }
 .support .qr svg { display: block; width: 100%; height: auto; }
-.support .chip.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 .pixcode { margin: 10px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--surface2); color: var(--muted); word-break: break-all; font-family: ui-monospace, monospace; user-select: all; }
+.support .supbox { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.support .supbox .pixcode { margin: 0; width: 100%; box-sizing: border-box; text-align: center; }
+.support .supbox p { margin: 0; }
+.support .supcode { min-height: 44px; color: var(--accent); }
 .center-t { text-align: center; }
 /* Sugestões e pesquisa */
 .feedback .box { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
@@ -973,3 +980,12 @@ input, select, textarea { font-size: max(16px, 1em); }
   .dhead h1 { font-size: 52px; }
   .details .dbody { margin-top: 28px; }
 }
+
+/* Chamada de testadores (temporária): mesmo cartão discreto das boas-vindas */
+.testercall { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0 0 14px; padding: 14px 40px 14px 14px;
+  border-radius: var(--radius); border: 1px solid var(--line); background: radial-gradient(120% 140% at 100% 0%, rgba(229,72,77,.16), transparent 60%), var(--surface); }
+.testercall .introx { position: absolute; top: 6px; right: 6px; }
+.testercall .tctitle { font-size: 15px; }
+.testercall .tctext { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.testercall .tcbtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.testercall .tcsub { height: 18px; width: auto; margin-top: 2px; opacity: .9; }

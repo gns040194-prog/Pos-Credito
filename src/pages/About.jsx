@@ -1,6 +1,6 @@
 // Sobre: tutorial, privacidade, termos, contato e versão
 import { useNavigate } from 'react-router-dom'
-import { CONTACT_EMAIL, supportVisible } from '../config'
+import { CONTACT_EMAIL } from '../config'
 import { Row, Group } from '../components/Settings'
 import { Icon, BACK } from '../components/ui'
 
@@ -17,7 +17,6 @@ export default function About() {
       <Group>
         <Row icon="🎓" title="Ver tutorial de novo" sub="E deixar o app com a sua cara" onClick={() => window.dispatchEvent(new Event('poscredito:tutorial'))} />
         <Row icon="💡" title="Sugestões e problemas" sub="Mande ideias, avise de erros, acompanhe o andamento" onClick={() => nav('/sugestoes')} chevron />
-        {supportVisible() && <Row icon="☕" title="Apoie o desenvolvimento" sub="Ajuda voluntária por Pix" onClick={() => nav('/apoie')} chevron />}
         {CONTACT_EMAIL && <Row icon="💬" title="Fale conosco" sub="Dúvidas, ideias ou problemas" onClick={() => (location.href = `mailto:${CONTACT_EMAIL}?subject=Pós-Crédito`)} />}
       </Group>
       <Group>

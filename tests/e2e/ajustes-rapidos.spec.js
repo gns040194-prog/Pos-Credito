@@ -1,6 +1,6 @@
 // Ajustes rápidos do relatório do site (R1–R16): reorganização e qualidade do que já existe, sem funcionalidade nova.
 import { test, expect } from '@playwright/test'
-import { mockApp, login, day } from './helpers'
+import { mockApp, login, day, semAvisoTestadores } from './helpers'
 
 const MES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ']
 const ribbon = (iso) => { const [, m, d] = iso.split('-').map(Number); return `${d} ${MES[m - 1]}` }
@@ -29,6 +29,7 @@ const tmdb = (p) => {
 }
 
 test('R1: visitante vê a frase, o selo e "Criar conta grátis" acima da busca; o × esconde de vez', async ({ page }) => {
+  await semAvisoTestadores(page) // com o aviso de testadores na tela, as boas-vindas ficam guardadas (testadores.spec.js)
   const { errors } = await mockApp(page, { tmdb })
   await page.goto('/')
   const intro = page.locator('.guestintro')
@@ -46,6 +47,7 @@ test('R1: visitante vê a frase, o selo e "Criar conta grátis" acima da busca; 
 })
 
 test('R1: "Criar conta grátis" da apresentação abre o cadastro; quem tem conta não vê a apresentação', async ({ page }) => {
+  await semAvisoTestadores(page)
   await mockApp(page, { tmdb })
   await page.goto('/')
   await page.locator('.guestintro').getByRole('button', { name: 'Criar conta grátis' }).click()
