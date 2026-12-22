@@ -37,7 +37,7 @@ export default function Recommendation() {
         <div className="invposter"><Poster path={s.poster_path} alt={s.title} /></div>
         <p>{s.own ? 'Esta é a sua indicação de' : <><b>{s.from_name}</b> indicou para você</>}</p>
         <h1>{s.title}</h1>
-        {!s.own && <p className="muted sm">Vocês agora estão na mesma bolha. Ninguém vê o que o outro assiste — só quantos da bolha viram e a nota média, quando houver 4 ou mais avaliações.</p>}
+        {!s.own && <p className="muted sm">Vocês agora estão na mesma bolha. Ninguém vê o que o outro assiste — só quantos da bolha viram e a nota média, quando houver 3 ou mais avaliações.</p>}
         <div className="btnrow center">
           <Link className="btn primary" to={`/t/${s.media_type}/${s.tmdb_id}`}>Ver {s.media_type === 'tv' ? 'série' : 'filme'}</Link>
           {!s.own && !row?.status && <button className="btn" onClick={() => updateTitle(info, { status: 'quero' })}>Quero assistir</button>}
