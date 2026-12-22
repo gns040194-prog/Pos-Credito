@@ -759,14 +759,24 @@ button.scene.s-q { min-height: 32px; cursor: pointer; }
 .calload { display: flex; flex-direction: column; align-items: center; padding: 20px 0; }
 .calnote { margin: 16px 4px 0; }
 @media (min-width: 1024px) { .cal { display: grid; grid-template-columns: 340px 1fr; gap: 0 24px; align-items: start; } .calmonth, .calf { grid-column: 1; } .calmonth { position: sticky; top: 16px; } .cal > :not(.calmonth):not(.calf) { grid-column: 2; } .calf { grid-row: 2; } }
-/* Não curto */
-.dislikeable { display: contents; }
-.nopebtn { display: none; }
+/* Não curto: ✕ pequeno no canto de baixo da capa (o ✓ "Já vi" fica em cima, do outro lado) */
+.dislikeable { display: block; position: relative; flex: none; }
+.dislikeable > .qcard { height: 100%; }
+/* área do pôster (2:3, a largura da capa): o ✕ fica no canto de baixo dele, não no texto */
+.nopezone { position: absolute; top: 0; left: 0; right: 0; aspect-ratio: 2/3; z-index: 3; pointer-events: none; }
+.nopebtn { pointer-events: auto; position: absolute; right: 6px; bottom: 6px; width: 24px; height: 24px; padding: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,.3); background: rgba(10,10,14,.62);
+  color: rgba(255,255,255,.85); cursor: pointer; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); transition: opacity .15s, transform .15s; }
+.nopebtn::before { content: ''; position: absolute; inset: -8px; } /* dedo confortável sem aumentar o ✕ */
+.nopebtn:active { transform: scale(.9); background: rgba(10,10,14,.9); }
+/* "Nos cinemas" e "✦ pós-créditos" ficam embaixo, à esquerda: o ✕ sobe para não encostar */
+.dislikeable:has(.cinebadge) .nopebtn { bottom: 30px; }
+.dislikeable:has(.pcpill) .nopebtn { bottom: 50px; }
 @media (hover: hover) and (pointer: fine) {
-  .dislikeable { display: block; position: relative; flex: none; }
-  .nopebtn { display: flex; align-items: center; justify-content: center; position: absolute; top: 8px; right: 8px; z-index: 3; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(10,10,14,.72); font-size: 18px; cursor: pointer; opacity: 0; transition: opacity .15s, transform .15s; }
+  .nopebtn { width: 30px; height: 30px; opacity: 0; }
+  .nopebtn svg { width: 12px; height: 12px; }
   .dislikeable:hover .nopebtn, .nopebtn:focus-visible { opacity: 1; }
-  .nopebtn:hover { transform: scale(1.1); background: rgba(10,10,14,.9); }
+  .nopebtn:hover { transform: scale(1.1); background: rgba(10,10,14,.9); color: #fff; }
 }
 .dislikeable img, .dislikeable .card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .dishint { margin: -4px 4px 8px; display: flex; align-items: center; gap: 8px; }

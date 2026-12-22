@@ -27,18 +27,68 @@ test('sugestões respeitam a época: sem clássico para quem só vê coisa recen
   expect(errors).toEqual([])
 })
 
-test('segurar a capa = Não curto (some, mostra Desfazer e não abre o título)', async ({ page }) => {
+// rola a fileira com o dedo e para em cima de uma capa por um tempo (o gesto que marcava sem querer)
+async function swipeAndRest(page, locator) {
+  const box = await locator.boundingBox()
+  const cdp = await page.context().newCDPSession(page)
+  const y = box.y + box.height / 3
+  const x0 = box.x + box.width * 0.8
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y }] })
+  for (let i = 1; i <= 6; i++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 - i * 12, y: y + i }] })
+    await page.waitForTimeout(16)
+  }
+  await page.waitForTimeout(900) // dedo parado em cima da capa
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+}
+
+test('rolar ou segurar o dedo numa capa não marca Não curto', async ({ page }) => {
   const { errors } = await mockApp(page, { tmdb, rows: rows() })
   await login(page)
-  // capa de verdade (não o esqueleto que aparece enquanto carrega e some em seguida)
   const first = row(page).locator('.card:not(.skel)').first()
   await expect(first).toBeVisible()
-  const name = await first.locator('.cardtitle').textContent()
-  await longPress(page, first)
+  await longPress(page, first.locator('.cardimg'), 1200)
+  await page.waitForTimeout(400)
+  await expect(page.locator('.toast', { hasText: 'Não curto' })).toHaveCount(0)
+  // (se o toque longo abriu o título, volta ao Início para o próximo gesto)
+  await page.goto('/#/')
+  const again = row(page).locator('.card:not(.skel)').first()
+  await expect(again).toBeVisible()
+  await swipeAndRest(page, again.locator('.cardimg'))
+  await page.waitForTimeout(400)
+  await expect(page.locator('.toast', { hasText: 'Não curto' })).toHaveCount(0)
+  await page.goto('/#/nao-curto')
+  await expect(page.getByText('Nada por aqui.')).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('✕ no canto de baixo da capa = Não curto (longe do ✓, some, Desfazer volta e não abre o título)', async ({ page }) => {
+  const { errors } = await mockApp(page, { tmdb, rows: rows() })
+  await login(page)
+  const wrap = row(page).locator('.dislikeable').first()
+  const card = wrap.locator('.card:not(.skel)')
+  await expect(card).toBeVisible()
+  const name = await card.locator('.cardtitle').textContent()
+  const x = wrap.locator('.nopebtn')
+  await expect(x).toBeVisible() // no celular fica sempre à vista
+  // o ✕ fica no canto de baixo do pôster, à direita; o ✓ "Já vi" fica em cima, à esquerda
+  const img = await wrap.locator('.cardimg').boundingBox()
+  const xb = await x.boundingBox()
+  const cb = await wrap.locator('.minicheck').boundingBox()
+  expect(xb.y + xb.height).toBeLessThanOrEqual(img.y + img.height + 1)
+  expect(xb.y).toBeGreaterThan(img.y + img.height / 2)
+  expect(xb.x).toBeGreaterThan(img.x + img.width / 2)
+  expect(Math.hypot(xb.x - cb.x, xb.y - cb.y)).toBeGreaterThan(img.height * 0.6)
+  await x.tap()
   await expect(page.locator('.toast')).toContainText('Não curto')
   await expect(row(page).locator('.cardtitle', { hasText: name })).toHaveCount(0)
   expect(await page.evaluate(() => location.hash || '#/')).toBe('#/')
-  // aparece no Perfil para desfazer (espera como uma pessoa: o app ignora toques logo depois do gesto)
+  await page.locator('.toast').getByRole('button', { name: 'Desfazer' }).click()
+  await expect(row(page).locator('.cardtitle', { hasText: name })).toHaveCount(1)
+  // marca de novo e aparece no Perfil para desfazer (espera como uma pessoa: o app ignora toques logo depois do ✕)
+  await page.waitForTimeout(1000)
+  await row(page).locator('.dislikeable', { hasText: name }).locator('.nopebtn').tap()
+  await expect(row(page).locator('.cardtitle', { hasText: name })).toHaveCount(0)
   await page.waitForTimeout(1000)
   await page.goto('/#/nao-curto')
   await expect(page.locator('.nopelist li')).toHaveCount(1)
@@ -50,7 +100,7 @@ test('segurar a capa = Não curto (some, mostra Desfazer e não abre o título)'
 
 test.describe('no computador', () => {
   test.use({ viewport: { width: 1366, height: 860 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 })
-  test('botão 🙅 aparece com o mouse e o botão direito também funciona', async ({ page }) => {
+  test('✕ aparece com o mouse e o botão direito também funciona', async ({ page }) => {
     await mockApp(page, { tmdb, rows: rows() })
     await login(page)
     const cards = row(page).locator('.card:has(.cardtitle)')

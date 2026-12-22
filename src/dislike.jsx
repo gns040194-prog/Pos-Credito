@@ -1,6 +1,6 @@
 // "Não curto": títulos que a pessoa não quer ver nas recomendações (só nelas; busca e "Em alta" continuam mostrando).
 // Fica nas configurações da conta (sincroniza entre aparelhos, sem tabela nova) e é privado.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { getSetting, setSetting } from './store'
 import { titleOf } from './tmdb'
 import { toast } from './components/Toast'
@@ -50,37 +50,30 @@ export function dislikePenalty(titles) {
   return pen
 }
 
-// Computador com mouse (no celular/tablet de toque, segurar o dedo)
-// Último "Não curto" por gesto (vale para todas as capas: a capa que desliza para o lugar não pode ser marcada junto)
+// "Não curto" só por um toque de propósito: o ✕ no canto de baixo da capa (longe do ✓ "Já vi", que fica em cima).
+// Segurar o dedo não marca mais nada: rolando a tela, o dedo parava numa capa e marcava sem querer.
+// Último "Não curto" (vale para todas as capas: a capa que desliza para o lugar não pode ser marcada junto num toque duplo)
 let lastFire = 0
 
 export const hasMouse = () => typeof matchMedia !== 'undefined' && matchMedia('(hover: hover) and (pointer: fine)').matches
 
-/** Envolve uma capa de recomendação: segurar o dedo = "Não curto".
- *  No computador: botãozinho 🙅 que aparece ao passar o mouse, e o botão direito como atalho. */
+/** Envolve uma capa de recomendação com o ✕ de "Não curto".
+ *  No celular o ✕ fica sempre à vista; no computador aparece ao passar o mouse, e o botão direito é atalho. */
 export function Dislikeable({ it, type, children }) {
-  const timer = useRef(0)
-  const start = useRef(null)
   const t = it.media_type || type
-  const fire = () => {
-    lastFire = Date.now()
-    // a capa some na hora; o "toque" que o celular manda ao soltar o dedo não pode abrir a capa que entrou no lugar
-    const block = (e) => { e.preventDefault(); e.stopPropagation() }
-    document.addEventListener('click', block, true)
-    setTimeout(() => document.removeEventListener('click', block, true), 700)
-    addDislike(it, t)
-  }
-  const cancel = () => { clearTimeout(timer.current); start.current = null }
+  const fire = () => { lastFire = Date.now(); addDislike(it, t) }
+  // no celular, segurar o dedo abre o menu do navegador ("salvar imagem"…): o menu não aparece e nada é marcado
   return (
     <div className="dislikeable"
-      onTouchStart={(e) => { if (Date.now() - lastFire < 1000) return; const p = e.touches[0]; start.current = [p.clientX, p.clientY]; timer.current = setTimeout(fire, 550) }}
-      onTouchMove={(e) => { const p = e.touches[0]; if (start.current && Math.hypot(p.clientX - start.current[0], p.clientY - start.current[1]) > 10) cancel() }}
-      onTouchEnd={cancel} onTouchCancel={cancel}
-      onContextMenu={(e) => { e.preventDefault(); if (Date.now() - lastFire > 1000) fire() }}
+      onContextMenu={(e) => { e.preventDefault(); if (hasMouse() && Date.now() - lastFire > 1000) fire() }}
       onClickCapture={(e) => { if (Date.now() - lastFire < 1000) { e.preventDefault(); e.stopPropagation() } }}>
       {children}
-      <button type="button" className="nopebtn" title="Não curto" aria-label={`Não curto: ${titleOf(it)}`}
-        onClick={(e) => { e.preventDefault(); e.stopPropagation(); addDislike(it, t) }}>🙅</button>
+      <span className="nopezone">
+        <button type="button" className="nopebtn" title="Não curto" aria-label={`Não curto: ${titleOf(it)}`}
+          onClick={(e) => { e.preventDefault(); e.stopPropagation(); fire() }}>
+          <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+        </button>
+      </span>
     </div>
   )
 }
@@ -93,8 +86,8 @@ export function DislikeHint() {
   return (
     <p className="dishint muted xs">
       {hasMouse()
-        ? <span>Dica: passe o mouse numa capa e clique em 🙅 (ou use o botão direito) para dizer <b>Não curto</b> e ela some das recomendações.</span>
-        : <span>Dica: segure o dedo numa capa para dizer 🙅 <b>Não curto</b> e ela some das recomendações.</span>}
+        ? <span>Dica: passe o mouse numa capa e clique no ✕ (ou use o botão direito) para dizer <b>Não curto</b> e ela some das recomendações.</span>
+        : <span>Dica: toque no ✕ no canto de baixo de uma capa para dizer <b>Não curto</b> e ela some das recomendações.</span>}
       <button className="link" aria-label="Fechar dica" onClick={() => { setSetting('dicaNaoCurto', true); setSeen(true) }}>×</button>
     </p>
   )

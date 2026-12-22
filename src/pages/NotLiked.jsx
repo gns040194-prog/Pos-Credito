@@ -14,7 +14,7 @@ export default function NotLiked() {
       </header>
       <p className="muted sm">Estes títulos não aparecem nas suas recomendações (nem no Escolher juntos). Na busca e em “Em alta” eles continuam aparecendo. Só você vê esta lista.</p>
       {list.length === 0 ? (
-        <div className="empty"><p>Nada por aqui.</p><p className="muted sm">Para usar, segure o dedo numa capa das recomendações ou toque em “🙅 Não curto” na página do título.</p></div>
+        <div className="empty"><p>Nada por aqui.</p><p className="muted sm">Para usar, toque no ✕ no canto de baixo de uma capa das recomendações ou em “🙅 Não curto” na página do título.</p></div>
       ) : (
         <ul className="nopelist">
           {list.map((x) => {
