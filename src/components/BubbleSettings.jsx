@@ -33,7 +33,7 @@ export default function BubbleSettings({ embedded }) {
           ))}
         </ul>
       )}
-      <p className="muted xs">Ninguém vê o que você assiste. A bolha só mostra quantas pessoas viram um título e a nota média quando houver 4 ou mais avaliações.</p>
+      <p className="muted xs">Ninguém vê o que você assiste. A bolha só mostra quantas pessoas viram um título e a nota média quando houver 3 ou mais avaliações.</p>
     </Wrap>
   )
 }
