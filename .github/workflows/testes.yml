@@ -27,6 +27,19 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm test
 
+  # Scripts do banco (supabase/*.sql) num Postgres comum, com uma imitação mínima do Supabase. Não toca no banco de verdade.
+  banco:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo systemctl start postgresql.service
+      - run: sudo -u postgres createuser -s runner
+      - run: bash tests/sql/rodar.sh
+        env:
+          PGUSER: runner
+          PGDATABASE: postgres
+
   # M5: os caminhos principais no motor do Safari (WebKit), com a tela do iPhone 13.
   # Não é um iPhone de verdade; pega diferenças do Safari (layout, CSS, toque) antes de publicar.
   iphone:

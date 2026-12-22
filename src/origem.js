@@ -1,6 +1,8 @@
 // Links de divulgação por rede (16/12/2026): poscredito.sublu.com.br/?de=instagram (um link para cada rede).
 // Quem abre guarda só o nome da rede no aparelho, por 7 dias. Se criar a conta nesse tempo, o servidor marca
 // "rede: instagram" nos dados internos da conta (que a pessoa não consegue mudar). O painel mostra só totais.
+// Visitas por rede (22/12/2026): cada abertura do link soma 1 no total do dia daquela rede (count_link_view),
+// sem guardar nada de quem abriu. Abrir o mesmo link de novo na mesma aba não conta outra vez.
 // A lista de redes fica no painel (sublu.com.br, painel/projetos.js): aqui vale qualquer nome simples.
 import { supabase } from './supabase'
 
@@ -21,8 +23,22 @@ export function captureRede() {
     history.replaceState(history.state, '', location.pathname + (q ? `?${q}` : '') + location.hash)
     if (!REDE.test(rede)) return null
     localStorage.setItem(REDE_KEY, JSON.stringify({ rede, at: Date.now() }))
+    countLinkView(rede)
   } catch { /* nunca atrapalha */ }
   return rede
+}
+
+const VISTA_KEY = 'poscredito:visitaDaRede'
+/** Soma 1 visita no total do dia da rede (uma vez por aba e rede). Só o nome da rede vai para o servidor. */
+export function countLinkView(rede) {
+  try {
+    if (!REDE.test(String(rede))) return false
+    const ja = (sessionStorage.getItem(VISTA_KEY) || '').split(',')
+    if (ja.includes(rede)) return false
+    sessionStorage.setItem(VISTA_KEY, [...ja.filter(Boolean), rede].join(','))
+    supabase?.rpc('count_link_view', { p_rede: rede }).then(() => {}, () => {})
+    return true
+  } catch { return false /* nunca atrapalha */ }
 }
 
 /**

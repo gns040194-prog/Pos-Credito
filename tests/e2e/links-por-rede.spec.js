@@ -14,7 +14,9 @@ test('abrir o link da rede sem conta: endereço limpo, rede guardada e, ao criar
   await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeVisible() // abre no Início, sem conta
   expect(new URL(page.url()).search).toBe('') // o ?de= sai do endereço
   expect(JSON.parse(await marca(page)).rede).toBe('instagram')
-  expect(rpc(calls, 'count_link_signup')).toHaveLength(0) // sem conta não manda nada
+  expect(rpc(calls, 'count_link_signup')).toHaveLength(0) // sem conta não manda a conta
+  await expect.poll(() => rpc(calls, 'count_link_view').length).toBe(1) // mas a visita conta
+  expect(rpc(calls, 'count_link_view')[0].args).toEqual({ p_rede: 'instagram' }) // só o nome da rede
   await entrar(page) // "criou a conta"
   await page.reload()
   await expect.poll(() => rpc(calls, 'count_link_signup').length).toBe(1)
@@ -26,12 +28,12 @@ test('abrir o link da rede sem conta: endereço limpo, rede guardada e, ao criar
   expect(errors).toEqual([])
 })
 
-test('o link continua funcionando com um título no endereço (?de=tiktok#/t/...)', async ({ page }) => {
+test('o link continua funcionando com um título no endereço (?de=kwai#/t/...)', async ({ page }) => {
   const { errors } = await mockApp(page, { tmdb: (p) => (p === '/movie/27205' ? { id: 27205, title: 'A Origem', release_date: '2010-07-16', poster_path: '/p.svg', genres: [], overview: '', credits: { cast: [], crew: [] }, release_dates: { results: [] }, videos: { results: [] } } : undefined) })
-  await page.goto('/?de=tiktok#/t/movie/27205')
+  await page.goto('/?de=kwai#/t/movie/27205')
   await expect(page.locator('.dhead h1')).toHaveText('A Origem')
   expect(page.url()).toMatch(/\/#\/t\/movie\/27205$/)
-  expect(JSON.parse(await marca(page)).rede).toBe('tiktok')
+  expect(JSON.parse(await marca(page)).rede).toBe('kwai')
   expect(errors).toEqual([])
 })
 
@@ -41,6 +43,7 @@ test('nome de rede estranho ou marca com mais de 7 dias não contam', async ({ p
   await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeVisible()
   expect(new URL(page.url()).search).toBe('')
   expect(await marca(page)).toBeNull()
+  expect(rpc(calls, 'count_link_view')).toHaveLength(0) // nome estranho não conta visita
   await page.evaluate(() => localStorage.setItem('poscredito:veioDaRede', JSON.stringify({ rede: 'facebook', at: Date.now() - 8 * 864e5 })))
   await entrar(page)
   await page.reload()
@@ -48,5 +51,18 @@ test('nome de rede estranho ou marca com mais de 7 dias não contam', async ({ p
   await page.waitForTimeout(500)
   expect(rpc(calls, 'count_link_signup')).toHaveLength(0)
   expect(await marca(page)).toBeNull() // a marca velha é apagada
+  expect(errors).toEqual([])
+})
+
+test('visita do link conta uma vez por aba, mesmo abrindo o link de novo', async ({ page }) => {
+  const { calls, errors } = await mockApp(page)
+  await page.goto('/?de=threads')
+  await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeVisible()
+  await page.goto('/?de=threads')
+  await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeVisible()
+  await page.goto('/?de=facebook')
+  await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeVisible()
+  await page.waitForTimeout(500)
+  expect(rpc(calls, 'count_link_view').map((c) => c.args.p_rede)).toEqual(['threads', 'facebook'])
   expect(errors).toEqual([])
 })
