@@ -100,3 +100,23 @@ test('se o contador falhar no servidor, o tutorial segue normal e não vira avis
   expect(calls.rpc.filter((c) => c.name === 'report_error')).toHaveLength(0)
   expect(errors).toEqual([])
 })
+
+test('sem marcar nada, o botão das capas diz "Marcar depois" e segue o tutorial sem guardar título', async ({ page }) => {
+  const { calls, errors } = await mockApp(page, { tmdb })
+  await newAccount(page)
+  const ob = page.getByRole('dialog', { name: 'Tutorial' })
+  await expect(ob.getByRole('heading', { name: 'Bem-vindo! Já viu algum destes?' })).toBeVisible()
+  await expect(ob.getByRole('button', { name: 'Continuar' })).toHaveCount(0)
+  await expect(ob.getByText('Dá para marcar pelo ✓ das capas no Início.')).toBeVisible()
+  // ao marcar um, o botão vira "Pronto"; ao desmarcar, volta o "Marcar depois"
+  await ob.getByRole('button', { name: 'Filme Um' }).click()
+  await expect(ob.getByRole('button', { name: 'Pronto (1 visto)' })).toBeVisible()
+  await expect(ob.getByRole('button', { name: 'Marcar depois' })).toHaveCount(0)
+  await ob.getByRole('button', { name: 'Filme Um' }).click()
+  await ob.getByRole('button', { name: 'Marcar depois' }).click()
+  await expect(ob.getByRole('heading', { name: 'Como quer ser chamado?' })).toBeVisible()
+  // nada foi guardado e o contador segue igual (quem tocou aqui = apelido menos marcou)
+  await expect.poll(() => steps(calls).map((a) => a.p_step)).toEqual(['capas', 'apelido'])
+  expect(calls.upserts).toEqual([])
+  expect(errors).toEqual([])
+})
