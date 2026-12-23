@@ -35,6 +35,12 @@ export function shouldAskSatisfaction() {
   return Date.now() - last > 90 * 864e5
 }
 export const markAsked = () => setSetting('pesquisaEm', Date.now())
+// Nota 9 ou 10: o que a pessoa mais curte (vai no mesmo campo de comentário, sem mudar o banco)
+export const LIKES = ['Cenas pós-créditos', 'Dublagem', 'Onde assistir', 'Assistir junto', 'Estreias']
+
+/** Junta o que a pessoa tocou e a linha escrita num comentário só (ex.: "Mais curte: Dublagem, Estreias · amo os avisos") */
+export const likesComment = (likes, text) => [likes.length ? `Mais curte: ${likes.join(', ')}` : '', text.trim()].filter(Boolean).join(' · ')
+
 export async function sendSatisfaction(score, comment) {
   markAsked()
   const { error } = await supabase.from('satisfaction').insert({ score, comment: comment?.trim() || null })

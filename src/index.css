@@ -691,6 +691,9 @@ a.srow { color: inherit; text-decoration: none; }
 .satnums button { aspect-ratio: 1; min-width: 0; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-weight: 700; font-size: 13px; padding: 0; }
 .satnums button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .satlbl { display: flex; justify-content: space-between; margin-top: -6px; }
+.satlikes { display: flex; flex-direction: column; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.satlikes > span { font-weight: 700; }
+.satlikes label { display: flex; flex-direction: column; gap: 6px; }
 /* Prévia de convite (sem conta) */
 .pi { position: relative; min-height: 100vh; min-height: 100dvh; overflow: hidden; }
 .pi > .spinner { margin-top: 30vh; }
