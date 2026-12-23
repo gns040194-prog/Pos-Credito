@@ -140,7 +140,7 @@ test('#/entrar abre a tela de entrada, com o botão para olhar sem conta', async
 test('pedido de conta com o título: mostra capa e nome, "Continuar com Google" guarda o título e vai direto para o Google', async ({ page }) => {
   const { calls, errors } = await mockApp(page, { tmdb })
   let google = null
-  await page.route('https://fake.supabase.co/auth/v1/authorize**', (r) => { google = new URL(r.request().url()); return r.fulfill({ contentType: 'text/html', body: '<p>Google</p>' }) })
+  await page.route('https://fake.supabase.co/auth/v1/authorize**', (r) => { google = new URL(r.request().url()); return r.fulfill({ status: 204 }) }) // 204: o navegador fica no app (dá para ler o que ficou guardado)
   await page.goto('/#/t/movie/27205')
   await page.locator('.statusgrid').getByRole('button', { name: 'Já vi' }).click()
   const sheet = page.getByRole('dialog', { name: 'Marque este título como visto' })
