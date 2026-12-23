@@ -166,12 +166,12 @@ test('M7: conta (só o total do dia) os toques do visitante até a conta: aprese
   await page.goto('/#/t/movie/101')
   await page.reload() // a tela de entrar fica até recarregar
   await page.locator('.statusgrid').getByRole('button', { name: 'Quero assistir' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Criar conta grátis' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Usar e-mail' }).click()
   await expect.poll(steps).toEqual(['inicio', 'topo', 'pedido-criar'])
   // o mesmo toque na mesma aba não conta de novo, e quem tem conta não conta nada
   await page.getByRole('button', { name: '← Continuar sem conta' }).click()
   await page.locator('.statusgrid').getByRole('button', { name: 'Quero assistir' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Criar conta grátis' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Usar e-mail' }).click()
   await expect(page.locator('.authform h2')).toHaveText('Criar conta')
   await login(page)
   await page.waitForTimeout(300)

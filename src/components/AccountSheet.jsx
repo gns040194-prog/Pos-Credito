@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
-import { ASK, goAuth } from '../guest'
+import { ASK, goAuth, keepForSignup } from '../guest'
+import { startGoogle } from '../googleLogin'
+import { img } from '../tmdb'
+import GoogleIcon from './GoogleIcon'
 
 // O que aparece quando quem está sem conta toca em algo que guarda dados (S de Simples: uma frase e dois botões)
 export const WHY = {
@@ -15,6 +18,13 @@ export const WHY = {
   perfil: ['Seus números ficam aqui', 'Com conta, você vê quantas horas assistiu, seus gêneros e sua retrospectiva.'],
 }
 
+// Quando a pessoa tocou num título (Quero assistir / Já vi): o pedido mostra a capa e o nome dele
+const WITH_TITLE = {
+  quero: ['Guarde este título no seu Quero assistir', (t) => `${t} entra na sua lista assim que a conta for criada.`],
+  javi: ['Marque este título como visto', (t) => `${t} entra como visto assim que a conta for criada.`],
+}
+const PERKS = 'Conta grátis em 1 toque. Sua lista fica salva em qualquer aparelho e o app avisa das estreias.'
+
 function Buttons({ reason, onClose }) {
   return (
     <div className="accbtns">
@@ -27,22 +37,46 @@ function Buttons({ reason, onClose }) {
 
 /** Pedido de conta (abre quando um visitante toca em Quero assistir, Já vi, episódios etc.) */
 export default function AccountSheet() {
-  const [reason, setReason] = useState(null)
+  const [ask, setAsk] = useState(null)
+  const [err, setErr] = useState(null)
   useEffect(() => {
-    const open = (e) => setReason(e.detail?.reason || 'quero')
+    const open = (e) => { setErr(null); setAsk({ reason: e.detail?.reason || 'quero', title: e.detail?.title, poster: e.detail?.poster }) }
     window.addEventListener(ASK, open)
     return () => window.removeEventListener(ASK, open)
   }, [])
-  if (!reason) return null
-  const [title, text] = WHY[reason] || WHY.quero
-  const close = () => setReason(null)
+  if (!ask) return null
+  const { reason } = ask
+  const withTitle = ask.title && WITH_TITLE[reason]
+  const [title, text] = withTitle ? [withTitle[0], withTitle[1](ask.title)] : WHY[reason] || WHY.quero
+  const close = () => setAsk(null)
+  // Google direto daqui: guarda o título e conta o toque como "criar conta" antes de sair do app
+  const google = async () => {
+    keepForSignup(reason, 'pedido-criar')
+    const { error } = await startGoogle()
+    if (error) setErr(error)
+  }
+  const go = (mode, step) => { close(); goAuth(mode, reason, step) }
   return (
     <div className="sheetwrap" onClick={close}>
       <div className="sheet accsheet" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="grab" />
-        <h2>{title}</h2>
-        <p className="muted">{text}</p>
-        <Buttons reason={reason} onClose={close} />
+        <div className={withTitle ? 'acctop' : undefined}>
+          {withTitle && <img className="acccover" src={img(ask.poster, 'w185') || './simbolo.svg'} alt="" width="64" height="96" />}
+          <div>
+            <h2>{title}</h2>
+            <p className="muted">{text}</p>
+          </div>
+        </div>
+        <p className="accperks">{PERKS}</p>
+        <div className="accbtns">
+          <button className="btn google wide" onClick={google}><GoogleIcon /> Continuar com Google</button>
+          <button className="btn wide" onClick={() => go('criar', 'pedido-criar')}>Usar e-mail</button>
+          {err && <p className="err" role="alert">{err}</p>}
+          <div className="acclinks">
+            <button className="link" onClick={() => go('entrar', 'pedido-entrar')}>Já tenho conta</button>
+            <button className="link muted" onClick={close}>Agora não</button>
+          </div>
+        </div>
       </div>
     </div>
   )
