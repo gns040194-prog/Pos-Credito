@@ -9,6 +9,7 @@
 - [ ] Próximo: APK.
 
 ## Para fazer
+- [ ] **Bolha a partir de 3 notas (22/12/2026, pedido do Gui):** a linha "Bem avaliados pela sua bolha" no Início e a nota média da bolha na tela do título passam a aparecer com 3 notas de pessoas da bolha (antes, 4). O limite fica no banco: rodar `supabase/bolha-3-notas.sql` no Supabase (SQL Editor) ANTES de mergear o PR. O script só recria `bubble_stats` e `bubble_top` com o 3 (mesmo formato, as permissões continuam as mesmas). `bolha.sql` e `bolha-gosto.sql` também foram para 3, e os textos da bolha (Juntos e indicação aceita) dizem "3 ou mais avaliações". Teste em `tests/e2e/bolha-tres-notas.spec.js`. Para voltar a 4: trocar `>= 3` por `>= 4` nas duas linhas do script e rodar de novo.
 - [ ] **Chamada de testadores (18/12/2026, temporária):** aviso no Início para quem usa pelo navegador (Android e computador, com e sem conta), com os dois passos do teste fechado (grupo `testadores-poscredito` e aceitar o teste na Play). Some no app instalado pela Play, no iPhone/iPad e no ×. Um convite por vez (19/12/2026): enquanto o aviso aparece, quem está sem conta não vê as boas-vindas com "Criar conta grátis" (no app da Play, no iPhone e depois do × elas aparecem). Quando o app for para a produção: desligar em `src/config.js` → `TESTER_CALL.enabled = false`; as boas-vindas voltam sozinhas.
 - [ ] **Função `cinemas` protegida (07/12/2026):** publicar de novo a função `cinemas` no Supabase (Edge Functions → cinemas), agora com os arquivos `index.ts` e `guard.ts`. Até publicar, ela segue aberta para qualquer um.
 - [ ] **Contador do tutorial:** rodar `supabase/tutorial-contador.sql` no Supabase (SQL Editor). Sem ele o app funciona normal, só não conta.
@@ -127,6 +128,12 @@
 - [x] O registro diário (`user_days`) usava "insere ou ignora", que exige permissão de leitura que a tabela não tem: falhava calado desde o começo e o painel mostrava 0 em "usaram nos últimos 7 dias"/"voltaram". Agora é inserção simples ("já existe" conta como sucesso) e, se falhar, vai para o aviso de erros. Teste novo: `tests/e2e/uso.spec.js`. Os dias anteriores não foram registrados (não dá para recuperar).
 
 
+## Pesquisa de satisfação: "O que você mais curte?" (23/12/2026)
+- [x] Depois de uma nota 9 ou 10, no lugar da caixa de texto aparecem toques: Cenas pós-créditos, Dublagem, Onde assistir, Assistir junto e Estreias, mais uma linha opcional ("Em uma linha"). Nota até 8 continua com a caixa de texto.
+- [x] A pesquisa só aparece com **30 dias de conta** (eram 14), para a pessoa ter usado o app antes de dar nota (pedido do Gui, 23/12).
+- [x] Sem script no Supabase: o que a pessoa tocou vai no mesmo campo de comentário (ex.: "Mais curte: Dublagem, Estreias · texto").
+- [x] Testes em `tests/e2e/satisfacao.spec.js`.
+
 ## Busca: filtro por streaming (02/12/2026)
 - [x] Na busca, ao lado de "Todas as épocas", escolha "Todos os streamings" ou um deles (Netflix, Prime Video, Disney+, Max, Globoplay, Apple TV+, Paramount+, Crunchyroll). Fica no endereço, como os outros filtros.
 - [x] Vale para o Brasil e só para assinatura (não conta aluguel/compra). Dados do TMDB/JustWatch, os mesmos de "Onde assistir no Brasil".
@@ -134,10 +141,21 @@
 - [x] Teste novo: `tests/e2e/busca.spec.js`.
 - [x] **Correção (03/12/2026):** o seletor só aparecia depois de digitar, então ao abrir a Busca não se via streaming nenhum. Agora a Busca abre com "Por streaming" (botões); tocar num deles mostra os mais populares dele no Brasil, com Todos/Filmes/Séries/Animes, numa consulta só ao TMDB (sem consultar título por título). Tocar de novo desliga e as Categorias voltam. Páginas de categoria continuam sem esse filtro (decisão do dono). Teste novo no mesmo arquivo.
 
+## Convite de conta mais claro (23/12/2026)
+- [x] Quem está sem conta e toca em "Quero assistir" ou "Já vi" vê a **capa e o nome do título** no pedido de conta, com a linha "Conta grátis em 1 toque…".
+- [x] Botões do pedido: **"Continuar com Google"** (vai direto ao Google, sem passar pela tela de entrar), "Usar e-mail", "Já tenho conta" e "Agora não". O título tocado continua guardado para entrar na lista depois do cadastro.
+- [x] Sem script no Supabase: o Google conta como "pedido-criar", igual ao "Usar e-mail". A tela do Google mostra o endereço do Supabase (já era assim na tela de entrar).
+- [x] As telas inteiras sem conta (Juntos, Minha lista, Perfil) continuam com "Criar conta grátis".
+- [x] Testes em `tests/e2e/visitante.spec.js`.
+
 ## Contador da tela de login (03/12/2026)
 - [x] Cada abertura da tela de entrar/criar conta soma 1 no total do dia (tabela `login_views`). Não guarda quem abriu: sem IP, sem e-mail, sem identificador. Recarregar na mesma aba não conta de novo; quem já está logado e a troca de senha não contam. Se o servidor falhar, a tela de login segue normal. Política de privacidade atualizada.
 - [x] Teste novo: `tests/e2e/visitas.spec.js`.
 - [ ] **Você:** rodar `supabase/visitas-login.sql`. Ver os números: SQL Editor → `select day, n from login_views order by day desc;` (no painel: função `admin_login_views()`, aberturas e contas novas por dia, só para admin).
+
+## Capas do tutorial: "Marcar depois" (23/12/2026)
+- [x] Na tela das capas, com nada marcado, o botão de baixo dizia só "Continuar". Agora diz **"Marcar depois"**, com a linha "Dá para marcar pelo ✓ das capas no Início." Ao marcar um título, volta o "Pronto (n vistos)". Sem botão novo e sem script no Supabase: quem tocou em "Marcar depois" = apelido menos marcou no contador do tutorial.
+- [x] Teste novo em `tests/e2e/primeiro-uso.spec.js`.
 
 ## Erro corrigido: recuperar e trocar senha (16/12/2026)
 - [x] **Link de recuperação do e-mail:** só funcionava no mesmo navegador onde a pessoa pediu (o app esperava uma "chave" guardada ali). Aberto em outro navegador ou app, não chegava à tela de nova senha. Agora o pedido sai num formato que abre em qualquer navegador; o app tira a entrada do endereço na hora e abre "Nova senha" (com confirmação). Ao salvar, mostra "Senha nova salva!" e entra no app. Sem mudar nada nas configurações do Supabase.

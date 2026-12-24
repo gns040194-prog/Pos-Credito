@@ -72,7 +72,15 @@ export default function Onboarding({ onDone }) {
               })}
             </div>
           )}
-          <button className="btn primary wide obsticky" onClick={saveSeen}>{seen.size ? `Pronto (${seen.size} ${seen.size === 1 ? 'visto' : 'vistos'})` : 'Continuar'}</button>
+          {seen.size ? (
+            <button className="btn primary wide obsticky" onClick={saveSeen}>{`Pronto (${seen.size} ${seen.size === 1 ? 'visto' : 'vistos'})`}</button>
+          ) : (
+            // Nada marcado: deixa claro que dá para seguir sem marcar agora (antes o botão dizia só "Continuar")
+            <div className="obsticky oblater">
+              <button className="btn wide" onClick={saveSeen}>Marcar depois</button>
+              <p>Dá para marcar pelo ✓ das capas no Início.</p>
+            </div>
+          )}
         </div>
       )}
 

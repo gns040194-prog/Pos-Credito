@@ -52,7 +52,8 @@ export function needAccount(reason, pending) {
   if (!guest) return false
   asked = pending?.info ? pending : null
   countPrompt(reason)
-  window.dispatchEvent(new CustomEvent(ASK, { detail: { reason } }))
+  // nome e capa só para o pedido mostrar o título tocado (nada disso é enviado)
+  window.dispatchEvent(new CustomEvent(ASK, { detail: { reason, title: asked?.info.title || null, poster: asked?.info.poster_path || null } }))
   return true
 }
 
@@ -69,11 +70,16 @@ export function countStep(step) {
 
 /** Vai para a tela de entrada (criar ou entrar), lembrando que veio do modo visitante */
 export function goAuth(mode, reason = 'entrar', step) {
+  keepForSignup(reason, step)
+  window.dispatchEvent(new CustomEvent(GO_AUTH, { detail: { mode } }))
+}
+
+/** Antes de sair para criar conta (pela tela de entrar ou direto no Google): conta o toque, lembra de onde veio e guarda o título tocado */
+export function keepForSignup(reason = 'entrar', step) {
   if (guest && step) countStep(step)
   try { localStorage.setItem(CAME, reason) } catch { /* ignora */ }
   if (asked) savePending(asked.info, asked.status)
   asked = null
-  window.dispatchEvent(new CustomEvent(GO_AUTH, { detail: { mode } }))
 }
 
 function savePending(info, status) {
