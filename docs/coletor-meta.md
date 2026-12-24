@@ -27,9 +27,12 @@ documentação de dezembro de 2026; se um botão estiver com outro nome, procure
    **Chave secreta do app** para o Secret **META_APP_SECRET**. O coletor usa os dois só para conferir
    todo dia se o token da Página ainda vale.
 4. Abra **Ferramentas > Explorador da Graph API**. No alto à direita, escolha o seu app.
-5. Em permissões, marque todas estas: `pages_show_list`, `pages_read_engagement`, `read_insights`,
-   `instagram_basic`, `instagram_manage_insights`. Se a Página estiver num portfólio empresarial,
-   marque também `business_management`.
+5. Em permissões, marque todas estas: `pages_show_list`, `pages_read_engagement`,
+   `pages_read_user_content`, `read_insights`, `instagram_basic`, `instagram_manage_insights`. Se a
+   Página estiver num portfólio empresarial, marque também `business_management`. Sem
+   `pages_read_user_content` a Meta não entrega os posts da Página: o coletor grava seguidores e
+   views do Facebook, deixa os posts de fora e mostra o motivo no aviso. Se a permissão não aparecer
+   no Explorador, adicione-a antes no caso de uso de Página do app (**Casos de uso > Personalizar**).
 6. Clique em **Gerar token de acesso** e entre com a sua conta. Quando a janela perguntar quais
    ativos o app pode usar, escolha a Página **Pós-Crédito** e o Instagram **@poscreditoapp**.
 7. Deixe o token longo: abra **Ferramentas > Depurador de token de acesso**, cole o token e clique em
@@ -101,7 +104,7 @@ No repositório Pos-Credito, **Settings > Secrets and variables > Actions > New 
 | THREADS_TOKEN | Parte 2, passo 7 |
 | THREADS_USER_ID | Parte 2, passo 6 |
 
-`VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` já existem (o app usa) e o coletor reaproveita.
+`VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` já existem (o app usa) e o coletor reaproveita. Tanto faz se a URL estiver com `/rest/v1/` no final: o coletor limpa, como o app.
 
 ## Parte 5. Primeiro teste e ligar todo dia
 
