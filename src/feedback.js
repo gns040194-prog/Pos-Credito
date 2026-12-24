@@ -28,9 +28,9 @@ export async function myFeedback() {
   return data
 }
 
-// Pesquisa de satisfação: depois de ~2 semanas de conta, no máximo a cada 3 meses (responder ou fechar conta como "perguntado")
+// Pesquisa de satisfação: depois de 30 dias de conta (antes a pessoa mal usou o app), no máximo a cada 3 meses (responder ou fechar conta como "perguntado")
 export function shouldAskSatisfaction() {
-  if (accountDays() < 14) return false
+  if (accountDays() < 30) return false
   const last = getSetting('pesquisaEm') || 0
   return Date.now() - last > 90 * 864e5
 }

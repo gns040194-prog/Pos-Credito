@@ -128,6 +128,7 @@
 
 ## Pesquisa de satisfação: "O que você mais curte?" (23/12/2026)
 - [x] Depois de uma nota 9 ou 10, no lugar da caixa de texto aparecem toques: Cenas pós-créditos, Dublagem, Onde assistir, Assistir junto e Estreias, mais uma linha opcional ("Em uma linha"). Nota até 8 continua com a caixa de texto.
+- [x] A pesquisa só aparece com **30 dias de conta** (eram 14), para a pessoa ter usado o app antes de dar nota (pedido do Gui, 23/12).
 - [x] Sem script no Supabase: o que a pessoa tocou vai no mesmo campo de comentário (ex.: "Mais curte: Dublagem, Estreias · texto").
 - [x] Testes em `tests/e2e/satisfacao.spec.js`.
 

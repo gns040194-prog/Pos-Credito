@@ -1,13 +1,13 @@
-// Pesquisa de satisfação no Início (contas com 14+ dias): nota 9 ou 10 mostra "O que você mais curte?" com toques e uma linha opcional.
+// Pesquisa de satisfação no Início (contas com 30+ dias): nota 9 ou 10 mostra "O que você mais curte?" com toques e uma linha opcional.
 import { test, expect } from '@playwright/test'
 import { mockApp } from './helpers'
 
 const USER = { id: 'u1', email: 'teste@exemplo.com', created_at: '2026-01-01T00:00:00Z' }
-const AUTH = { access_token: 'a', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: 4102444800, user: USER }
 
-async function contaAntiga(page) {
+async function contaAntiga(page, user = USER) {
   const sent = []
-  await page.route('https://fake.supabase.co/auth/v1/user', (r) => r.fulfill({ json: USER }))
+  const AUTH = { access_token: 'a', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: 4102444800, user }
+  await page.route('https://fake.supabase.co/auth/v1/user', (r) => r.fulfill({ json: user }))
   await page.route('https://fake.supabase.co/rest/v1/satisfaction**', (r) => { sent.push(JSON.parse(r.request().postData() || '{}')); return r.fulfill({ status: 201, body: '' }) })
   await page.goto('/#/entrar')
   await page.evaluate((a) => { localStorage.setItem('sb-fake-auth-token', JSON.stringify(a)); localStorage.setItem('poscredito:tutorial:u1', '1') }, AUTH)
@@ -46,5 +46,15 @@ test('nota 10 sem tocar em nada: envia só a nota; nota baixa continua com a cai
   await card.getByRole('button', { name: 'Enviar' }).click()
   await expect.poll(() => sent.length).toBe(1)
   expect([].concat(sent[0])[0]).toEqual({ score: 10, comment: null })
+  expect(errors).toEqual([])
+})
+
+test('conta com menos de 30 dias não vê a pesquisa (a pessoa ainda mal usou o app)', async ({ page }) => {
+  const { errors } = await mockApp(page)
+  const created_at = new Date(Date.now() - 20 * 864e5).toISOString()
+  await contaAntiga(page, { ...USER, created_at })
+  await expect(page.locator('.bottomnav')).toBeVisible()
+  await page.waitForTimeout(500)
+  await expect(page.locator('.satcard')).toHaveCount(0)
   expect(errors).toEqual([])
 })
