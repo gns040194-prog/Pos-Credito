@@ -5,6 +5,7 @@ import { supabase, AUTH_LINK } from './supabase'
 import { isConfigured, VISITOR_MODE } from './config'
 import { loadUser, clearUser, updateTitle, myId } from './store'
 import { setGuestFlag, countVisit, takePending, countVisitorSignup, GO_AUTH, justSavedKey } from './guest'
+import { captureRede, countLinkSignup } from './origem'
 import AccountSheet, { GuestWall } from './components/AccountSheet'
 import { BottomNav, SyncBadge, Spinner } from './components/ui'
 import Auth from './pages/Auth'
@@ -52,6 +53,8 @@ const INV = 'poscredito:convite'
 const DIVULGA = /^#\/(divulga)\/((?:filme|serie)\/\d+)/i
 const m = location.hash.match(/#\/(convite|indicacao|juntos)\/([0-9a-f-]{36})/i) || location.hash.match(DIVULGA)
 if (m) try { localStorage.setItem(INV, `${m[1]}/${m[2]}`) } catch { /* ignora */ }
+// Link de divulgação por rede (?de=instagram): guarda a rede para contar se a pessoa criar conta
+captureRede()
 
 function PendingInvite() {
   const nav = useNavigate()
@@ -214,7 +217,7 @@ export default function App() {
     return () => window.removeEventListener('poscredito:tutorial', open)
   }, [])
   useEffect(() => {
-    if (uid) { loadUser(session.user); pingToday().catch(() => {}) }
+    if (uid) { loadUser(session.user); pingToday().catch(() => {}); countLinkSignup() }
     else clearUser()
   }, [uid]) // eslint-disable-line react-hooks/exhaustive-deps
 

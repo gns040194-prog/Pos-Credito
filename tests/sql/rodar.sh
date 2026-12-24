@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Testes dos scripts do banco (supabase/*.sql) num Postgres comum, com uma imitação mínima do Supabase.
+# Uso: PGHOST=... PGPORT=... PGUSER=postgres bash tests/sql/rodar.sh   (no GitHub roda sozinho em todo PR)
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+db="teste_banco_$$"
+createdb "$db"
+trap 'dropdb --if-exists "$db"' EXIT
+q() { psql -X -q -v ON_ERROR_STOP=1 -d "$db" "$@"; }
+q -f tests/sql/base.sql
+# os scripts rodam duas vezes: precisam aceitar rodar de novo sem erro
+for f in supabase/links-por-rede.sql supabase/redes-sociais.sql; do q -f "$f"; q -f "$f"; done
+q -f tests/sql/redes.sql >/dev/null
+echo "Tudo certo nos testes do banco."
