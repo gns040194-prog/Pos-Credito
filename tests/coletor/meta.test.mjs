@@ -145,3 +145,39 @@ test('rodar: token do Threads com folga não gera aviso', async () => {
   assert.equal(r.diasTokenThreads, 47);
   assert.equal(r.avisos.length, 0);
 });
+
+test('rodar: token da Página que não vence não gera aviso; a conferência usa o token do app', async () => {
+  let appTokenUsado = null;
+  const rotas = { ...IG, ...FB, ...TH, 'fb:debug_token': (u) => { appTokenUsado = u.searchParams.get('access_token'); return [200, { data: { is_valid: true, expires_at: 0, data_access_expires_at: 0 } }]; } };
+  const r = await rodar({ env: ENV, fetchFn: fetchFalso(rotas), agora: AGORA, log: () => {} });
+  assert.equal(r.diasTokenPagina, null);
+  assert.equal(appTokenUsado, '4242|segredoDoApp123456');
+  assert.equal(r.avisos.length, 0);
+});
+
+test('rodar: acesso aos dados da Página perto de acabar vira aviso para trocar META_PAGE_TOKEN', async () => {
+  const linhas = [];
+  const fim = Math.floor(Date.parse('2026-12-27T09:00:00Z') / 1000); // 3 dias depois de AGORA
+  const rotas = { ...IG, ...FB, ...TH, 'fb:debug_token': { data: { is_valid: true, expires_at: 0, data_access_expires_at: fim } } };
+  const r = await rodar({ env: ENV, fetchFn: fetchFalso(rotas), agora: AGORA, log: (l) => linhas.push(l) });
+  assert.equal(r.diasTokenPagina, 3);
+  assert.equal(r.avisos.length, 1);
+  assert.match(r.avisos[0], /META_PAGE_TOKEN/);
+  assert.ok(!linhas.join('\n').includes(TOKEN_PAGINA) && !linhas.join('\n').includes('segredoDoApp123456'));
+});
+
+test('rodar: token da Página inválido vira aviso de 0 dia', async () => {
+  const rotas = { ...IG, ...FB, ...TH, 'fb:debug_token': { data: { is_valid: false } } };
+  const r = await rodar({ env: ENV, fetchFn: fetchFalso(rotas), agora: AGORA, log: () => {} });
+  assert.equal(r.diasTokenPagina, 0);
+  assert.match(r.avisos[0], /META_PAGE_TOKEN/);
+});
+
+test('rodar: sem o ID e o segredo do app, a conferência do token da Página é pulada sem erro', async () => {
+  const linhas = [];
+  const env = { ...ENV, META_APP_ID: '', META_APP_SECRET: '' };
+  const r = await rodar({ env, fetchFn: fetchFalso({ ...IG, ...FB, ...TH }), agora: AGORA, log: (l) => linhas.push(l) });
+  assert.equal(r.diasTokenPagina, undefined);
+  assert.equal(r.avisos.length, 0);
+  assert.ok(linhas.some((l) => l.includes('META_APP_SECRET')));
+});

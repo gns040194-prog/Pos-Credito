@@ -18,25 +18,37 @@ documentação de dezembro de 2026; se um botão estiver com outro nome, procure
 ## Parte 1. Instagram e Facebook (um app)
 
 1. Confira que o Instagram @poscreditoapp é conta profissional e está ligado à Página Pós-Crédito
-   (Meta Business Suite > Configurações > Contas do Instagram). Você precisa ser administrador da Página.
-2. Em developers.facebook.com, abra **Meus apps > Criar app**. Nome sugerido: "Sublu Painel".
-   Nos casos de uso, escolha o de gerenciar uma Página e o da API do Instagram com login do Facebook.
-3. Abra **Ferramentas > Explorador da Graph API**. No alto à direita, escolha o app "Sublu Painel".
-4. Em permissões, marque: `pages_show_list`, `pages_read_engagement`, `read_insights`,
+   (Meta Business Suite > Configurações > Contas do Instagram). Você precisa ter uma função completa
+   na Página (não serve só "Colaborador ao vivo").
+2. Em developers.facebook.com, abra **Meus apps > Criar app** (ou use o app que você já criou, por
+   exemplo "Sublu metricas"). Nos casos de uso, escolha o de gerenciar uma Página e o da API do
+   Instagram com login do Facebook.
+3. Em **Configurações do app > Básico**, copie o **ID do app** para o Secret **META_APP_ID** e a
+   **Chave secreta do app** para o Secret **META_APP_SECRET**. O coletor usa os dois só para conferir
+   todo dia se o token da Página ainda vale.
+4. Abra **Ferramentas > Explorador da Graph API**. No alto à direita, escolha o seu app.
+5. Em permissões, marque todas estas: `pages_show_list`, `pages_read_engagement`, `read_insights`,
    `instagram_basic`, `instagram_manage_insights`. Se a Página estiver num portfólio empresarial,
    marque também `business_management`.
-5. Clique em **Gerar token de acesso**, entre com a sua conta e, quando perguntar, escolha a Página
-   Pós-Crédito e o Instagram @poscreditoapp.
-6. Deixe o token longo: abra **Ferramentas > Depurador de token de acesso**, cole o token e clique em
-   **Estender token de acesso**. Use esse token longo no passo seguinte.
-7. De volta ao Explorador, com o token longo, rode:
-   `me/accounts?fields=id,name,access_token,instagram_business_account`
-   Na linha da Página Pós-Crédito você vai ver três coisas:
+6. Clique em **Gerar token de acesso** e entre com a sua conta. Quando a janela perguntar quais
+   ativos o app pode usar, escolha a Página **Pós-Crédito** e o Instagram **@poscreditoapp**.
+7. Deixe o token longo: abra **Ferramentas > Depurador de token de acesso**, cole o token e clique em
+   **Estender token de acesso**. Copie esse token longo.
+8. Pegue o token da Página direto pelo ID dela. O ID aparece no Facebook, na Página, em
+   **Sobre > Transparência da Página** (ou nas configurações da Página no Meta Business Suite).
+   No Explorador, cole o token longo do passo 7 no campo do token e rode:
+   `ID_DA_PAGINA?fields=id,name,access_token,instagram_business_account`
+   A resposta traz três coisas:
    - `id`: vai no Secret **META_PAGE_ID**;
    - `access_token`: vai no Secret **META_PAGE_TOKEN** (é o token da Página);
    - `instagram_business_account.id`: vai no Secret **META_IG_USER_ID**.
-8. Cole o token da Página no Depurador. Em "Expira" deve aparecer **Nunca**. Se aparecer uma data,
-   volte ao passo 6.
+
+   Se a resposta não trouxer `access_token`, refaça a partir do passo 6, escolhendo a Página
+   Pós-Crédito e o @poscreditoapp como ativos. Se ainda assim não vier, confira a sua função na Página
+   (passo 1).
+9. Cole o token da Página no Depurador. Em **Expira** deve aparecer **Nunca**. Se aparecer uma data,
+   volte ao passo 7. Se o Depurador mostrar uma data em **Acesso aos dados expira**, tudo bem: o
+   coletor confere essa data todo dia e avisa 7 dias antes.
 
 ## Parte 2. Threads (um segundo app)
 
@@ -81,9 +93,11 @@ No repositório Pos-Credito, **Settings > Secrets and variables > Actions > New 
 | Secret | De onde vem |
 | --- | --- |
 | COLETOR_CHAVE | Parte 3 |
-| META_PAGE_TOKEN | Parte 1, passo 7 |
-| META_PAGE_ID | Parte 1, passo 7 |
-| META_IG_USER_ID | Parte 1, passo 7 |
+| META_PAGE_TOKEN | Parte 1, passo 8 |
+| META_PAGE_ID | Parte 1, passo 8 |
+| META_IG_USER_ID | Parte 1, passo 8 |
+| META_APP_ID | Parte 1, passo 3 |
+| META_APP_SECRET | Parte 1, passo 3 |
 | THREADS_TOKEN | Parte 2, passo 7 |
 | THREADS_USER_ID | Parte 2, passo 6 |
 
@@ -98,12 +112,18 @@ No repositório Pos-Credito, **Settings > Secrets and variables > Actions > New 
 4. Para ligar a coleta diária: **Settings > Secrets and variables > Actions > Variables > New
    repository variable**, nome `COLETA_META_LIGADA`, valor `sim`. Para desligar, apague a variável.
 
-## Renovar o token do Threads
+## Avisos antes de vencer
 
-O token da Página não vence. O do Threads vale 60 dias. O coletor confere a validade todo dia e,
-quando faltam 7 dias ou menos, a execução fica vermelha e o GitHub te manda e-mail.
+O coletor confere os dois tokens todo dia. Quando faltam 7 dias ou menos para um deles parar de
+funcionar, a execução fica vermelha e o GitHub te manda e-mail, dizendo qual Secret trocar.
 
-Para renovar (o token atual ainda precisa estar valendo), no terminal do seu computador pessoal:
+**Token da Página** (META_PAGE_TOKEN): costuma não vencer, mas pode perder o acesso aos dados ou ser
+invalidado (por exemplo, se você trocar a senha do Facebook ou sair da Página). Para trocar, refaça a
+Parte 1 a partir do passo 6 e troque o Secret. Sem META_APP_ID e META_APP_SECRET essa conferência
+fica desligada, e você só descobre quando a coleta falhar.
+
+**Token do Threads** (THREADS_TOKEN): vale 60 dias. Para renovar (o token atual ainda precisa estar
+valendo), no terminal do seu computador pessoal:
 
 ```
 curl "https://graph.threads.com/refresh_access_token?grant_type=th_refresh_token&access_token=TOKEN_ATUAL"

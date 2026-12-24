@@ -11,6 +11,12 @@ function resposta(status, corpo) {
 export function fetchFalso(rotas, gravados = []) {
   return async (url, opts) => {
     const u = new URL(url);
+    // debug_token existe nas duas APIs: separa pela máquina (graph.facebook.com ou graph.threads.com)
+    if (u.pathname.endsWith('/debug_token') && u.hostname === 'graph.facebook.com') {
+      const r = rotas['fb:debug_token'] ?? { data: { is_valid: true, expires_at: 0, data_access_expires_at: 0 } };
+      const [status, corpo] = typeof r === 'function' ? r(u) : [200, r];
+      return resposta(status, corpo);
+    }
     if (u.pathname.endsWith('/rpc/coletor_social_save')) {
       gravados.push(JSON.parse(opts.body));
       return resposta(200, { ok: true });
@@ -78,7 +84,7 @@ export const TH = {
 export const ENV = {
   VITE_SUPABASE_URL: 'https://fake.supabase.co', VITE_SUPABASE_ANON_KEY: 'anon-chave-publica-123',
   COLETOR_CHAVE: CHAVE, META_PAGE_TOKEN: TOKEN_PAGINA, META_IG_USER_ID: '178', META_PAGE_ID: '555',
-  THREADS_TOKEN: TOKEN_THREADS, THREADS_USER_ID: '999',
+  THREADS_TOKEN: TOKEN_THREADS, THREADS_USER_ID: '999', META_APP_ID: '4242', META_APP_SECRET: 'segredoDoApp123456',
 };
 export const AGORA = new Date('2026-12-24T09:00:00Z'); // 06:00 em São Paulo
 

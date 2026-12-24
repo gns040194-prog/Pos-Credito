@@ -259,6 +259,23 @@ export async function diasDoTokenThreads({ fetchFn, token, agora = new Date() })
   }
 }
 
+// Quantos dias faltam para o token da Página parar de funcionar. Ele costuma não vencer, mas o
+// acesso aos dados do app pode ter data (data_access_expires_at). A Meta só deixa consultar isso
+// com o token do próprio app (ID|segredo), por isso esta conferência precisa de META_APP_ID e
+// META_APP_SECRET. Devolve null quando não dá para saber.
+export async function diasDoTokenPagina({ fetchFn, token, appToken, agora = new Date() }) {
+  try {
+    const r = await pedir(fetchFn, GRAPH, 'debug_token', { input_token: token }, appToken);
+    const d = r.data || {};
+    if (d.is_valid === false) return 0;
+    const datas = [d.expires_at, d.data_access_expires_at].filter((x) => Number(x) > 0).map(Number);
+    if (!datas.length) return null; // nenhuma data: não vence
+    return Math.floor((Math.min(...datas) * 1000 - agora.getTime()) / 86400000);
+  } catch {
+    return null;
+  }
+}
+
 // Grava no Supabase pela função do coletor. Só a anon key e a chave do coletor saem daqui.
 export async function gravar({ fetchFn, supabaseUrl, anonKey, chave, rede, dados }) {
   const r = await fetchFn(`${supabaseUrl.replace(/\/$/, '')}/rest/v1/rpc/coletor_social_save`, {
@@ -283,7 +300,7 @@ export async function rodar({ env, fetchFn = fetch, agora = new Date(), log = co
   for (const k of ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY', 'COLETOR_CHAVE']) {
     if (!env[k]) throw new Error(`falta o Secret ${k}`);
   }
-  const segredos = [env.META_PAGE_TOKEN, env.THREADS_TOKEN, env.COLETOR_CHAVE, env.VITE_SUPABASE_ANON_KEY];
+  const segredos = [env.META_PAGE_TOKEN, env.THREADS_TOKEN, env.COLETOR_CHAVE, env.VITE_SUPABASE_ANON_KEY, env.META_APP_SECRET];
   const dia = ontemEmSP(agora);
   const base = { fetchFn, supabaseUrl: env.VITE_SUPABASE_URL, anonKey: env.VITE_SUPABASE_ANON_KEY, chave: env.COLETOR_CHAVE };
   const resumo = { dia, redes: {}, avisos: [] };
@@ -309,6 +326,16 @@ export async function rodar({ env, fetchFn = fetch, agora = new Date(), log = co
       } catch (e2) {
         log(`${r.rede}: não consegui gravar o aviso de falha, ${semSegredos(e2.message, segredos)}`);
       }
+    }
+  }
+  if (env.META_PAGE_TOKEN) {
+    if (env.META_APP_ID && env.META_APP_SECRET) {
+      resumo.diasTokenPagina = await diasDoTokenPagina({ fetchFn, token: env.META_PAGE_TOKEN, appToken: `${env.META_APP_ID}|${env.META_APP_SECRET}`, agora });
+      if (resumo.diasTokenPagina !== null && resumo.diasTokenPagina <= 7) {
+        resumo.avisos.push(`O token da Página para de funcionar em ${resumo.diasTokenPagina} dia(s). Gere um novo e troque o Secret META_PAGE_TOKEN (passo a passo em docs/coletor-meta.md).`);
+      }
+    } else {
+      log('token da Página: sem META_APP_ID e META_APP_SECRET, não dá para conferir a validade');
     }
   }
   if (env.THREADS_TOKEN) {
