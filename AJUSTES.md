@@ -126,6 +126,12 @@
 - [x] O registro diário (`user_days`) usava "insere ou ignora", que exige permissão de leitura que a tabela não tem: falhava calado desde o começo e o painel mostrava 0 em "usaram nos últimos 7 dias"/"voltaram". Agora é inserção simples ("já existe" conta como sucesso) e, se falhar, vai para o aviso de erros. Teste novo: `tests/e2e/uso.spec.js`. Os dias anteriores não foram registrados (não dá para recuperar).
 
 
+## Pesquisa de satisfação: "O que você mais curte?" (23/12/2026)
+- [x] Depois de uma nota 9 ou 10, no lugar da caixa de texto aparecem toques: Cenas pós-créditos, Dublagem, Onde assistir, Assistir junto e Estreias, mais uma linha opcional ("Em uma linha"). Nota até 8 continua com a caixa de texto.
+- [x] A pesquisa só aparece com **30 dias de conta** (eram 14), para a pessoa ter usado o app antes de dar nota (pedido do Gui, 23/12).
+- [x] Sem script no Supabase: o que a pessoa tocou vai no mesmo campo de comentário (ex.: "Mais curte: Dublagem, Estreias · texto").
+- [x] Testes em `tests/e2e/satisfacao.spec.js`.
+
 ## Busca: filtro por streaming (02/12/2026)
 - [x] Na busca, ao lado de "Todas as épocas", escolha "Todos os streamings" ou um deles (Netflix, Prime Video, Disney+, Max, Globoplay, Apple TV+, Paramount+, Crunchyroll). Fica no endereço, como os outros filtros.
 - [x] Vale para o Brasil e só para assinatura (não conta aluguel/compra). Dados do TMDB/JustWatch, os mesmos de "Onde assistir no Brasil".
