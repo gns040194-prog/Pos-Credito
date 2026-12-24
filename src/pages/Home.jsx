@@ -101,11 +101,12 @@ export default function Home() {
   }
   const offline = tr.error && cn.error
 
-  // O que você já viu (ou abandonou) não aparece nas fileiras do Início
+  // O que você já viu, abandonou ou marcou como Não curto não aparece nas fileiras do Início
   const nope = useDislikedSet()
   const fresh = (list, type) => (list || []).filter((it) => {
-    const st = titles[`${it.media_type || type}:${it.id ?? it.tmdb_id}`]?.status
-    return st !== 'assistido' && st !== 'abandonei'
+    const k = `${it.media_type || type}:${it.id ?? it.tmdb_id}`
+    const st = titles[k]?.status
+    return st !== 'assistido' && st !== 'abandonei' && !nope.has(k)
   })
   useEffect(() => {
     const reload = () => setPrefs(loadPrefs())
@@ -133,6 +134,11 @@ export default function Home() {
     sugeridos: !sg.loading && !sg.data?.length, nota: true, indicados: !recs.length, bolha: !bt.data?.length, 'fav-atores': true, 'fav-vozes': true }
   const firstId = visible.find((id) => !empty[id] && !id.startsWith('cat:'))
   const P = (id) => (id === firstId ? 4 : 0)
+  // ✕ de Não curto em toda fileira que o app monta (só com conta: sem conta não há onde guardar).
+  // A dica do ✕ aparece uma vez só, na primeira dessas fileiras.
+  const nc = !guest
+  const hintId = nc ? visible.find((id) => (id === 'sugeridos' ? !empty.sugeridos : LISTS_ON_HOME.includes(id) || id.startsWith('cat:'))) : null
+  const H = (id) => id === hintId
   const SECTIONS = {
     continuar: watching.length > 0 && (
       <section className="row">
@@ -145,7 +151,7 @@ export default function Home() {
     quero: <Row priority={P('quero')} title="Quero assistir" items={wanted} quick={false} more="/lista?aba=quero" />,
     novidades: <Row title="Novidades das suas séries" items={tw.data?.news} type="tv" note={(it) => it.note} />,
     proximos: <Row title="Próximos episódios das suas séries" items={tw.data?.upcoming} type="tv" note={(it) => it.note} more="/calendario" moreLabel="Ver calendário" />,
-    sugeridos: <Row priority={P('sugeridos')} title="Sugeridos para você" items={fresh(sg.data).filter((it) => !nope.has(`${it.media_type}:${it.id}`))} loading={sg.loading && !sg.data} more="/explorar/sugeridos" note={(it) => it.reason} dislike />,
+    sugeridos: <Row priority={P('sugeridos')} title="Sugeridos para você" items={fresh(sg.data).filter((it) => !nope.has(`${it.media_type}:${it.id}`))} loading={sg.loading && !sg.data} more="/explorar/sugeridos" note={(it) => it.reason} dislike hint={H('sugeridos')} />,
     nota: <RateStrip />,
     indicados: recs.length > 0 && (
       <section className="row">
@@ -168,17 +174,17 @@ export default function Home() {
         </div>
       </section>
     ),
-    'em-alta': !offline && <Row priority={P('em-alta')} title="Em alta na semana" items={rows['em-alta']} loading={wait('em-alta', tr)} more="/explorar/em-alta" />,
-    cinemas: !offline && <Row priority={P('cinemas')} title="Em cartaz nos cinemas" items={rows.cinemas} type="movie" loading={wait('cinemas', cn)} more="/explorar/cinemas" />,
-    'lancamentos-filmes': !offline && <Row priority={P('lancamentos-filmes')} title="Filmes em lançamento" items={rows['lancamentos-filmes']} type="movie" loading={wait('lancamentos-filmes', lf)} more="/explorar/lancamentos-filmes" />,
-    'lancamentos-series': !offline && <Row priority={P('lancamentos-series')} title="Séries com episódios novos" items={rows['lancamentos-series']} type="tv" loading={wait('lancamentos-series', ls)} more="/explorar/lancamentos-series" />,
-    filmes: !offline && <Row priority={P('filmes')} title="Filmes populares" items={rows.filmes} type="movie" loading={wait('filmes', pm)} more="/explorar/filmes" />,
-    series: !offline && <Row priority={P('series')} title="Séries populares" items={rows.series} type="tv" loading={wait('series', pt)} more="/explorar/series" />,
-    animes: !offline && <Row priority={P('animes')} title="Animes populares" items={rows.animes} type="tv" loading={wait('animes', pa)} more="/explorar/animes" />,
+    'em-alta': !offline && <Row priority={P('em-alta')} title="Em alta na semana" items={rows['em-alta']} dislike={nc} hint={H('em-alta')} loading={wait('em-alta', tr)} more="/explorar/em-alta" />,
+    cinemas: !offline && <Row priority={P('cinemas')} title="Em cartaz nos cinemas" items={rows.cinemas} dislike={nc} hint={H('cinemas')} type="movie" loading={wait('cinemas', cn)} more="/explorar/cinemas" />,
+    'lancamentos-filmes': !offline && <Row priority={P('lancamentos-filmes')} title="Filmes em lançamento" items={rows['lancamentos-filmes']} dislike={nc} hint={H('lancamentos-filmes')} type="movie" loading={wait('lancamentos-filmes', lf)} more="/explorar/lancamentos-filmes" />,
+    'lancamentos-series': !offline && <Row priority={P('lancamentos-series')} title="Séries com episódios novos" items={rows['lancamentos-series']} dislike={nc} hint={H('lancamentos-series')} type="tv" loading={wait('lancamentos-series', ls)} more="/explorar/lancamentos-series" />,
+    filmes: !offline && <Row priority={P('filmes')} title="Filmes populares" items={rows.filmes} dislike={nc} hint={H('filmes')} type="movie" loading={wait('filmes', pm)} more="/explorar/filmes" />,
+    series: !offline && <Row priority={P('series')} title="Séries populares" items={rows.series} dislike={nc} hint={H('series')} type="tv" loading={wait('series', pt)} more="/explorar/series" />,
+    animes: !offline && <Row priority={P('animes')} title="Animes populares" items={rows.animes} dislike={nc} hint={H('animes')} type="tv" loading={wait('animes', pa)} more="/explorar/animes" />,
     'fav-atores': !offline && <FavActorsRow />,
     'fav-vozes': !offline && <FavVoicesRow />,
   }
-  const section = (id) => (id.startsWith('cat:') ? !offline && catByKey(id.slice(4)) && <CategoryRow c={catByKey(id.slice(4))} /> : SECTIONS[id])
+  const section = (id) => (id.startsWith('cat:') ? !offline && catByKey(id.slice(4)) && <CategoryRow c={catByKey(id.slice(4))} hint={H(id)} /> : SECTIONS[id])
 
   return (
     <div className={`page home${cascade ? ' cascade' : ''}`}>
@@ -201,7 +207,7 @@ export default function Home() {
       {!guest && <StartCard n={nTitles} />}
       {!guest && <RetroCard titles={titles} episodes={episodes} />}
       {!guest && <SatisfactionCard />}
-      <EventBlock items={fresh(cn.data?.results, 'movie')} loading={cn.loading} offline={offline} />
+      <EventBlock items={fresh(cn.data?.results, 'movie')} loading={cn.loading} offline={offline} dislike={nc} />
       {visible.map((id) => (LISTS_ON_HOME.includes(id)
         ? <Near key={id} on={near.has(id)} onNear={() => reach(id)}>{section(id)}</Near>
         : <Fragment key={id}>{section(id)}</Fragment>))}
@@ -256,7 +262,7 @@ function RetroCard({ titles, episodes }) {
 }
 
 /** Campanha (ex.: Semana do Cinema): cartão nos 7 dias antes; durante, uma fileira própria. Tudo com "×". */
-function EventBlock({ items, loading, offline }) {
+function EventBlock({ items, loading, offline, dislike }) {
   const cur = useEvent()
   const [, tick] = useState(0)
   if (!cur) return null
@@ -273,7 +279,9 @@ function EventBlock({ items, loading, offline }) {
         </div>
         <p className="muted sm evsub">{[ev.price && `Ingressos ${ev.price}`, until, ev.note].filter(Boolean).join(' · ')}</p>
         <div className="hscroll">
-          {loading ? Array.from({ length: 4 }, (_, i) => <div key={i} className="card skel" />) : items.map((it) => <Card key={it.id} it={it} type="movie" />)}
+          {loading ? Array.from({ length: 4 }, (_, i) => <div key={i} className="card skel" />) : items.map((it) => (dislike
+            ? <Dislikeable key={it.id} it={it} type="movie"><Card it={it} type="movie" /></Dislikeable>
+            : <Card key={it.id} it={it} type="movie" />))}
         </div>
       </section>
     )

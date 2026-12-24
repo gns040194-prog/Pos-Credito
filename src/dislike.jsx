@@ -1,4 +1,5 @@
-// "Não curto": títulos que a pessoa não quer ver nas recomendações (só nelas; busca e "Em alta" continuam mostrando).
+// "Não curto": títulos que a pessoa não quer ver. Saem do Início todo (toda fileira que o app monta ganha o ✕),
+// das sugestões e do match; a busca e o "Ver tudo" das fileiras continuam mostrando.
 // Fica nas configurações da conta (sincroniza entre aparelhos, sem tabela nova) e é privado.
 import { useEffect, useState } from 'react'
 import { getSetting, setSetting } from './store'
@@ -86,8 +87,8 @@ export function DislikeHint() {
   return (
     <p className="dishint muted xs">
       {hasMouse()
-        ? <span>Dica: passe o mouse numa capa e clique no ✕ (ou use o botão direito) para dizer <b>Não curto</b> e ela some das recomendações.</span>
-        : <span>Dica: toque no ✕ no canto de baixo de uma capa para dizer <b>Não curto</b> e ela some das recomendações.</span>}
+        ? <span>Dica: passe o mouse numa capa e clique no ✕ (ou use o botão direito) para dizer <b>Não curto</b> e ela some do seu Início.</span>
+        : <span>Dica: toque no ✕ no canto de baixo de uma capa para dizer <b>Não curto</b> e ela some do seu Início.</span>}
       <button className="link" aria-label="Fechar dica" onClick={() => { setSetting('dicaNaoCurto', true); setSeen(true) }}>×</button>
     </p>
   )

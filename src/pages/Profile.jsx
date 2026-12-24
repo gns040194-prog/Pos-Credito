@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import PushToggle from '../components/PushToggle'
 import { useStore, setNickname } from '../store'
 import { Row, Group } from '../components/Settings'
+import { CONTACT_EMAIL } from '../config'
 import { StatsPanel } from './Stats'
 import CityPicker from '../components/CityPicker'
 import { getCity } from '../cinemas'
@@ -56,6 +57,13 @@ export default function Profile({ user }) {
         <span className="muted xs">{user.email}</span>
         <span className="muted xs">Seu apelido aparece para quem assiste junto com você</span>
       </div>
+
+      {/* Logo de cara: rever o tutorial e falar com a gente (antes ficavam escondidos no Sobre) */}
+      <Group>
+        <Row icon="🎓" title="Ver tutorial de novo" sub="E deixar o app com a sua cara" onClick={() => window.dispatchEvent(new Event('poscredito:tutorial'))} />
+        <Row icon="💡" title="Sugestões e problemas" sub="Mande ideias, avise de erros, acompanhe o andamento" onClick={() => nav('/sugestoes')} chevron />
+        {CONTACT_EMAIL && <Row icon="💬" title="Fale conosco" sub="Dúvidas, ideias ou problemas" onClick={() => (location.href = `mailto:${CONTACT_EMAIL}?subject=Pós-Crédito`)} />}
+      </Group>
 
       <h2 className="ptitle">Seus números</h2>
       <StatsPanel />
