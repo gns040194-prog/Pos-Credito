@@ -74,9 +74,9 @@ test('o aviso mostra quantos faltam e some ao chegar em 3 títulos', async ({ pa
   await expect(page.locator('.startcard')).toBeHidden()
 })
 
-test('rever o tutorial pelo "Sobre" não entra no contador', async ({ page }) => {
+test('rever o tutorial pelo Perfil não entra no contador', async ({ page }) => {
   const { calls } = await mockApp(page, { tmdb, rows: [title('movie', 10, 'Um', 'assistido')] })
-  await login(page, '/sobre')
+  await login(page, '/perfil')
   await page.getByText('Ver tutorial de novo').click()
   const ob = page.getByRole('dialog', { name: 'Tutorial' })
   await expect(ob.getByRole('heading', { name: 'Bem-vindo! Já viu algum destes?' })).toBeVisible()

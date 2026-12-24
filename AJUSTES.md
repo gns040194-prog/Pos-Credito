@@ -107,6 +107,11 @@
 - [x] Some de: Sugeridos, Porque você assistiu, Explorar → Sugeridos, Bem avaliados pela bolha e Escolher juntos (do baralho de todos). Busca, Em alta e Em cartaz continuam mostrando.
 - [x] Aprende: 2+ "Não curto"/notas 1–2★ no mesmo gênero fazem esse gênero aparecer menos.
 - [x] Perfil → "🙅 Não curto (N)" para mostrar de novo. Privado; guardado nas configurações (sem SQL).
+- [x] **Em toda fileira do Início (24/12/2026, pedido do Gui, exceção ao congelamento):** o ✕ do canto de baixo da capa vale em toda fileira que o app monta (Em alta, Em cartaz, lançamentos, populares, categorias, atores e vozes favoritas e a fileira da Semana do Cinema), não só em Sugeridos e na bolha. O título marcado sai do Início todo e conta como Não curto para as sugestões, a bolha e o match. Só com conta (sem conta o ✕ não aparece). A dica do ✕ aparece uma vez só, na primeira dessas fileiras. Quero assistir, Continuar e as séries da pessoa ficam sem ✕ (são escolhas dela); Indicados continua com o × próprio. Busca e "Ver tudo" continuam mostrando tudo. Testes em `tests/e2e/nao-curto-fileiras.spec.js`.
+
+## Perfil: atalhos de ajuda no topo (24/12/2026)
+- [x] "Ver tutorial de novo", "Sugestões e problemas" e "Fale conosco" saíram do Sobre e ficam logo abaixo do nome no Perfil, para mandar sugestão sem procurar. Teste em `tests/e2e/nao-curto-fileiras.spec.js`.
+- [ ] Depois de juntar o PR do Pix (#37): trocar o texto da linha "Sobre" do Perfil para "Privacidade, termos e versão" (hoje diz "Tutorial, privacidade e termos"; ficou para depois para não dar conflito com aquele PR).
 
 ## Retrospectiva: a voz do ano (30/11/2026)
 - [x] Cartão "A voz do seu ano" (depois do "Rosto do seu ano"): dublador(a) que mais apareceu entre os 8 personagens principais dos títulos vistos no ano (Dublagem Wiki), mínimo 2 títulos, até 3 personagens, "(se você assistiu dublado 😄)". Entra no resumo final e na imagem de compartilhar.

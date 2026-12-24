@@ -112,7 +112,7 @@ export function Card({ it, type, badge, progress, note, row = false, eager = fal
 export const SkelCard = () => <div className="card skel" aria-hidden="true"><div className="skelimg" /><div className="cardtitle"><span className="skelbar">&nbsp;</span><br />&nbsp;</div><div className="cardsub"><span className="skelbar short">&nbsp;</span></div></div>
 
 /** priority: quantas capas do começo carregam primeiro (só na primeira fileira da tela) */
-export function Row({ title, items, type, loading, more, moreLabel = 'Ver tudo', note, quick = true, dislike = false, priority = 0 }) {
+export function Row({ title, items, type, loading, more, moreLabel = 'Ver tudo', note, quick = true, dislike = false, hint = true, priority = 0 }) {
   if (!loading && !items?.length) return null
   return (
     <section className="row">
@@ -120,7 +120,7 @@ export function Row({ title, items, type, loading, more, moreLabel = 'Ver tudo',
         <h2>{title}</h2>
         {more && <Link to={more} className="seeall" aria-label={`${moreLabel} de ${title}`}>{moreLabel}</Link>}
       </div>
-      {dislike && <DislikeHint />}
+      {dislike && hint && <DislikeHint />}
       {priority > 0 && quick && <CheckHint />}
       <div className="hscroll">
         {loading && Array.from({ length: 6 }).map((_, i) => <SkelCard key={i} />)}
