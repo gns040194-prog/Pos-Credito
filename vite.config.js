@@ -24,10 +24,12 @@ export default defineConfig({
         display: 'standalone',
         start_url: './',
         scope: './',
+        // Ícones do app instalado: ao trocar o desenho, troque também o nome do arquivo (-v2, -v3...).
+        // O Chrome do Android só oferece o ícone novo a quem já instalou quando o endereço do ícone muda.
         icons: [
-          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icon-192-v2.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512-v2.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icon-maskable-512-v2.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
