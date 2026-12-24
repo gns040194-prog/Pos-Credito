@@ -33,12 +33,26 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - run: sudo systemctl start postgresql.service
       - run: sudo -u postgres createuser -s runner
       - run: bash tests/sql/rodar.sh
         env:
           PGUSER: runner
           PGDATABASE: postgres
+
+  # Coletor das redes da Meta (coletor/meta.mjs) com respostas simuladas. Não chama a Meta.
+  coletor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/coletor/meta.test.mjs
 
   # M5: os caminhos principais no motor do Safari (WebKit), com a tela do iPhone 13.
   # Não é um iPhone de verdade; pega diferenças do Safari (layout, CSS, toque) antes de publicar.
