@@ -1,10 +1,12 @@
 // Apoiar o desenvolvedor (src/config.js → SUPPORT): um lugar só, a última linha do Perfil, para quem tem conta.
 // Nada no Início. Some no app instalado pela Play Store e para o visitante. Pix com valor livre (sem valor no código).
+// Interruptor 'pix' (tabela app_flags, ligado no painel): desligado ou sem resposta do banco = Pix escondido.
 import { test, expect } from '@playwright/test'
 import { mockApp, login } from './helpers'
 
 const CHAVE = '254e7fa9-5196-43ce-a806-1da73e216378'
 const TEXTO = 'O Pós-Crédito é gratuito, sem anúncios e sem assinatura. Se ele te ajuda a organizar seus filmes e séries, você pode apoiar voluntariamente os custos de operação. Doar é opcional e não libera nenhuma função: todo mundo usa tudo, do mesmo jeito.'
+const PIX_LIGADO = { app_flags: [{ key: 'pix', ligado: true }] }
 const linha = (page) => page.getByRole('button', { name: /Apoiar o desenvolvedor/ })
 const comoAppDaPlay = (ctx) => ctx.addInitScript(() => {
   Object.defineProperty(Document.prototype, 'referrer', { get: () => 'android-app://br.com.sublu.poscredito/', configurable: true })
@@ -29,7 +31,7 @@ function crc16(s) {
 }
 
 test('com conta: a linha fica só no Perfil, depois do Sobre, e não aparece no Início nem no Sobre', async ({ page }) => {
-  const { errors } = await mockApp(page)
+  const { errors } = await mockApp(page, { db: PIX_LIGADO })
   await login(page)
   await expect(page.locator('.bottomnav')).toBeVisible()
   await expect(page.getByText(/Apoiar o desenvolvedor|Pix/)).toHaveCount(0)
@@ -45,7 +47,7 @@ test('com conta: a linha fica só no Perfil, depois do Sobre, e não aparece no 
 })
 
 test('a telinha: texto, QR sem valor, copiar chave e código, recebedor e assinatura por Sublu', async ({ page }) => {
-  const { errors } = await mockApp(page)
+  const { errors } = await mockApp(page, { db: PIX_LIGADO })
   await gravaCopia(page)
   await login(page, '/perfil')
   await linha(page).click()
@@ -79,7 +81,7 @@ test('a telinha: texto, QR sem valor, copiar chave e código, recebedor e assina
 })
 
 test('visitante: o Perfil continua só com o convite, sem linha de apoio, e /apoie pede conta', async ({ page }) => {
-  const { errors } = await mockApp(page)
+  const { errors } = await mockApp(page, { db: PIX_LIGADO })
   await page.goto('/#/perfil')
   await expect(page.getByRole('button', { name: 'Criar conta grátis' })).toBeVisible()
   await expect(page.getByText(/Apoiar o desenvolvedor|Pix/)).toHaveCount(0)
@@ -90,7 +92,7 @@ test('visitante: o Perfil continua só com o convite, sem linha de apoio, e /apo
 })
 
 test('no app instalado pela Play Store: nenhuma linha de apoio e /apoie volta ao Início', async ({ page }) => {
-  const { errors } = await mockApp(page)
+  const { errors } = await mockApp(page, { db: PIX_LIGADO })
   await comoAppDaPlay(page.context())
   await login(page, '/perfil')
   await expect(page.getByRole('button', { name: /Minha conta/ })).toBeVisible()
@@ -98,6 +100,39 @@ test('no app instalado pela Play Store: nenhuma linha de apoio e /apoie volta ao
   await page.goto('/#/apoie')
   await expect(page).toHaveURL(/#\/$/)
   await expect(page.locator('.qr')).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
+test('interruptor desligado no painel: sem linha no Perfil e /apoie volta ao Início', async ({ page }) => {
+  const { errors } = await mockApp(page, { db: { app_flags: [{ key: 'pix', ligado: false }] } })
+  await login(page, '/perfil')
+  await expect(page.getByRole('button', { name: /Minha conta/ })).toBeVisible()
+  await page.waitForTimeout(500) // dá tempo de o interruptor chegar do banco
+  await expect(linha(page)).toHaveCount(0)
+  await page.goto('/#/apoie')
+  await expect(page).toHaveURL(/#\/$/)
+  await expect(page.locator('.qr')).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
+test('sem o interruptor no banco (tabela ainda não criada ou erro): o Pix fica escondido', async ({ page }) => {
+  const { errors } = await mockApp(page)
+  await page.context().route('https://fake.supabase.co/rest/v1/app_flags**', (r) => r.fulfill({ status: 404, json: { code: 'PGRST205', message: 'tabela não encontrada' } }))
+  await login(page, '/perfil')
+  await expect(page.getByRole('button', { name: /Minha conta/ })).toBeVisible()
+  await page.waitForTimeout(500) // dá tempo de o interruptor chegar do banco
+  await expect(linha(page)).toHaveCount(0)
+  await page.goto('/#/apoie')
+  await expect(page).toHaveURL(/#\/$/)
+  expect(errors).toEqual([])
+})
+
+test('sem nenhuma linha no banco (padrão): o Pix fica escondido', async ({ page }) => {
+  const { errors } = await mockApp(page)
+  await login(page, '/perfil')
+  await expect(page.getByRole('button', { name: /Minha conta/ })).toBeVisible()
+  await page.waitForTimeout(500) // dá tempo de o interruptor chegar do banco
+  await expect(linha(page)).toHaveCount(0)
   expect(errors).toEqual([])
 })
 

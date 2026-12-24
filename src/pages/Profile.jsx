@@ -10,11 +10,13 @@ import { getCity } from '../cinemas'
 import { spoilerProtection, setSpoilerProtection } from '../prefs'
 import { Avatar, Icon, BACK } from '../components/ui'
 import { supportVisible } from '../config'
+import { useFlag } from '../flags'
 
 const PEN = 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'
 
 export default function Profile({ user }) {
   const nope = useDislikes()
+  const pix = useFlag('pix') // apoio por Pix: interruptor do painel (desligado se não der para ler)
   const nav = useNavigate()
   const myName = useStore((s) => s.names[user.id]) || user.email.split('@')[0]
   const [editing, setEditing] = useState(false)
@@ -75,7 +77,7 @@ export default function Profile({ user }) {
       <Group>
         <Row icon="👤" title="Minha conta" sub="Dados, backup, sair e excluir conta" onClick={() => nav('/conta')} chevron />
         <Row icon="ℹ️" title="Sobre" sub="Tutorial, privacidade e termos" onClick={() => nav('/sobre')} chevron />
-        {supportVisible() && <Row icon="🤝" title="Apoiar o desenvolvedor" sub="Opcional, por Pix. Não libera nada." onClick={() => nav('/apoie')} chevron />}
+        {supportVisible() && pix && <Row icon="🤝" title="Apoiar o desenvolvedor" sub="Opcional, por Pix. Não libera nada." onClick={() => nav('/apoie')} chevron />}
       </Group>
 
       </div>
