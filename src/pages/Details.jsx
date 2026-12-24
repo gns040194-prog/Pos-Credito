@@ -164,6 +164,7 @@ export default function Details() {
         {d && (
           <div className="dpills">
             {type === 'movie' && scene.loaded && scene.state === 'tem' && <SceneChip scene={scene} type={type} />}
+            {type === 'movie' && scene.loaded && scene.note && <span className="scenenote">{scene.note}</span>}
             {type === 'tv' && d.status && <span className={`tvstatus s-${d.status.replace(/\s/g, '')}`}>{STATUS_PT[d.status] || d.status}</span>}
           </div>
         )}
@@ -217,7 +218,7 @@ export default function Details() {
       {trailer && (
         <a className="btn wide trailer" href={trailer} target="_blank" rel="noreferrer">▶ Ver trailer</a>
       )}
-      {type === 'movie' && d && !guest && scene.loaded && scene.mine === null && !sceneAsked && (sceneOpen || (type === 'movie' && row?.status === 'assistido' && maybeInTheaters(d))) && (
+      {type === 'movie' && d && !guest && scene.loaded && !scene.fixed && scene.mine === null && !sceneAsked && (sceneOpen || (type === 'movie' && row?.status === 'assistido' && maybeInTheaters(d))) && (
         <section className="box sceneask">
           <p className="sm"><b>🎬 {type === 'tv' ? 'Esta série costuma ter cena pós-créditos?' : 'Quantas cenas pós-créditos tinha?'}</b> <span className="muted">Ajuda quem ainda vai ver (sem spoiler).</span></p>
           <div className="btnrow">
@@ -226,7 +227,7 @@ export default function Details() {
           </div>
         </section>
       )}
-      {type === 'movie' && d && <Theaters d={d} scene={scene.state === 'tem' ? sceneText(scene.count).replace('Tem', 'tem') : null} />}
+      {type === 'movie' && d && <Theaters d={d} scene={scene.state === 'tem' ? sceneText(scene.count).replace('Tem', 'tem') + (scene.note ? `, ${scene.note.replace('A 2ª', 'a 2ª')}` : '') : null} />}
       {/* M3: "Onde assistir" vem logo depois dos botões, para filme e para série */}
       {provBox}
 

@@ -80,11 +80,22 @@ export default function Match() {
   const [popup, setPopup] = useState(null) // card do match recém-feito
   const seenMatches = useRef(null)
   const contributed = useRef(false)
+  // Meus votos dados nesta tela. A atualização de 4 em 4 s às vezes volta com a lista de votos de antes do meu
+  // último voto chegar ao servidor; sem isso, a carta já respondida voltava para o topo do baralho.
+  const sent = useRef(new Map())
+  const withMine = useCallback((data) => {
+    const have = new Set(data.votes.filter((v) => v.user_id === me).map(keyOf))
+    const extra = [...sent.current].filter(([k]) => !have.has(k)).map(([k, v]) => {
+      const [media_type, id] = k.split(':')
+      return { user_id: me, media_type, tmdb_id: Number(id), vote: v }
+    })
+    return extra.length ? { ...data, votes: [...data.votes, ...extra] } : data
+  }, [me])
 
   const refresh = useCallback(async () => {
     const data = await loadSession(sid)
     if (!data) return setErr('Essa escolha não existe mais.')
-    setSt(data)
+    setSt(withMine(data))
     const matched = data.cards.filter((c) => c.matched_at).map(keyOf)
     if (seenMatches.current) {
       const novo = data.cards.find((c) => c.matched_at && !seenMatches.current.has(keyOf(c)))
@@ -92,7 +103,7 @@ export default function Match() {
     }
     seenMatches.current = new Set(matched)
     return data
-  }, [sid])
+  }, [sid, withMine])
 
   // entrar (pelo link), colocar minhas cartas e acompanhar a cada 4 s
   useEffect(() => {
@@ -102,7 +113,7 @@ export default function Match() {
         let data = await loadSession(sid).catch(() => null)
         if (!data || !data.members.some((m) => m.user_id === me)) { await joinMatch(sid); data = await loadSession(sid) }
         if (!live) return
-        setSt(data)
+        setSt(withMine(data))
         seenMatches.current = new Set(data.cards.filter((c) => c.matched_at).map(keyOf))
         if (!contributed.current && data.session.status === 'aberta') {
           contributed.current = true
@@ -123,7 +134,7 @@ export default function Match() {
     const nope = dislikedSet()
     const auto = st.cards.filter((c) => !mine.has(keyOf(c)) && (SEEN.includes(titles[keyOf(c)]?.status) || nope.has(keyOf(c))))
       .map((c) => ({ c, v: nope.has(keyOf(c)) && !SEEN.includes(titles[keyOf(c)]?.status) ? NOPE : 2 }))
-    auto.forEach(({ c, v }) => vote(sid, c, v).catch(() => {}))
+    auto.forEach(({ c, v }) => { sent.current.set(keyOf(c), v); vote(sid, c, v).catch(() => sent.current.delete(keyOf(c))) })
     if (auto.length) setSt((s) => ({ ...s, votes: [...s.votes, ...auto.map(({ c, v }) => ({ user_id: me, media_type: c.media_type, tmdb_id: c.tmdb_id, vote: v }))] }))
   }, [st?.cards.length]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -133,19 +144,25 @@ export default function Match() {
   const { session, members, cards, votes } = st
   const myVotes = new Map(votes.filter((v) => v.user_id === me).map((v) => [keyOf(v), v.vote]))
   const vetoed = new Set(votes.filter((v) => v.vote === NOPE).map(keyOf))
-  const deck = cards.filter((c) => !myVotes.has(keyOf(c)) && !vetoed.has(keyOf(c)))
+  // fora do baralho: o que eu já respondi, o que alguém não curte e o que já está como visto na minha lista
+  const deck = cards.filter((c) => !myVotes.has(keyOf(c)) && !vetoed.has(keyOf(c)) && !SEEN.includes(titles[keyOf(c)]?.status))
   const matches = cards.filter((c) => c.matched_at)
   const others = members.filter((m) => m.user_id !== me)
   const kindLabel = KINDS.find((k) => k[0] === session.kind)?.[1]
   const filters = [catByKey(session.genre_name)?.name || (session.kind !== 'tudo' ? kindLabel : null), session.provider_name].filter(Boolean).join(' · ')
 
   async function onVote(card, v) {
+    sent.current.set(keyOf(card), v)
     setSt((s) => ({ ...s, votes: [...s.votes, { user_id: me, media_type: card.media_type, tmdb_id: card.tmdb_id, vote: v }] }))
     if (v === 2) markSeen(card)
     try {
       const r = await vote(sid, card, v)
       if (r?.matched) { setPopup(card); seenMatches.current?.add(keyOf(card)); refresh().catch(() => {}) }
-    } catch { toast('Sem internet: esse voto não foi salvo.') }
+    } catch {
+      // não foi salvo: a carta volta para a pessoa responder de novo
+      sent.current.delete(keyOf(card))
+      toast('Sem internet: esse voto não foi salvo.')
+    }
   }
   async function pick(card) {
     setBusy(true)

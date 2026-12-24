@@ -1,0 +1,13 @@
+create table if not exists public.app_flags (key text primary key, ligado boolean not null default false, updated_at timestamptz not null default now());
+alter table public.app_flags enable row level security;
+drop policy if exists "leitura" on public.app_flags;
+create policy "leitura" on public.app_flags for select to authenticated using (true);
+revoke all on public.app_flags from anon, authenticated;
+grant select on public.app_flags to authenticated;
+insert into public.app_flags (key, ligado) values ('pix', false) on conflict (key) do nothing;
+create or replace function public.admin_flags() returns json language plpgsql stable security definer set search_path = public as $$ begin if not is_admin() then raise exception 'sem acesso'; end if; return (select coalesce(json_object_agg(key, json_build_object('ligado', ligado, 'em', updated_at)), '{}'::json) from app_flags); end $$;
+create or replace function public.admin_set_flag(p_key text, p_ligado boolean) returns void language plpgsql security definer set search_path = public as $$ begin if not is_admin() then raise exception 'sem acesso'; end if; if p_key not in ('pix') then raise exception 'interruptor desconhecido'; end if; insert into app_flags (key, ligado, updated_at) values (p_key, p_ligado, now()) on conflict (key) do update set ligado = excluded.ligado, updated_at = now(); end $$;
+revoke execute on function public.admin_flags() from public, anon;
+revoke execute on function public.admin_set_flag(text, boolean) from public, anon;
+grant execute on function public.admin_flags() to authenticated;
+grant execute on function public.admin_set_flag(text, boolean) to authenticated;

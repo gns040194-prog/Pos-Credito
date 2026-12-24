@@ -4,16 +4,20 @@ import { useNavigate } from 'react-router-dom'
 import PushToggle from '../components/PushToggle'
 import { useStore, setNickname } from '../store'
 import { Row, Group } from '../components/Settings'
+import { CONTACT_EMAIL } from '../config'
 import { StatsPanel } from './Stats'
 import CityPicker from '../components/CityPicker'
 import { getCity } from '../cinemas'
 import { spoilerProtection, setSpoilerProtection } from '../prefs'
 import { Avatar, Icon, BACK } from '../components/ui'
+import { supportVisible } from '../config'
+import { useFlag } from '../flags'
 
 const PEN = 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'
 
 export default function Profile({ user }) {
   const nope = useDislikes()
+  const pix = useFlag('pix') // apoio por Pix: interruptor do painel (desligado se não der para ler)
   const nav = useNavigate()
   const myName = useStore((s) => s.names[user.id]) || user.email.split('@')[0]
   const [editing, setEditing] = useState(false)
@@ -54,6 +58,13 @@ export default function Profile({ user }) {
         <span className="muted xs">Seu apelido aparece para quem assiste junto com você</span>
       </div>
 
+      {/* Logo de cara: rever o tutorial e falar com a gente (antes ficavam escondidos no Sobre) */}
+      <Group>
+        <Row icon="🎓" title="Ver tutorial de novo" sub="E deixar o app com a sua cara" onClick={() => window.dispatchEvent(new Event('poscredito:tutorial'))} />
+        <Row icon="💡" title="Sugestões e problemas" sub="Mande ideias, avise de erros, acompanhe o andamento" onClick={() => nav('/sugestoes')} chevron />
+        {CONTACT_EMAIL && <Row icon="💬" title="Fale conosco" sub="Dúvidas, ideias ou problemas" onClick={() => (location.href = `mailto:${CONTACT_EMAIL}?subject=Pós-Crédito`)} />}
+      </Group>
+
       <h2 className="ptitle">Seus números</h2>
       <StatsPanel />
 
@@ -74,6 +85,7 @@ export default function Profile({ user }) {
       <Group>
         <Row icon="👤" title="Minha conta" sub="Dados, backup, sair e excluir conta" onClick={() => nav('/conta')} chevron />
         <Row icon="ℹ️" title="Sobre" sub="Tutorial, privacidade e termos" onClick={() => nav('/sobre')} chevron />
+        {supportVisible() && pix && <Row icon="🤝" title="Apoiar o desenvolvedor" sub="Opcional, por Pix. Não libera nada." onClick={() => nav('/apoie')} chevron />}
       </Group>
 
       </div>

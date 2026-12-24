@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 // Telas usadas com menos frequência carregam só quando abertas (o app abre mais rápido)
 import { HashRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
-import { supabase } from './supabase'
+import { supabase, AUTH_LINK } from './supabase'
 import { isConfigured, VISITOR_MODE } from './config'
 import { loadUser, clearUser, updateTitle, myId } from './store'
 import { setGuestFlag, countVisit, takePending, countVisitorSignup, GO_AUTH, justSavedKey } from './guest'
+import { captureRede, countLinkSignup } from './origem'
 import AccountSheet, { GuestWall } from './components/AccountSheet'
 import { BottomNav, SyncBadge, Spinner } from './components/ui'
 import Auth from './pages/Auth'
@@ -52,6 +53,8 @@ const INV = 'poscredito:convite'
 const DIVULGA = /^#\/(divulga)\/((?:filme|serie)\/\d+)/i
 const m = location.hash.match(/#\/(convite|indicacao|juntos)\/([0-9a-f-]{36})/i) || location.hash.match(DIVULGA)
 if (m) try { localStorage.setItem(INV, `${m[1]}/${m[2]}`) } catch { /* ignora */ }
+// Link de divulgação por rede (?de=instagram): guarda a rede para contar se a pessoa criar conta
+captureRede()
 
 function PendingInvite() {
   const nav = useNavigate()
@@ -150,6 +153,8 @@ function Pages({ user, guest }) {
         <Route path="/termos" element={<Legal doc="termos" />} />
         <Route path="/t/tv/:id/temporada/:n" element={<Season />} />
         <Route path="/entrar" element={<Navigate to="/" replace />} />
+        {/* endereço desconhecido volta para o Início (nunca uma tela vazia) */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes></Suspense></ErrorBoundary>
     </>
   )
@@ -157,10 +162,17 @@ function Pages({ user, guest }) {
 
 export default function App() {
   const [session, setSession] = useState(undefined)
-  const [recovery, setRecovery] = useState(false)
+  const [recovery, setRecovery] = useState(() => !!AUTH_LINK?.recovery)
+  // link do e-mail que já foi usado ou venceu: avisa na tela de entrada
+  const [linkError, setLinkError] = useState(() => AUTH_LINK?.error || null)
 
   useEffect(() => {
     if (!supabase) return
+    // Link de recuperação de senha (funciona em qualquer navegador): entra e abre a tela de nova senha
+    if (AUTH_LINK?.recovery && !AUTH_LINK.used) {
+      AUTH_LINK.used = true
+      supabase.auth.setSession(AUTH_LINK.recovery).then(({ error }) => { if (error) { setRecovery(false); setLinkError('expirado') } })
+    }
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
     const { data } = supabase.auth.onAuthStateChange((ev, s) => {
       if (ev === 'PASSWORD_RECOVERY') setRecovery(true)
@@ -178,7 +190,7 @@ export default function App() {
   // Modo visitante: olhar o app sem conta (some ao entrar; volta pelo "Continuar sem conta")
   const [visiting, setVisiting] = useState(startsVisiting)
   const [fromGuest, setFromGuest] = useState(false)
-  const guest = VISITOR_MODE && session === null && visiting && !recovery
+  const guest = VISITOR_MODE && session === null && visiting && !recovery && !linkError
   setGuestFlag(guest)
   useEffect(() => { if (guest) countVisit() }, [guest])
   // entrou na conta: ao sair dela depois, volta para a tela de entrada (não para o modo visitante)
@@ -205,7 +217,7 @@ export default function App() {
     return () => window.removeEventListener('poscredito:tutorial', open)
   }, [])
   useEffect(() => {
-    if (uid) { loadUser(session.user); pingToday().catch(() => {}) }
+    if (uid) { loadUser(session.user); pingToday().catch(() => {}); countLinkSignup() }
     else clearUser()
   }, [uid]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -234,8 +246,8 @@ export default function App() {
         <BottomNav />
       </HashRouter>
     )
-    const backToGuest = VISITOR_MODE && !recovery && !invite ? () => { if (LOGIN_HASH.test(location.hash)) location.hash = '#/'; setAuthMode(null); setVisiting(true) } : null
-    return <Auth recovery={recovery} start={authMode} key={authMode || 'entrar'}
+    const backToGuest = VISITOR_MODE && !recovery && !invite ? () => { if (LOGIN_HASH.test(location.hash)) location.hash = '#/'; setAuthMode(null); setLinkError(null); setVisiting(true) } : null
+    return <Auth recovery={recovery} start={authMode} key={authMode || 'entrar'} linkError={!recovery && !!linkError}
       onBack={invite ? () => setAuthMode(null) : fromGuest ? backToGuest : null} backLabel={invite ? '← Voltar ao convite' : '← Continuar sem conta'}
       onVisit={!fromGuest ? backToGuest : null} />
   }

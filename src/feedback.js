@@ -28,13 +28,19 @@ export async function myFeedback() {
   return data
 }
 
-// Pesquisa de satisfação: depois de ~2 semanas de conta, no máximo a cada 3 meses (responder ou fechar conta como "perguntado")
+// Pesquisa de satisfação: depois de 30 dias de conta (antes a pessoa mal usou o app), no máximo a cada 3 meses (responder ou fechar conta como "perguntado")
 export function shouldAskSatisfaction() {
-  if (accountDays() < 14) return false
+  if (accountDays() < 30) return false
   const last = getSetting('pesquisaEm') || 0
   return Date.now() - last > 90 * 864e5
 }
 export const markAsked = () => setSetting('pesquisaEm', Date.now())
+// Nota 9 ou 10: o que a pessoa mais curte (vai no mesmo campo de comentário, sem mudar o banco)
+export const LIKES = ['Cenas pós-créditos', 'Dublagem', 'Onde assistir', 'Assistir junto', 'Estreias']
+
+/** Junta o que a pessoa tocou e a linha escrita num comentário só (ex.: "Mais curte: Dublagem, Estreias · amo os avisos") */
+export const likesComment = (likes, text) => [likes.length ? `Mais curte: ${likes.join(', ')}` : '', text.trim()].filter(Boolean).join(' · ')
+
 export async function sendSatisfaction(score, comment) {
   markAsked()
   const { error } = await supabase.from('satisfaction').insert({ score, comment: comment?.trim() || null })

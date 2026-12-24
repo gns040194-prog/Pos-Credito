@@ -4,6 +4,17 @@ import { supabase } from './supabase'
 import { tmdb } from './tmdb'
 
 const KW = new Set([179430, 179431]) // aftercreditsstinger, duringcreditsstinger
+
+/** Confirmado: vale mais que as etiquetas e os votos (sem spoiler: só quantas e a condição da sala). count 0 = nenhuma cena.
+ *  Vingadores: Doutor Destino: a Disney confirmou ao Omelete em 15/12/2026 duas cenas, a segunda só nas salas Infinity Vision.
+ *  Duna: Parte Três: nenhuma cena no meio nem depois dos créditos (conferido pelo dono do app em guias sem spoiler, 17/12/2026).
+ *  Zootopia 2: 1 cena pós-créditos (conferido pelo dono do app, 18/12/2026). */
+export const CONFIRMED = {
+  'movie:1003596': { count: 2, note: 'A 2ª só nas salas Infinity Vision' },
+  'movie:1170608': { count: 0 },
+  'movie:1084242': { count: 1 },
+}
+const fixedState = (f) => (f.count > 0 ? 'tem' : 'nao')
 const K = 'poscredito:cenas:v1'
 let cache = null
 const load = () => { if (!cache) try { cache = JSON.parse(localStorage.getItem(K) || '{}') } catch { cache = {} } return cache }
@@ -32,6 +43,7 @@ export function useScene(type, id, d) {
   const [votes, setVotes] = useState(null)
   const key = `${type}:${id}`
   const tmdbFlag = fromKeywords(d)
+  const fixed = CONFIRMED[key]
   useEffect(() => {
     if (!supabase || !id) return
     let live = true
@@ -39,8 +51,8 @@ export function useScene(type, id, d) {
     return () => (live = false)
   }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { // guarda para as capas
-    if (tmdbFlag == null) return
-    const c = load(); const s = sceneState(tmdbFlag, votes).state
+    if (tmdbFlag == null && !fixed) return
+    const c = load(); const s = fixed ? fixedState(fixed) : sceneState(tmdbFlag, votes).state
     c[key] = { tem: s === 'tem', at: Date.now() }; save()
   }, [key, tmdbFlag, votes]) // eslint-disable-line react-hooks/exhaustive-deps
   /** n = quantas cenas (0 = nenhuma) */
@@ -50,7 +62,10 @@ export function useScene(type, id, d) {
     const { data: u } = await supabase.auth.getUser()
     await supabase.from('scene_votes').upsert({ user_id: u.user.id, media_type: type, tmdb_id: Number(id), has_scene: has, scenes: has ? n : 0 })
   }
-  return { ...sceneState(tmdbFlag, votes), loaded: votes != null && tmdbFlag != null, mine: votes?.meu ?? null, vote }
+  const st = sceneState(tmdbFlag, votes)
+  return { ...st, ...(fixed && { state: fixedState(fixed), count: fixed.count, note: fixed.note, fixed: true,
+    confirm: fixed.count > 0 ? votes?.sim || 0 : votes?.nao || 0 }),
+    loaded: !!fixed || (votes != null && tmdbFlag != null), mine: votes?.meu ?? null, vote }
 }
 
 /** Capas em cartaz: só consulta as etiquetas do TMDB (leve, guardado por 7 dias) */
@@ -58,7 +73,7 @@ export function useSceneCard(id, enabled) {
   const key = `movie:${id}`
   const [, tick] = useState(0)
   const e = enabled ? load()[key] : null
-  const fresh = e && Date.now() - e.at < 7 * 864e5
+  const fresh = !!CONFIRMED[key] || (e && Date.now() - e.at < 7 * 864e5)
   useEffect(() => {
     if (!enabled || fresh) return
     let live = true
@@ -69,5 +84,5 @@ export function useSceneCard(id, enabled) {
     }, () => {})
     return () => (live = false)
   }, [enabled, key, fresh])
-  return enabled && !!load()[key]?.tem
+  return enabled && (CONFIRMED[key] ? CONFIRMED[key].count > 0 : !!load()[key]?.tem)
 }

@@ -74,9 +74,9 @@ test('o aviso mostra quantos faltam e some ao chegar em 3 títulos', async ({ pa
   await expect(page.locator('.startcard')).toBeHidden()
 })
 
-test('rever o tutorial pelo "Sobre" não entra no contador', async ({ page }) => {
+test('rever o tutorial pelo Perfil não entra no contador', async ({ page }) => {
   const { calls } = await mockApp(page, { tmdb, rows: [title('movie', 10, 'Um', 'assistido')] })
-  await login(page, '/sobre')
+  await login(page, '/perfil')
   await page.getByText('Ver tutorial de novo').click()
   const ob = page.getByRole('dialog', { name: 'Tutorial' })
   await expect(ob.getByRole('heading', { name: 'Bem-vindo! Já viu algum destes?' })).toBeVisible()
@@ -98,5 +98,25 @@ test('se o contador falhar no servidor, o tutorial segue normal e não vira avis
   await expect.poll(() => tries.length).toBeGreaterThan(0)
   await expect.poll(() => calls.upserts.map((x) => x.key)).toEqual(['movie:3'])
   expect(calls.rpc.filter((c) => c.name === 'report_error')).toHaveLength(0)
+  expect(errors).toEqual([])
+})
+
+test('sem marcar nada, o botão das capas diz "Marcar depois" e segue o tutorial sem guardar título', async ({ page }) => {
+  const { calls, errors } = await mockApp(page, { tmdb })
+  await newAccount(page)
+  const ob = page.getByRole('dialog', { name: 'Tutorial' })
+  await expect(ob.getByRole('heading', { name: 'Bem-vindo! Já viu algum destes?' })).toBeVisible()
+  await expect(ob.getByRole('button', { name: 'Continuar' })).toHaveCount(0)
+  await expect(ob.getByText('Dá para marcar pelo ✓ das capas no Início.')).toBeVisible()
+  // ao marcar um, o botão vira "Pronto"; ao desmarcar, volta o "Marcar depois"
+  await ob.getByRole('button', { name: 'Filme Um' }).click()
+  await expect(ob.getByRole('button', { name: 'Pronto (1 visto)' })).toBeVisible()
+  await expect(ob.getByRole('button', { name: 'Marcar depois' })).toHaveCount(0)
+  await ob.getByRole('button', { name: 'Filme Um' }).click()
+  await ob.getByRole('button', { name: 'Marcar depois' }).click()
+  await expect(ob.getByRole('heading', { name: 'Como quer ser chamado?' })).toBeVisible()
+  // nada foi guardado e o contador segue igual (quem tocou aqui = apelido menos marcou)
+  await expect.poll(() => steps(calls).map((a) => a.p_step)).toEqual(['capas', 'apelido'])
+  expect(calls.upserts).toEqual([])
   expect(errors).toEqual([])
 })

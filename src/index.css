@@ -277,6 +277,7 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .settings > li + li { border-top: 1px solid var(--line); }
 .srow { width: 100%; display: flex; align-items: center; gap: 12px; background: none; border: 0; padding: 14px; text-align: left; }
 .srow:disabled { opacity: .6; }
+.srow.static { cursor: default; } .srow.static .stitle { overflow-wrap: anywhere; }
 .srow .grow { gap: 1px; }
 .stitle { font-size: 15px; font-weight: 600; }
 .srow.danger .stitle { color: #ff8589; }
@@ -366,6 +367,9 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .obposter i { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; }
 .obposter i svg { background: var(--ok); color: #06140c; border-radius: 50%; padding: 6px; width: 40px; height: 40px; }
 .obsticky { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + var(--safe-b)); width: calc(100% - 40px); max-width: 520px; margin: 0; box-shadow: 0 8px 30px rgba(0,0,0,.6); }
+.oblater { box-shadow: none; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 28px; background: linear-gradient(to top, var(--bg) 65%, transparent); }
+.oblater .btn { margin: 0; min-height: 50px; border-color: var(--accent); background: #2a1719; color: #ffb3b5; font-weight: 700; font-size: 16px; }
+.oblater p { margin: 0; font-size: 13px; color: var(--muted); }
 .howto { padding-left: 20px; margin: 0 0 14px; display: flex; flex-direction: column; gap: 6px; }
 .filebtn { cursor: pointer; }
 .impgrid { margin: 10px 0 90px; }
@@ -512,6 +516,10 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .delconfirm { display: flex; flex-direction: column; gap: 6px; margin: 16px 0 8px; }
 .delconfirm input { min-height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--text); padding: 0 14px; font-size: 16px; letter-spacing: .08em; }
 .delbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.pwform { display: flex; flex-direction: column; gap: 12px; }
+.pwform label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+.pwform input { min-height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--text); padding: 0 14px; font-size: 16px; }
+.pwform .delbtns { margin-top: 2px; }
 .btn.danger { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff !important; }
 .btn.danger:disabled { opacity: .4; }
 /* Privacidade e termos */
@@ -664,12 +672,14 @@ a.srow { color: inherit; text-decoration: none; }
 .because .hscroll { margin-top: 4px; }
 .because .cardnote { color: #f5c451; }
 /* Apoie */
-.support .supic { font-size: 52px; }
 .support .phero p { max-width: 34em; }
 .support .qr { width: min(240px, 70vw); margin: 16px auto 8px; padding: 10px; background: #fff; border-radius: 16px; }
 .support .qr svg { display: block; width: 100%; height: auto; }
-.support .chip.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 .pixcode { margin: 10px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--surface2); color: var(--muted); word-break: break-all; font-family: ui-monospace, monospace; user-select: all; }
+.support .supbox { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.support .supbox .pixcode { margin: 0; width: 100%; box-sizing: border-box; text-align: center; }
+.support .supbox p { margin: 0; }
+.support .supcode { min-height: 44px; color: var(--accent); }
 .center-t { text-align: center; }
 /* Sugestões e pesquisa */
 .feedback .box { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
@@ -684,6 +694,9 @@ a.srow { color: inherit; text-decoration: none; }
 .satnums button { aspect-ratio: 1; min-width: 0; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-weight: 700; font-size: 13px; padding: 0; }
 .satnums button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .satlbl { display: flex; justify-content: space-between; margin-top: -6px; }
+.satlikes { display: flex; flex-direction: column; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.satlikes > span { font-weight: 700; }
+.satlikes label { display: flex; flex-direction: column; gap: 6px; }
 /* Prévia de convite (sem conta) */
 .pi { position: relative; min-height: 100vh; min-height: 100dvh; overflow: hidden; }
 .pi > .spinner { margin-top: 30vh; }
@@ -752,14 +765,24 @@ button.scene.s-q { min-height: 32px; cursor: pointer; }
 .calload { display: flex; flex-direction: column; align-items: center; padding: 20px 0; }
 .calnote { margin: 16px 4px 0; }
 @media (min-width: 1024px) { .cal { display: grid; grid-template-columns: 340px 1fr; gap: 0 24px; align-items: start; } .calmonth, .calf { grid-column: 1; } .calmonth { position: sticky; top: 16px; } .cal > :not(.calmonth):not(.calf) { grid-column: 2; } .calf { grid-row: 2; } }
-/* Não curto */
-.dislikeable { display: contents; }
-.nopebtn { display: none; }
+/* Não curto: ✕ pequeno no canto de baixo da capa (o ✓ "Já vi" fica em cima, do outro lado) */
+.dislikeable { display: block; position: relative; flex: none; }
+.dislikeable > .qcard { height: 100%; }
+/* área do pôster (2:3, a largura da capa): o ✕ fica no canto de baixo dele, não no texto */
+.nopezone { position: absolute; top: 0; left: 0; right: 0; aspect-ratio: 2/3; z-index: 3; pointer-events: none; }
+.nopebtn { pointer-events: auto; position: absolute; right: 6px; bottom: 6px; width: 24px; height: 24px; padding: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,.3); background: rgba(10,10,14,.62);
+  color: rgba(255,255,255,.85); cursor: pointer; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); transition: opacity .15s, transform .15s; }
+.nopebtn::before { content: ''; position: absolute; inset: -8px; } /* dedo confortável sem aumentar o ✕ */
+.nopebtn:active { transform: scale(.9); background: rgba(10,10,14,.9); }
+/* "Nos cinemas" e "✦ pós-créditos" ficam embaixo, à esquerda: o ✕ sobe para não encostar */
+.dislikeable:has(.cinebadge) .nopebtn { bottom: 30px; }
+.dislikeable:has(.pcpill) .nopebtn { bottom: 50px; }
 @media (hover: hover) and (pointer: fine) {
-  .dislikeable { display: block; position: relative; flex: none; }
-  .nopebtn { display: flex; align-items: center; justify-content: center; position: absolute; top: 8px; right: 8px; z-index: 3; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(10,10,14,.72); font-size: 18px; cursor: pointer; opacity: 0; transition: opacity .15s, transform .15s; }
+  .nopebtn { width: 30px; height: 30px; opacity: 0; }
+  .nopebtn svg { width: 12px; height: 12px; }
   .dislikeable:hover .nopebtn, .nopebtn:focus-visible { opacity: 1; }
-  .nopebtn:hover { transform: scale(1.1); background: rgba(10,10,14,.9); }
+  .nopebtn:hover { transform: scale(1.1); background: rgba(10,10,14,.9); color: #fff; }
 }
 .dislikeable img, .dislikeable .card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .dishint { margin: -4px 4px 8px; display: flex; align-items: center; gap: 8px; }
@@ -841,6 +864,13 @@ button.scene.s-q { min-height: 32px; cursor: pointer; }
 .accbtns { display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: 100%; max-width: 360px; margin: 0 auto; }
 .accbtns .link { align-self: center; padding: 6px; }
 .accbtns .btn.wide { margin-top: 0; }
+.acctop { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 4px; }
+.acctop p { margin: 0; }
+.acccover { width: 64px; height: 96px; flex: none; object-fit: cover; border-radius: 10px; background: var(--surface2); }
+.accsheet .accperks { font-size: 13px; color: var(--muted); margin: 12px 0 16px; }
+.accbtns .btn.google { min-height: 50px; font-weight: 700; }
+.accbtns .err { margin: 0; text-align: center; }
+.acclinks { display: flex; justify-content: center; gap: 18px; }
 .guestwall h1 { font-size: 22px; color: var(--text); }
 .guestwall p { max-width: 340px; }
 .top .enter { padding: 8px 14px; font-size: 15px; }
@@ -919,11 +949,12 @@ input, select, textarea { font-size: max(16px, 1em); }
 .drates .bline { margin: 0; font-size: 13px; }
 /* selos sobre a imagem: mesma cara de pílula para a cena pós-créditos e a situação da série */
 .dpills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.dpills .scene, .dpills .tvstatus { margin: 0 !important; padding: 5px 11px; font-size: 13px; line-height: 1.35; border-radius: 99px;
+.dpills .scene, .dpills .tvstatus, .dpills .scenenote { margin: 0 !important; padding: 5px 11px; font-size: 13px; line-height: 1.35; border-radius: 99px;
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .dpills .scene { background: rgba(245,196,81,.18); border-color: rgba(245,196,81,.5); }
 .dpills .scene.s-nao { background: rgba(11,12,16,.55); border-color: rgba(245,196,81,.35); }
 .dpills .scene.s-q, .dpills .scene.s-wait { background: rgba(11,12,16,.55); }
+.dpills .scenenote { font-weight: 600; background: rgba(11,12,16,.55); border: 1px solid rgba(245,196,81,.35); color: #f5c451; }
 .dpills .tvstatus { font-weight: 700; background: rgba(11,12,16,.55); border: 1px solid rgba(255,255,255,.18); color: #c9ced6; }
 .dpills .tvstatus.s-ReturningSeries, .dpills .tvstatus.s-InProduction { background: rgba(61,214,140,.16); border-color: rgba(61,214,140,.5); color: var(--ok); }
 .dpills .tvstatus.s-Canceled { background: rgba(229,72,77,.22); border-color: rgba(229,72,77,.55); color: #ff8589; }
@@ -972,3 +1003,12 @@ input, select, textarea { font-size: max(16px, 1em); }
   .dhead h1 { font-size: 52px; }
   .details .dbody { margin-top: 28px; }
 }
+
+/* Chamada de testadores (temporária): mesmo cartão discreto das boas-vindas */
+.testercall { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0 0 14px; padding: 14px 40px 14px 14px;
+  border-radius: var(--radius); border: 1px solid var(--line); background: radial-gradient(120% 140% at 100% 0%, rgba(229,72,77,.16), transparent 60%), var(--surface); }
+.testercall .introx { position: absolute; top: 6px; right: 6px; }
+.testercall .tctitle { font-size: 15px; }
+.testercall .tctext { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.testercall .tcbtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.testercall .tcsub { height: 18px; width: auto; margin-top: 2px; opacity: .9; }

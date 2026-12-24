@@ -4,10 +4,13 @@ import { useAsync } from '../useAsync'
 import { tmdb, person, filmography, catLink } from '../tmdb'
 import { dubber, matchWork } from '../dub'
 import { Row } from './ui'
+import { useDislikedSet } from '../dislike'
 
-const seenFilter = (titles) => (it) => {
-  const st = titles[`${it.media_type}:${it.id}`]?.status
-  return st !== 'assistido' && st !== 'abandonei'
+// fora o que a pessoa já viu, abandonou ou marcou como Não curto
+const seenFilter = (titles, nope) => (it) => {
+  const k = `${it.media_type}:${it.id}`
+  const st = titles[k]?.status
+  return st !== 'assistido' && st !== 'abandonei' && !nope.has(k)
 }
 
 // alterna entre as fontes para nenhuma dominar a fileira
@@ -26,8 +29,9 @@ function roundRobin(lists, max = 24) {
   return out
 }
 
-export function CategoryRow({ c }) {
+export function CategoryRow({ c, hint = false }) {
   const titles = useStore((s) => s.titles)
+  const nope = useDislikedSet()
   const q = useAsync(async () => {
     if (c.anime) {
       const d = await tmdb('/discover/tv', { with_genres: '16', with_original_language: 'ja', sort_by: 'popularity.desc', 'vote_count.gte': '50' })
@@ -39,11 +43,12 @@ export function CategoryRow({ c }) {
     ])
     return roundRobin([m.results.map((r) => ({ ...r, media_type: 'movie' })), t.results.map((r) => ({ ...r, media_type: 'tv' }))], 30)
   }, [c.key], 'home:cat')
-  return <Row title={c.name} items={(q.data || []).filter(seenFilter(titles)).slice(0, 20)} loading={q.loading && !q.data} more={catLink(c)} />
+  return <Row title={c.name} items={(q.data || []).filter(seenFilter(titles, nope)).slice(0, 20)} loading={q.loading && !q.data} more={catLink(c)} dislike hint={hint} />
 }
 
 export function FavActorsRow() {
   const titles = useStore((s) => s.titles)
+  const nope = useDislikedSet()
   const favs = useStore((s) => s.favs)
   const people = Object.values(favs || {}).filter((f) => f.kind === 'person')
   const ids = people.map((p) => p.ref).sort().join(',')
@@ -60,11 +65,12 @@ export function FavActorsRow() {
     return roundRobin(lists, 60)
   }, [ids], 'home:favatores')
   if (!people.length) return null
-  return <Row title="Dos seus atores favoritos" items={(q.data || []).filter(seenFilter(titles)).slice(0, 20)} loading={q.loading && !q.data} note={(it) => it._note} />
+  return <Row title="Dos seus atores favoritos" items={(q.data || []).filter(seenFilter(titles, nope)).slice(0, 20)} loading={q.loading && !q.data} note={(it) => it._note} dislike hint={false} />
 }
 
 export function FavVoicesRow() {
   const titles = useStore((s) => s.titles)
+  const nope = useDislikedSet()
   const favs = useStore((s) => s.favs)
   const voices = Object.values(favs || {}).filter((f) => f.kind === 'dubber')
   const pages = voices.map((v) => v.ref).sort().join('|')
@@ -82,5 +88,5 @@ export function FavVoicesRow() {
     return roundRobin(lists, 40)
   }, [pages], 'home:favvozes')
   if (!voices.length) return null
-  return <Row title="Das suas vozes favoritas" items={(q.data || []).filter(seenFilter(titles)).slice(0, 20)} loading={q.loading && !q.data} note={(it) => it._note} />
+  return <Row title="Das suas vozes favoritas" items={(q.data || []).filter(seenFilter(titles, nope)).slice(0, 20)} loading={q.loading && !q.data} note={(it) => it._note} dislike hint={false} />
 }
