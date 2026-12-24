@@ -168,3 +168,8 @@
 - [x] **Minha conta:** a linha do e-mail parecia botão e não fazia nada; agora é só informação. Nova linha "Trocar senha" (só para quem entrou com e-mail e senha): pede a senha atual, a nova e a confirmação. Quem entrou só com Google não vê a opção (a senha é a da conta Google).
 - [x] Testes novos: `tests/e2e/recuperar-senha.spec.js`, `tests/e2e/conta-senha.spec.js` e um no `iphone.spec.js`.
 - Links de recuperação enviados antes desta correção continuam sem servir: peça um novo.
+
+## Erro corrigido: capa repetida no Escolher juntos (24/12/2026)
+- [x] A tela do match se atualiza a cada 4 segundos. Às vezes essa atualização chegava com os votos de antes do último voto chegar ao servidor, e a capa já respondida (curti, não ou já vi) voltava para o topo do baralho. Agora o app guarda os votos dados naquela tela e nunca mostra de novo uma capa já respondida, mesmo se a atualização chegar atrasada. Se o voto não for salvo por falta de internet, a capa volta (como antes), com o aviso.
+- [x] Capa de título que já está como visto, assistindo ou abandonado na sua lista sai do baralho na hora.
+- [x] Teste novo: `tests/e2e/match-sem-repetir.spec.js`. Sem script no Supabase.
