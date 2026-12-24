@@ -61,6 +61,9 @@ test('Perfil: tutorial, sugestões e contato logo no topo, antes dos números; o
   expect(c.y + c.height).toBeLessThanOrEqual(page.viewportSize().height)
   await sug.click()
   await expect(page).toHaveURL(/#\/sugestoes/)
+  await page.goBack()
+  // a linha do Sobre não fala mais do tutorial
+  await expect(page.getByRole('button', { name: /^Sobre/ })).toContainText('Privacidade, termos e versão')
   await page.goto('/#/sobre')
   await expect(page.getByRole('button', { name: /^Política de privacidade/ })).toBeVisible()
   await expect(page.getByText('Ver tutorial de novo')).toHaveCount(0)

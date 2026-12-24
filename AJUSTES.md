@@ -111,7 +111,7 @@
 
 ## Perfil: atalhos de ajuda no topo (24/12/2026)
 - [x] "Ver tutorial de novo", "Sugestões e problemas" e "Fale conosco" saíram do Sobre e ficam logo abaixo do nome no Perfil, para mandar sugestão sem procurar. Teste em `tests/e2e/nao-curto-fileiras.spec.js`.
-- [ ] Depois de juntar o PR do Pix (#37): trocar o texto da linha "Sobre" do Perfil para "Privacidade, termos e versão" (hoje diz "Tutorial, privacidade e termos"; ficou para depois para não dar conflito com aquele PR).
+- [x] A linha "Sobre" do Perfil agora diz "Privacidade, termos e versão" (o tutorial saiu de lá).
 
 ## Retrospectiva: a voz do ano (30/11/2026)
 - [x] Cartão "A voz do seu ano" (depois do "Rosto do seu ano"): dublador(a) que mais apareceu entre os 8 personagens principais dos títulos vistos no ano (Dublagem Wiki), mínimo 2 títulos, até 3 personagens, "(se você assistiu dublado 😄)". Entra no resumo final e na imagem de compartilhar.
