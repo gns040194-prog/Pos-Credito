@@ -40,12 +40,13 @@ select pg_temp.erro('select * from public.social_coletor_chaves', 'permission de
 select pg_temp.erro($q$select public.coletor_nova_chave('x1', 'muse')$q$, 'permission denied', 'só o dono do banco cria chave de coletor');
 reset role;
 
--- ===== Formulário do painel (Kwai à mão) =====
+-- ===== Formulário do painel (Kwai e TikTok à mão) =====
 set role authenticated; select set_config('teste.uid', '00000000-0000-0000-0000-00000000000b', false);
 select pg_temp.erro($q$select public.admin_social_save('kwai', '{"seguidores": 10}')$q$, 'sem acesso', 'conta comum não grava pelo formulário');
 select set_config('teste.uid', '00000000-0000-0000-0000-00000000000a', false);
 select pg_temp.ok((public.admin_social_save('kwai', '{"seguidores": 59, "posts": [{"id": "https://k.kwai.com/v/1", "url": "https://k.kwai.com/v/1", "views": 300, "likes": 20}]}') ->> 'posts')::int = 1, 'admin grava seguidores e 1 vídeo do Kwai');
-select pg_temp.erro($q$select public.admin_social_save('tiktok', '{"seguidores": 1}')$q$, 'rede inválida', 'TikTok fora: rede recusada');
+select pg_temp.ok((public.admin_social_save('tiktok', '{"seguidores": 0, "total_likes": 56, "posts": [{"id": "nome:nao-sai-da-sala", "views": 13300, "likes": null, "raw": {"titulo": "NÃO SAI DA SALA", "exibido": {"views": "13.3K"}, "pago": true}}]}') ->> 'posts')::int = 1, 'TikTok voltou (24/12): admin grava conta e vídeo sem link, pelo nome');
+select pg_temp.erro($q$select public.admin_social_save('orkut', '{"seguidores": 1}')$q$, 'rede inválida', 'rede fora da lista recusada');
 select pg_temp.erro($q$select public.admin_social_save('kwai', '{"seguidores": -1}')$q$, 'número inválido', 'número negativo recusado');
 select pg_temp.erro($q$select public.admin_social_save('kwai', '{"seguidores": "abc"}')$q$, 'número inválido', 'texto no lugar de número recusado');
 select pg_temp.erro($q$select public.admin_social_save('kwai', '{"seguidores": 1.5}')$q$, 'número inválido', 'número quebrado recusado');
@@ -65,7 +66,7 @@ set role anon;
 select pg_temp.erro($q$select public.coletor_social_save('chave-errada', 'instagram', '{"seguidores": 1}')$q$, 'chave do coletor inválida', 'chave errada não grava');
 select pg_temp.ok((public.coletor_social_save(current_setting('teste.chave'), 'instagram', jsonb_build_object('dia', ((now() at time zone 'America/Sao_Paulo')::date - 1)::text, 'seguidores', 412, 'views', 900, 'posts', jsonb_build_array(jsonb_build_object('id', 'p1', 'url', 'https://www.instagram.com/p/p1/', 'publicado_em', (now() - interval '1 day')::text, 'views', 500, 'likes', 40, 'comments', 3, 'shares', 2, 'saves', 5, 'raw', jsonb_build_object('legenda', 'A série de Harry Potter chega dia 25 ' || repeat('x', 100), 'tipo', 'reel'))))) ->> 'conta')::boolean, 'coletor grava a conta e os posts com a chave');
 select pg_temp.ok((public.coletor_social_save(current_setting('teste.chave'), 'threads', '{"erro": "token sem a permissão threads_manage_insights"}') ->> 'registrado') = 'falha', 'falha do coletor fica registrada (sem gravar zero)');
-select pg_temp.erro($q$select public.coletor_social_save(current_setting('teste.chave'), 'tiktok', '{"seguidores": 1}')$q$, 'rede inválida', 'coletor também não grava TikTok');
+select pg_temp.erro($q$select public.coletor_social_save(current_setting('teste.chave'), 'orkut', '{"seguidores": 1}')$q$, 'rede inválida', 'coletor também recusa rede fora da lista');
 reset role;
 select pg_temp.ok((select fonte from social_snapshots where rede = 'instagram') = 'muse', 'coletor grava com a origem da chave dele (muse)');
 select pg_temp.ok(not exists (select 1 from social_snapshots where rede = 'threads'), 'falha não vira número');
@@ -84,8 +85,11 @@ select pg_temp.erro('select public.admin_social_stats(30)', 'sem acesso', 'conta
 select set_config('teste.uid', '00000000-0000-0000-0000-00000000000a', false);
 select set_config('teste.r', public.admin_social_stats(30)::text, false);
 reset role;
-select pg_temp.ok(json_array_length(current_setting('teste.r')::json -> 'redes') = 4, 'painel recebe as 4 redes, sempre na mesma ordem');
-select pg_temp.ok((select string_agg(x ->> 'rede', ',') from json_array_elements(current_setting('teste.r')::json -> 'redes') x) = 'instagram,facebook,threads,kwai', 'ordem: Instagram, Facebook, Threads, Kwai');
+select pg_temp.ok(json_array_length(current_setting('teste.r')::json -> 'redes') = 5, 'painel recebe as 5 redes, sempre na mesma ordem');
+select pg_temp.ok((select string_agg(x ->> 'rede', ',') from json_array_elements(current_setting('teste.r')::json -> 'redes') x) = 'instagram,facebook,threads,kwai,tiktok', 'ordem: Instagram, Facebook, Threads, Kwai, TikTok');
+select pg_temp.ok((select (x -> 'ultimo' ->> 'total_likes')::int from json_array_elements(current_setting('teste.r')::json -> 'redes') x where x ->> 'rede' = 'tiktok') = 56, 'TikTok: curtidas do perfil chegam ao painel');
+select pg_temp.ok((select p -> 'exibido' ->> 'views' = '13.3K' and (p ->> 'pago')::boolean and (p ->> 'views')::int = 13300 and p ->> 'likes' is null and p ->> 'titulo' = 'NÃO SAI DA SALA' from json_array_elements(current_setting('teste.r')::json -> 'posts') p where p ->> 'rede' = 'tiktok'), 'TikTok: vídeo com nome, número como a rede mostra (13.3K), pago e curtida vazia (não zero)');
+select pg_temp.ok((select not (p ->> 'pago')::boolean and p ->> 'exibido' is null from json_array_elements(current_setting('teste.r')::json -> 'posts') p where p ->> 'id' = 'p1'), 'post comum: sem pago e sem número arredondado');
 select pg_temp.ok((select (x ->> 'seguidores_ultimo')::int from json_array_elements(current_setting('teste.r')::json -> 'redes') x where x ->> 'rede' = 'instagram') = 412, 'seguidores de hoje');
 select pg_temp.ok((select (x ->> 'seguidores_7d')::int from json_array_elements(current_setting('teste.r')::json -> 'redes') x where x ->> 'rede' = 'instagram') = 400, 'seguidores de 7 dias atrás');
 select pg_temp.ok((select (x ->> 'seguidores_30d')::int from json_array_elements(current_setting('teste.r')::json -> 'redes') x where x ->> 'rede' = 'instagram') = 350, 'seguidores de 30 dias atrás');
@@ -95,5 +99,5 @@ select pg_temp.ok((select (p ->> 'ganho_24h')::int from json_array_elements(curr
 select pg_temp.ok((select length(p ->> 'titulo') = 80 and p ->> 'tipo' = 'reel' from json_array_elements(current_setting('teste.r')::json -> 'posts') p where p ->> 'id' = 'p1'), 'post: legenda curta (80 letras) e tipo para o ranking');
 select pg_temp.ok((select (d ->> 'views')::int from json_array_elements(current_setting('teste.r')::json -> 'dias') d where d ->> 'rede' = 'instagram' and d ->> 'views' is not null) = 900, 'views da conta no dia');
 select pg_temp.ok((select sum((d ->> 'views_posts')::int) from json_array_elements(current_setting('teste.r')::json -> 'dias') d where d ->> 'rede' = 'instagram') = 500, 'views pelos posts: post novo conta inteiro e depois só o que ganhou entre coletas');
-select pg_temp.ok((select sum((d ->> 'views_posts')::int) from json_array_elements(current_setting('teste.r')::json -> 'dias') d where d ->> 'rede' = 'kwai') = 0, 'Kwai: vídeo antigo digitado pela 1ª vez não vira views do dia (não dá para saber quando vieram)');
+select pg_temp.ok((select bool_and(d ->> 'views_posts' is null) from json_array_elements(current_setting('teste.r')::json -> 'dias') d where d ->> 'rede' in ('kwai', 'tiktok')), 'Kwai e TikTok: vídeo antigo digitado pela 1ª vez fica vazio nas views do dia (não vira zero nem conta o total)');
 select pg_temp.ok(position('@' in current_setting('teste.r')) = 0 and position('user_id' in current_setting('teste.r')) = 0, 'nada de pessoa nos números das redes');
