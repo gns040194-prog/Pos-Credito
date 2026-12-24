@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ontemEmSP, intervaloDoDia, num, valorDaMetrica, somaDaSerie, urlSegura, semSegredos,
-  coletarInstagram, coletarFacebook, coletarThreads, rodar,
+  coletarInstagram, coletarFacebook, coletarThreads, rodar, urlDoSupabase, gravar,
 } from '../../coletor/meta.mjs';
 
 import { TOKEN_PAGINA, TOKEN_THREADS, CHAVE, IG, FB, TH, ENV, AGORA, fetchFalso } from './respostas.mjs';
@@ -180,4 +180,26 @@ test('rodar: sem o ID e o segredo do app, a conferência do token da Página é 
   assert.equal(r.diasTokenPagina, undefined);
   assert.equal(r.avisos.length, 0);
   assert.ok(linhas.some((l) => l.includes('META_APP_SECRET')));
+});
+
+test('endereço do Supabase: aceita o Secret com /rest/v1/, barra no final ou espaço', () => {
+  const certo = 'https://abc.supabase.co';
+  for (const u of [certo, certo + '/', certo + '/rest/v1', certo + '/rest/v1/', ' ' + certo + '/rest/v1/ \n']) {
+    assert.equal(urlDoSupabase(u), certo);
+  }
+});
+
+test('gravar chama /rest/v1/rpc/coletor_social_save uma vez só, mesmo com /rest/v1/ no Secret', async () => {
+  const urls = [];
+  const fetchFn = async (url, opts) => { urls.push(url); return { ok: true, status: 200, text: async () => '{}', body: opts.body }; };
+  await gravar({ fetchFn, supabaseUrl: 'https://abc.supabase.co/rest/v1/', anonKey: ' anon\n', chave: CHAVE + '\n', rede: 'instagram', dados: {} });
+  assert.deepEqual(urls, ['https://abc.supabase.co/rest/v1/rpc/coletor_social_save']);
+});
+
+test('Facebook sem permissão para ler os posts: grava seguidores e views, posts vazios e o motivo', async () => {
+  const semPosts = { ...FB, '555/posts': () => [400, { error: { message: '(#10) This endpoint requires the pages_read_user_content permission', code: 10 } }] };
+  const d = await coletarFacebook({ fetchFn: fetchFalso(semPosts), token: TOKEN_PAGINA, pageId: '555', dia: '2026-12-23' });
+  assert.equal(d.seguidores, 830);
+  assert.equal(d.posts.length, 0);
+  assert.ok(d.raw.avisos.some((a) => /posts da página/.test(a) && /pages_read_user_content/.test(a)));
 });

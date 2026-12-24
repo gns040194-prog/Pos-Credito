@@ -163,12 +163,14 @@ export async function coletarFacebook({ fetchFn, token, pageId, dia }) {
       period: 'day', since, until,
     }, token));
   const lista = ins ? ins.data : [];
-  const lidos = await pedir(fetchFn, GRAPH, `${pageId}/posts`, {
+  // Os posts pedem a permissão pages_read_user_content. Sem ela, a Página ainda grava seguidores e
+  // views, os posts ficam de fora e o motivo vai em avisos.
+  const lidos = await talvez(avisos, 'posts da página', () => pedir(fetchFn, GRAPH, `${pageId}/posts`, {
     fields: 'id,message,created_time,permalink_url,status_type,shares,reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)',
     limit: MAX_POSTS,
-  }, token);
+  }, token));
   const posts = [];
-  for (const p of (lidos.data || []).slice(0, MAX_POSTS)) {
+  for (const p of ((lidos && lidos.data) || []).slice(0, MAX_POSTS)) {
     if (!p || !p.id) continue;
     const pi = await talvez(avisos, `insights do post ${p.id}`, () =>
       pedir(fetchFn, GRAPH, `${p.id}/insights`, { metric: 'post_media_view' }, token));
@@ -276,12 +278,19 @@ export async function diasDoTokenPagina({ fetchFn, token, appToken, agora = new 
   }
 }
 
+// Endereço base do Supabase, igual ao app (src/config.js): aceita o Secret com /rest/v1/ ou barra
+// no final, que senão vira /rest/v1/rest/v1/... e o banco responde 404 (PGRST125).
+export function urlDoSupabase(u) {
+  return String(u || '').trim().replace(/\/(rest|auth)\/v1\/?.*$/, '').replace(/\/+$/, '');
+}
+
 // Grava no Supabase pela função do coletor. Só a anon key e a chave do coletor saem daqui.
 export async function gravar({ fetchFn, supabaseUrl, anonKey, chave, rede, dados }) {
-  const r = await fetchFn(`${supabaseUrl.replace(/\/$/, '')}/rest/v1/rpc/coletor_social_save`, {
+  const anon = String(anonKey || '').trim();
+  const r = await fetchFn(`${urlDoSupabase(supabaseUrl)}/rest/v1/rpc/coletor_social_save`, {
     method: 'POST',
-    headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ p_chave: chave, p_rede: rede, p_dados: dados }),
+    headers: { apikey: anon, Authorization: `Bearer ${anon}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_chave: String(chave || '').trim(), p_rede: rede, p_dados: dados }),
   });
   const corpo = await r.text();
   if (!r.ok) throw new Error(`banco recusou ${rede}: ${r.status} ${corpo.slice(0, 200)}`);
