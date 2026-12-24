@@ -10,10 +10,11 @@ export const isConfigured = Boolean(TMDB_TOKEN && SUPABASE_URL && SUPABASE_ANON_
 // Contato do app (política de privacidade e "Fale conosco"). Deixe vazio até ter o e-mail.
 export const CONTACT_EMAIL = 'contato@sublu.com.br'
 
-// "Apoiar o desenvolvedor": doação voluntária por Pix, num lugar só (Perfil → última linha). LIGADO em 21/12/2026.
+// "Apoiar o desenvolvedor": doação voluntária por Pix, num lugar só (Perfil → última linha). No ar em 21/12/2026, desligado em 24/12/2026.
 // Valor livre (o QR não traz valor), não libera nada e não dá vantagem. Some no app instalado pela Play Store
 // (regra de pagamentos do Google: só doações de entidades isentas de impostos ficam fora da cobrança da Play).
-// Para desligar: enabled: false (a linha do Perfil e a tela /apoie somem).
+// Liga e desliga pelo painel (sublu.com.br/painel → Interruptores → Apoio por Pix; interruptor 'pix' em src/flags.js).
+// Se o app não conseguir ler o interruptor, o Pix fica escondido. enabled: false tira o Pix do código de vez.
 export const SUPPORT = {
   enabled: true,
   pixKey: '254e7fa9-5196-43ce-a806-1da73e216378', // chave aleatória (aparece na tela de qualquer jeito)

@@ -1,27 +1,30 @@
 // Apoiar o desenvolvedor: doação voluntária por Pix, valor livre, sem vantagens em troca.
 // Só aparece em Perfil → última linha (nada no Início, sem banner nem pop-up). Some no app da Play Store.
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { SUPPORT, supportVisible } from '../config'
+import { useFlag } from '../flags'
 import { pixPayload } from '../pix'
-import { Icon, BACK } from '../components/ui'
+import { Icon, BACK, Spinner } from '../components/ui'
 import { toast } from '../components/Toast'
 
 export default function Support() {
   const nav = useNavigate()
   const [svg, setSvg] = useState('')
+  const pix = useFlag('pix') // interruptor do painel
   // Sem valor: quem doa digita o valor no app do banco
   const code = SUPPORT.pixKey ? pixPayload({ key: SUPPORT.pixKey, name: SUPPORT.pixName, city: SUPPORT.pixCity }) : ''
   useEffect(() => {
-    if (!code) return
+    if (!code || !pix) return
     let live = true
     import('qrcode-generator').then(({ default: qrcode }) => {
       const q = qrcode(0, 'M'); q.addData(code); q.make()
       if (live) setSvg(q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }))
     })
     return () => (live = false)
-  }, [code])
-  if (!supportVisible()) return <div className="page"><div className="empty"><p>Página não disponível.</p></div></div>
+  }, [code, pix])
+  if (pix === null) return <Spinner />
+  if (!supportVisible() || !pix) return <Navigate to="/" replace />
   async function copy(text, ok) {
     try { await navigator.clipboard.writeText(text); toast(ok) }
     catch { toast('Não consegui copiar. Segure no texto para copiar.') }
