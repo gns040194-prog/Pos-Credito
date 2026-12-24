@@ -133,6 +133,13 @@
 - [x] Teste novo: `tests/e2e/busca.spec.js`.
 - [x] **Correção (03/12/2026):** o seletor só aparecia depois de digitar, então ao abrir a Busca não se via streaming nenhum. Agora a Busca abre com "Por streaming" (botões); tocar num deles mostra os mais populares dele no Brasil, com Todos/Filmes/Séries/Animes, numa consulta só ao TMDB (sem consultar título por título). Tocar de novo desliga e as Categorias voltam. Páginas de categoria continuam sem esse filtro (decisão do dono). Teste novo no mesmo arquivo.
 
+## Convite de conta mais claro (23/12/2026)
+- [x] Quem está sem conta e toca em "Quero assistir" ou "Já vi" vê a **capa e o nome do título** no pedido de conta, com a linha "Conta grátis em 1 toque…".
+- [x] Botões do pedido: **"Continuar com Google"** (vai direto ao Google, sem passar pela tela de entrar), "Usar e-mail", "Já tenho conta" e "Agora não". O título tocado continua guardado para entrar na lista depois do cadastro.
+- [x] Sem script no Supabase: o Google conta como "pedido-criar", igual ao "Usar e-mail". A tela do Google mostra o endereço do Supabase (já era assim na tela de entrar).
+- [x] As telas inteiras sem conta (Juntos, Minha lista, Perfil) continuam com "Criar conta grátis".
+- [x] Testes em `tests/e2e/visitante.spec.js`.
+
 ## Contador da tela de login (03/12/2026)
 - [x] Cada abertura da tela de entrar/criar conta soma 1 no total do dia (tabela `login_views`). Não guarda quem abriu: sem IP, sem e-mail, sem identificador. Recarregar na mesma aba não conta de novo; quem já está logado e a troca de senha não contam. Se o servidor falhar, a tela de login segue normal. Política de privacidade atualizada.
 - [x] Teste novo: `tests/e2e/visitas.spec.js`.

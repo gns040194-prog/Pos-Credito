@@ -861,6 +861,13 @@ button.scene.s-q { min-height: 32px; cursor: pointer; }
 .accbtns { display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: 100%; max-width: 360px; margin: 0 auto; }
 .accbtns .link { align-self: center; padding: 6px; }
 .accbtns .btn.wide { margin-top: 0; }
+.acctop { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 4px; }
+.acctop p { margin: 0; }
+.acccover { width: 64px; height: 96px; flex: none; object-fit: cover; border-radius: 10px; background: var(--surface2); }
+.accsheet .accperks { font-size: 13px; color: var(--muted); margin: 12px 0 16px; }
+.accbtns .btn.google { min-height: 50px; font-weight: 700; }
+.accbtns .err { margin: 0; text-align: center; }
+.acclinks { display: flex; justify-content: center; gap: 18px; }
 .guestwall h1 { font-size: 22px; color: var(--text); }
 .guestwall p { max-width: 340px; }
 .top .enter { padding: 8px 14px; font-size: 15px; }
