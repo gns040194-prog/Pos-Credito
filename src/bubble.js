@@ -1,6 +1,6 @@
 // Bolha: indicações anônimas e nota média da bolha
 import { supabase } from './supabase'
-import { LINK_COM_PREVIA } from './config'
+import { LINK_COM_PREVIA, VERSAO_PREVIA } from './config'
 
 const cache = new Map()
 
@@ -58,7 +58,7 @@ async function hospedagemTemPrevia() {
   return temPrevia
 }
 export const shareUrl = async (sid) =>
-  (await hospedagemTemPrevia()) ? `${location.origin}/i/${sid}` : `${location.origin}${location.pathname}#/indicacao/${sid}`
+  (await hospedagemTemPrevia()) ? `${location.origin}/i/${sid}?v=${encodeURIComponent(VERSAO_PREVIA)}` : `${location.origin}${location.pathname}#/indicacao/${sid}`
 export const fmtAvg = (n) => Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
 export async function myRecommendations() {

@@ -44,6 +44,11 @@ export const VISITOR_MODE = true
 // false aqui desliga o link novo de vez, mesmo na Cloudflare.
 export const LINK_COM_PREVIA = true
 
+// Versão do link de indicação (/i/<código>?v=...). O WhatsApp guarda a prévia de cada endereço: links mandados
+// antes de 26/12/2026 ficaram guardados sem a imagem do filme. Com a versão no fim, o endereço é outro e a prévia vem nova.
+// Se a prévia mudar de novo e o WhatsApp insistir na antiga, é só trocar este número.
+export const VERSAO_PREVIA = '2'
+
 // Chamada de testadores do teste fechado na Google Play (temporária): aviso discreto no Início para quem usa pelo navegador.
 // Some no app instalado pela Play, no iPhone/iPad (lá não dá para entrar no teste) e depois do ×.
 // Enquanto o aviso aparece, quem está sem conta não vê as boas-vindas com "Criar conta grátis" (um convite por vez).
