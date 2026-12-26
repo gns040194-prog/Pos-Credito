@@ -71,6 +71,8 @@ export function paginaHtml({ titulo, descricao, imagem, largura, altura, url, de
 <meta property="og:title" content="${esc(titulo)}" />
 <meta property="og:description" content="${esc(descricao)}" />
 <meta property="og:image" content="${esc(imagem)}" />
+<meta property="og:image:secure_url" content="${esc(imagem)}" />
+<meta property="og:image:type" content="${/\.png(\?|$)/i.test(imagem) ? 'image/png' : 'image/jpeg'}" />
 <meta property="og:image:width" content="${largura}" />
 <meta property="og:image:height" content="${altura}" />
 <meta property="og:image:alt" content="${esc(alt || titulo)}" />
@@ -89,6 +91,26 @@ export function paginaHtml({ titulo, descricao, imagem, largura, altura, url, de
 </body>
 </html>
 `
+}
+
+/**
+ * A imagem com o logo (função previa-imagem do Supabase) só entra na prévia se responder uma imagem de verdade, rápido.
+ * Se ela cair, demorar ou desviar para outro endereço, a prévia usa o fundo do TMDB direto: o WhatsApp não mostra imagem
+ * quando o endereço do og:image dá erro (foi o que aconteceu em 26/12/2026, a função respondia 500 em todo pedido).
+ */
+export async function imagemResponde(url, fetchFn = fetch, ms = 2500) {
+  const ctl = new AbortController()
+  const timer = setTimeout(() => ctl.abort(), ms)
+  try {
+    const r = await fetchFn(url, { signal: ctl.signal, redirect: 'manual' })
+    const ok = r.status === 200 && /^image\//i.test(r.headers?.get?.('content-type') || '')
+    try { await r.body?.cancel?.() } catch { /* nada a fazer */ }
+    return ok
+  } catch {
+    return false
+  } finally {
+    clearTimeout(timer)
+  }
 }
 
 /**
@@ -138,7 +160,9 @@ export async function montarPrevia({ id, origin, cfg, fetchFn = fetch }) {
     if (t?.backdrop_path) {
       largura = 780
       altura = 439
-      imagem = cfg.imagemUrl ? `${cfg.imagemUrl}?id=${id.toLowerCase()}` : `https://image.tmdb.org/t/p/w780${t.backdrop_path}`
+      imagem = `https://image.tmdb.org/t/p/w780${t.backdrop_path}`
+      const comLogo = cfg.imagemUrl ? `${cfg.imagemUrl}?id=${id.toLowerCase()}` : ''
+      if (comLogo && (await imagemResponde(comLogo, fetchFn))) imagem = comLogo
     } else if (t?.poster_path || ind.poster_path) {
       largura = 342
       altura = 513

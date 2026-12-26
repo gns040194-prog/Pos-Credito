@@ -56,11 +56,80 @@ test('filme: o título é só o nome e o ano, a descrição traz onde assistir e
   expect(chamadas[1].url).toContain('/movie/555?language=pt-BR')
 })
 
-test('com a função de imagem ligada, a prévia usa o fundo com o logo', async () => {
-  const { fetchFn } = falso()
-  const r = await montarPrevia({ id: ID, origin: ORIGIN, cfg: { ...CFG, imagemUrl: 'https://fake.supabase.co/functions/v1/previa-imagem' }, fetchFn })
-  expect(meta(r.html, 'og:image')).toBe(`https://fake.supabase.co/functions/v1/previa-imagem?id=${ID}`)
+const IMG = 'https://fake.supabase.co/functions/v1/previa-imagem'
+/** fetch simulado em que a função da imagem com logo responde do jeito pedido (ou nunca responde) */
+function comFuncaoDeImagem(resposta) {
+  const base = falso()
+  const pedidos = []
+  const fetchFn = async (url, opt = {}) => {
+    if (!url.startsWith(IMG)) return base.fetchFn(url, opt)
+    pedidos.push({ url, opt })
+    if (resposta === 'nunca') {
+      return new Promise((_, rej) => opt.signal?.addEventListener('abort', () => rej(new Error('abortado'))))
+    }
+    return resposta()
+  }
+  return { fetchFn, pedidos }
+}
+
+test('com a função de imagem ligada e respondendo, a prévia usa o fundo com o logo', async () => {
+  const { fetchFn, pedidos } = comFuncaoDeImagem(() => new Response(new Uint8Array([0xff, 0xd8, 0xff]), { status: 200, headers: { 'Content-Type': 'image/jpeg' } }))
+  const r = await montarPrevia({ id: ID, origin: ORIGIN, cfg: { ...CFG, imagemUrl: IMG }, fetchFn })
+  expect(meta(r.html, 'og:image')).toBe(`${IMG}?id=${ID}`)
   expect(meta(r.html, 'og:image:width')).toBe('780')
+  expect(pedidos[0].opt.redirect).toBe('manual') // desvio não conta como imagem
+})
+
+// 26/12/2026: a função previa-imagem respondia 500 em todo pedido e o WhatsApp mostrava a prévia sem imagem.
+for (const [caso, resposta] of [
+  ['quebrada (500)', () => new Response('{"code":"WORKER_ERROR"}', { status: 500, headers: { 'Content-Type': 'application/json' } })],
+  ['desviando para outro endereço (302)', () => new Response(null, { status: 302, headers: { Location: 'https://poscredito.sublu.com.br/og.png' } })],
+  ['respondendo algo que não é imagem', () => new Response('<html></html>', { status: 200, headers: { 'Content-Type': 'text/html' } })],
+  ['fora do ar', () => { throw new Error('caiu') }],
+  ['sem responder', 'nunca'],
+]) {
+  test(`com a função de imagem ${caso}, a prévia usa o fundo do TMDB direto`, async () => {
+    const { fetchFn } = comFuncaoDeImagem(resposta)
+    const inicio = Date.now()
+    const r = await montarPrevia({ id: ID, origin: ORIGIN, cfg: { ...CFG, imagemUrl: IMG }, fetchFn })
+    expect(meta(r.html, 'og:image')).toBe('https://image.tmdb.org/t/p/w780/fundo.jpg')
+    expect(meta(r.html, 'og:title')).toBe('Em Nome de Outro (2025)')
+    expect(Date.now() - inicio).toBeLessThan(4000) // o WhatsApp não espera muito pela página
+  })
+}
+
+test('a imagem da prévia é um endereço https completo, com tipo e tamanho (o que o WhatsApp pede)', async () => {
+  for (const cfg of [CFG, { ...CFG, imagemUrl: IMG }]) {
+    const { fetchFn } = comFuncaoDeImagem(() => new Response('x', { status: 500 }))
+    const r = await montarPrevia({ id: ID, origin: ORIGIN, cfg, fetchFn })
+    const img = meta(r.html, 'og:image')
+    expect(img).toMatch(/^https:\/\/[^/]+\/.+\.jpg$/)
+    expect(meta(r.html, 'og:image:secure_url')).toBe(img)
+    expect(meta(r.html, 'og:image:type')).toBe('image/jpeg')
+    expect(Number(meta(r.html, 'og:image:width'))).toBeGreaterThan(0)
+    expect(Number(meta(r.html, 'og:image:height'))).toBeGreaterThan(0)
+  }
+  const padrao = await montarPrevia({ id: 'x', origin: ORIGIN, cfg: CFG, fetchFn: falso().fetchFn })
+  expect(meta(padrao.html, 'og:image')).toBe(`${ORIGIN}/og.png`)
+  expect(meta(padrao.html, 'og:image:type')).toBe('image/png')
+})
+
+test('a função previa-imagem usa o imagescript para Deno (o do npm quebra no Supabase)', async () => {
+  const fonte = (await import('node:fs')).readFileSync(new URL('../../supabase/functions/previa-imagem/index.ts', import.meta.url), 'utf8')
+  expect(fonte).not.toMatch(/from ['"]npm:imagescript/)
+  expect(fonte).toMatch(/from ['"]https:\/\/deno\.land\/x\/imagescript@[\d.]+\/mod\.ts['"]/)
+})
+
+test('a publicação da Cloudflare leva a função da prévia junto', async () => {
+  const fs = await import('node:fs')
+  expect(fs.existsSync(new URL('../../functions/i/[id].js', import.meta.url))).toBe(true)
+  const wf = fs.readFileSync(new URL('../../.github/workflows/deploy.yml', import.meta.url), 'utf8')
+  const job = wf.slice(wf.indexOf('\n  cloudflare:'))
+  // o wrangler procura a pasta functions/ onde ele roda: precisa do código do repositório e rodar na raiz
+  expect(job).toContain('uses: actions/checkout@')
+  expect(job.indexOf('uses: actions/checkout@')).toBeLessThan(job.indexOf('pages deploy dist'))
+  expect(job).not.toMatch(/working-directory:\s*dist/)
+  expect(job).toContain('pages secret put PREVIA_IMAGEM_URL')
 })
 
 test('série sem streaming: nome e ano da estreia, só a sinopse', async () => {
@@ -129,6 +198,19 @@ test('a função da Cloudflare responde HTML para /i/<código>', async () => {
     expect(res.status).toBe(200)
     expect(res.headers.get('content-type')).toContain('text/html')
     expect(meta(await res.text(), 'og:title')).toBe('Em Nome de Outro (2025)')
+  } finally { globalThis.fetch = antes }
+})
+
+test('a função da Cloudflare com PREVIA_IMAGEM_URL quebrada ainda entrega a imagem do filme', async () => {
+  const antes = globalThis.fetch
+  globalThis.fetch = comFuncaoDeImagem(() => new Response('{}', { status: 500 })).fetchFn
+  try {
+    const res = await onRequestGet({
+      params: { id: ID },
+      request: new Request(`${ORIGIN}/i/${ID}`),
+      env: { SUPABASE_URL: 'https://fake.supabase.co', SUPABASE_ANON_KEY: 'anon', TMDB_TOKEN: 'tok', PREVIA_IMAGEM_URL: IMG },
+    })
+    expect(meta(await res.text(), 'og:image')).toBe('https://image.tmdb.org/t/p/w780/fundo.jpg')
   } finally { globalThis.fetch = antes }
 })
 
