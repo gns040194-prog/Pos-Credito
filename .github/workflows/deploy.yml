@@ -1,4 +1,4 @@
-name: Publicar no GitHub Pages
+name: Publicar (GitHub Pages e Cloudflare Pages)
 
 on:
   push:
@@ -46,6 +46,11 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 1
   deploy:
     needs: build
     runs-on: ubuntu-latest
@@ -55,3 +60,54 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Cloudflare Pages: mesmo app, mais a prévia do link de indicação (functions/i/[id].js). Passo a passo: docs/CLOUDFLARE.md
+  # Sem os segredos CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID, este passo só avisa e não faz nada.
+  cloudflare:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PROJETO: pos-credito
+    steps:
+      - name: Conferir os segredos da Cloudflare
+        id: conferir
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice title=Cloudflare::Ainda sem os segredos CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID. Publicado só no GitHub Pages (docs/CLOUDFLARE.md)."
+            echo "pular=1" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.conferir.outputs.pular != '1'
+      - uses: actions/setup-node@v4
+        if: steps.conferir.outputs.pular != '1'
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        if: steps.conferir.outputs.pular != '1'
+        with:
+          name: dist
+          path: dist
+      - name: Avisar o app que esta hospedagem tem a prévia
+        if: steps.conferir.outputs.pular != '1'
+        run: echo sim > dist/previa-ligada.txt
+      - name: Criar o projeto (só faz algo na primeira vez)
+        if: steps.conferir.outputs.pular != '1'
+        run: npx -y wrangler@4 pages project create "$PROJETO" --production-branch=main || true
+      - name: Variáveis da prévia (as mesmas que o app já usa)
+        if: steps.conferir.outputs.pular != '1'
+        env:
+          SB_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SB_ANON: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          TMDB: ${{ secrets.VITE_TMDB_TOKEN }}
+          IMAGEM: ${{ vars.PREVIA_IMAGEM_URL }}
+        run: |
+          printf '%s' "$SB_URL" | npx -y wrangler@4 pages secret put SUPABASE_URL --project-name "$PROJETO"
+          printf '%s' "$SB_ANON" | npx -y wrangler@4 pages secret put SUPABASE_ANON_KEY --project-name "$PROJETO"
+          printf '%s' "$TMDB" | npx -y wrangler@4 pages secret put TMDB_TOKEN --project-name "$PROJETO"
+          if [ -n "$IMAGEM" ]; then printf '%s' "$IMAGEM" | npx -y wrangler@4 pages secret put PREVIA_IMAGEM_URL --project-name "$PROJETO"; fi
+      - name: Publicar na Cloudflare
+        if: steps.conferir.outputs.pular != '1'
+        run: npx -y wrangler@4 pages deploy dist --project-name "$PROJETO" --branch main --commit-dirty=true

@@ -144,3 +144,26 @@ test('enquanto o app não está na Cloudflare, "Indicar para alguém" continua m
   expect(shared.url).toMatch(new RegExp(`/#/indicacao/${ID}$`))
   expect(errors).toEqual([])
 })
+
+test('com o app na Cloudflare, "Indicar para alguém" manda o link novo /i/<código>', async ({ page }) => {
+  await page.addInitScript(() => { window.__shared = []; navigator.share = async (d) => { window.__shared.push(d) } })
+  await page.route('**/previa-ligada.txt', (r) => r.fulfill({ status: 200, contentType: 'text/plain', body: 'sim\n' }))
+  const ORIGEM = { id: 27205, title: 'A Origem', release_date: '2010-07-16', runtime: 148, poster_path: '/p.svg', genres: [], overview: 'x', credits: { cast: [], crew: [] }, release_dates: { results: [] }, videos: { results: [] } }
+  const { errors } = await mockApp(page, { tmdb: (p) => (p === '/movie/27205' ? ORIGEM : undefined), db: { create_share: ID } })
+  await login(page, '/t/movie/27205')
+  await page.getByRole('button', { name: 'Compartilhar' }).click()
+  await page.getByRole('button', { name: /Indicar para alguém/ }).click()
+  await expect.poll(() => page.evaluate(() => window.__shared.length)).toBe(1)
+  const shared = await page.evaluate(() => window.__shared[0])
+  expect(shared.url).toBe(`${new URL(page.url()).origin}/i/${ID}`)
+  expect(errors).toEqual([])
+})
+
+test('a página 404 leva /i/<código> para a indicação dentro do app', async ({ page }) => {
+  const html = (await import('node:fs')).readFileSync(new URL('../../public/404.html', import.meta.url), 'utf8')
+  await page.route('https://exemplo.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: r.request().url().includes('/i/') ? html : '<p>app</p>' }))
+  await page.goto(`https://exemplo.test/i/${ID}`)
+  await page.waitForURL(`https://exemplo.test/#/indicacao/${ID}`)
+  await page.goto('https://exemplo.test/i/nao-e-codigo')
+  await page.waitForURL('https://exemplo.test/')
+})

@@ -46,8 +46,19 @@ export async function removeFromBubble(other) {
   cache.clear()
 }
 
-// Com LINK_COM_PREVIA o WhatsApp mostra o filme (servidor/previa.js); sem ele, o link antigo, que o app abre igual.
-export const shareUrl = (sid) => (LINK_COM_PREVIA ? `${location.origin}/i/${sid}` : `${location.origin}${location.pathname}#/indicacao/${sid}`)
+// Link novo (/i/<código>): o WhatsApp mostra o filme (servidor/previa.js). Só onde a hospedagem tem a prévia
+// (previa-ligada.txt com "sim", gravado na publicação da Cloudflare); senão, o link antigo, que o app abre igual.
+let temPrevia = null
+async function hospedagemTemPrevia() {
+  if (!LINK_COM_PREVIA) return false
+  temPrevia ??= fetch('/previa-ligada.txt', { cache: 'no-store' })
+    .then((r) => (r.ok ? r.text() : ''))
+    .then((t) => t.trim() === 'sim')
+    .catch(() => { temPrevia = null; return false })
+  return temPrevia
+}
+export const shareUrl = async (sid) =>
+  (await hospedagemTemPrevia()) ? `${location.origin}/i/${sid}` : `${location.origin}${location.pathname}#/indicacao/${sid}`
 export const fmtAvg = (n) => Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
 export async function myRecommendations() {

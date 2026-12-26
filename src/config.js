@@ -39,9 +39,10 @@ export const supportVisible = () => SUPPORT.enabled && !!SUPPORT.pixKey && !isSt
 export const VISITOR_MODE = true
 
 // Link de indicação com a prévia do filme no WhatsApp: poscredito.sublu.com.br/i/<código> (functions/i/[id].js).
-// Só funciona com o app hospedado na Cloudflare Pages; no GitHub Pages o endereço /i/ não existe.
-// Enquanto for false, o Compartilhar continua mandando o link antigo (#/indicacao/<código>), que segue valendo sempre.
-export const LINK_COM_PREVIA = false
+// Só existe com o app na Cloudflare Pages. A publicação de lá grava o arquivo previa-ligada.txt ("sim"); o Compartilhar
+// confere esse arquivo e, sem ele (GitHub Pages), continua mandando o link antigo (#/indicacao/<código>), que vale sempre.
+// false aqui desliga o link novo de vez, mesmo na Cloudflare.
+export const LINK_COM_PREVIA = true
 
 // Chamada de testadores do teste fechado na Google Play (temporária): aviso discreto no Início para quem usa pelo navegador.
 // Some no app instalado pela Play, no iPhone/iPad (lá não dá para entrar no teste) e depois do ×.

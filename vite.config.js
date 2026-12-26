@@ -34,6 +34,8 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: 'index.html',
+        // /i/<código> é o link de indicação com prévia: vai sempre ao servidor (functions/i/[id].js), nunca ao app guardado
+        navigateFallbackDenylist: [/^\/i\//],
         importScripts: ['push-sw.js'],
         runtimeCaching: [
           {
