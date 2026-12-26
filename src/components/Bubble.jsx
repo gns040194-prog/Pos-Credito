@@ -3,7 +3,7 @@ import { bubbleStats, createShare, shareUrl, fmtAvg } from '../bubble'
 
 export async function shareTitle(info) {
   const sid = await createShare(info)
-  const url = shareUrl(sid)
+  const url = await shareUrl(sid)
   const kind = info.media_type === 'tv' ? 'essa série' : 'esse filme'
   const text = `Acho que você vai curtir ${kind}: "${info.title}" 🍿`
   if (navigator.share) {
