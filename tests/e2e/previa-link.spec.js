@@ -4,6 +4,9 @@ import { test, expect } from '@playwright/test'
 import { montarPrevia, ondeAssistir, resumo } from '../../servidor/previa.js'
 import { onRequestGet } from '../../functions/i/[id].js'
 import { mockApp, login } from './helpers'
+import { readFileSync } from 'node:fs'
+// src/config.js lê variáveis do Vite e não abre fora do app: a versão do link vem do texto do arquivo
+const VERSAO_PREVIA = readFileSync(new URL('../../src/config.js', import.meta.url), 'utf8').match(/export const VERSAO_PREVIA = '([^']+)'/)?.[1]
 
 const ID = 'b744c586-4c29-4fbf-9dfe-25f1f8b22534'
 const ORIGIN = 'https://poscredito.sublu.com.br'
@@ -237,7 +240,8 @@ test('com o app na Cloudflare, "Indicar para alguém" manda o link novo /i/<cód
   await page.getByRole('button', { name: /Indicar para alguém/ }).click()
   await expect.poll(() => page.evaluate(() => window.__shared.length)).toBe(1)
   const shared = await page.evaluate(() => window.__shared[0])
-  expect(shared.url).toBe(`${new URL(page.url()).origin}/i/${ID}`)
+  // com a versão no fim (?v=), para o WhatsApp não reaproveitar a prévia antiga guardada sem imagem
+  expect(shared.url).toBe(`${new URL(page.url()).origin}/i/${ID}?v=${VERSAO_PREVIA}`)
   expect(errors).toEqual([])
 })
 
@@ -246,6 +250,25 @@ test('a página 404 leva /i/<código> para a indicação dentro do app', async (
   await page.route('https://exemplo.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: r.request().url().includes('/i/') ? html : '<p>app</p>' }))
   await page.goto(`https://exemplo.test/i/${ID}`)
   await page.waitForURL(`https://exemplo.test/#/indicacao/${ID}`)
+  await page.goto(`https://exemplo.test/i/${ID}?v=${VERSAO_PREVIA}`)
+  await page.waitForURL(`https://exemplo.test/#/indicacao/${ID}`)
   await page.goto('https://exemplo.test/i/nao-e-codigo')
   await page.waitForURL('https://exemplo.test/')
+})
+
+test('o link com a versão (?v=) abre a mesma indicação e a prévia sai igual', async () => {
+  expect(VERSAO_PREVIA).toMatch(/^[\w.-]+$/)
+  const antes = globalThis.fetch
+  globalThis.fetch = falso().fetchFn
+  try {
+    const res = await onRequestGet({
+      params: { id: ID },
+      request: new Request(`${ORIGIN}/i/${ID}?v=${VERSAO_PREVIA}`),
+      env: { SUPABASE_URL: 'https://fake.supabase.co', SUPABASE_ANON_KEY: 'anon', TMDB_TOKEN: 'tok' },
+    })
+    const html = await res.text()
+    expect(meta(html, 'og:title')).toBe('Em Nome de Outro (2025)')
+    expect(meta(html, 'og:image')).toBe('https://image.tmdb.org/t/p/w780/fundo.jpg')
+    expect(html).toContain(`location.replace("${ORIGIN}/#/indicacao/${ID}")`)
+  } finally { globalThis.fetch = antes }
 })
