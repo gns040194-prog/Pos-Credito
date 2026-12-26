@@ -237,6 +237,10 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .sheetopt .grow b { font-size: 15px; }
 .sheetopt .ico { width: 42px; height: 42px; border-radius: 50%; background: var(--accent-soft); color: #ff8589; display: flex; align-items: center; justify-content: center; flex: none; }
 .sheetsec { margin: 8px 0; }
+.sheetopt.on { border-color: #ff8589; }
+.pushtimesheet .sheetopt .grow { display: flex; flex-direction: column; gap: 2px; }
+.pushtimehint { margin: -4px 0 12px; }
+.pushtimeok { color: #ff8589; font-weight: 800; font-size: 18px; padding-right: 4px; }
 @keyframes up { from { transform: translateY(40px); opacity: .4 } }
 @keyframes fade { from { opacity: 0 } }
 .topbtns { display: flex; gap: 8px; }

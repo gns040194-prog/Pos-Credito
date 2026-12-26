@@ -11,6 +11,10 @@ q -f tests/sql/base.sql
 # os scripts rodam duas vezes: precisam aceitar rodar de novo sem erro
 for f in supabase/links-por-rede.sql supabase/redes-sociais.sql; do q -f "$f"; q -f "$f"; done
 q -f tests/sql/redes.sql >/dev/null
+# horário dos avisos: imitação do que já existe, o script duas vezes, os testes
+q -f tests/sql/avisos-base.sql
+q -f supabase/horario-avisos.sql >/dev/null; q -f supabase/horario-avisos.sql >/dev/null
+q -f tests/sql/avisos.sql >/dev/null
 node tests/coletor/amostra-sql.mjs > /tmp/coletor-amostra.sql
 q -f tests/sql/coletor-meta.sql >/dev/null
 echo "Tudo certo nos testes do banco."

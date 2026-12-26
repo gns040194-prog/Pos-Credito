@@ -2,6 +2,7 @@ import { useDislikes } from '../dislike'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PushToggle from '../components/PushToggle'
+import PushTime from '../components/PushTime'
 import { useStore, setNickname } from '../store'
 import { Row, Group } from '../components/Settings'
 import { CONTACT_EMAIL } from '../config'
@@ -72,6 +73,7 @@ export default function Profile({ user }) {
       <div className="pcol">
       <Group title="Preferências">
         <PushToggle row />
+        <PushTime />
         <Row icon="🙈" title="Proteção contra spoiler" sub="Desfoca imagens e esconde resumos de episódios que você não viu"
           onClick={() => { setSpoilerProtection(!spoiler); setSpoiler(!spoiler) }}
           right={<span className={`switch ${spoiler ? 'on' : ''}`} aria-hidden="true"><i /></span>} />
