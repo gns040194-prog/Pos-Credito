@@ -175,3 +175,8 @@
 - [x] A tela do match se atualiza a cada 4 segundos. Às vezes essa atualização chegava com os votos de antes do último voto chegar ao servidor, e a capa já respondida (curti, não ou já vi) voltava para o topo do baralho. Agora o app guarda os votos dados naquela tela e nunca mostra de novo uma capa já respondida, mesmo se a atualização chegar atrasada. Se o voto não for salvo por falta de internet, a capa volta (como antes), com o aviso.
 - [x] Capa de título que já está como visto, assistindo ou abandonado na sua lista sai do baralho na hora.
 - [x] Teste novo: `tests/e2e/match-sem-repetir.spec.js`. Sem script no Supabase.
+
+## Erro corrigido: "Já vi" por engano no Escolher juntos (24/12/2026)
+- O que acontecia: no Escolher juntos, o "Já vi" (deslizar para cima, o 👁 ou a seta ↑) põe o título na lista como Já vi, sem aviso. Um deslize para cima sem querer colocava na lista um título que a pessoa nunca viu (caso real: a série alemã Tatort, de 1970, a primeira capa da sessão, 11 s depois de abrir).
+- Correção: depois do "Já vi" aparece o aviso “Título” marcado como Já vi, com Desfazer. O Desfazer tira o título da lista, ou devolve ao que era antes (por exemplo Quero assistir). A capa continua fora do baralho.
+- Teste: tests/e2e/match-sem-repetir.spec.js (dois testes novos).

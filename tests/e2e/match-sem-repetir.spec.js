@@ -51,3 +51,32 @@ test('capa marcada como "Já vi" na lista não aparece no baralho', async ({ pag
   await expect(topo).toHaveText('Carta Três')
   expect(errors).toEqual([])
 })
+
+// "Já vi" no Escolher juntos põe o título na lista. Um deslize para cima por engano colocava um título
+// desconhecido na lista sem aviso (caso real: série alemã de 1970). Agora avisa e deixa desfazer.
+test('"Já vi" no baralho avisa e o Desfazer tira o título da lista', async ({ page }) => {
+  const apagados = []
+  page.on('request', (r) => { if (r.method() === 'DELETE' && r.url().includes('user_titles')) apagados.push(decodeURIComponent(r.url())) })
+  const { calls, errors } = await abrir(page)
+  const topo = page.locator('.mcard:not(.behind) strong')
+  await expect(topo).toHaveText('Carta Um')
+  await page.getByRole('button', { name: 'Já vi' }).click()
+  await expect(page.locator('.toast')).toContainText('“Carta Um” marcado como Já vi')
+  await expect.poll(() => calls.upserts.some((x) => x.key === 'movie:1' && x.status === 'assistido')).toBe(true)
+  await page.locator('.toast').getByRole('button', { name: 'Desfazer' }).click()
+  await expect.poll(() => apagados.some((u) => u.includes('movie:1'))).toBe(true)
+  // a carta respondida não volta para o baralho
+  await expect(topo).toHaveText('Carta Dois')
+  expect(errors).toEqual([])
+})
+
+test('Desfazer o "Já vi" devolve o título para o que ele era antes', async ({ page }) => {
+  const { calls, errors } = await abrir(page, [title('movie', 1, 'Carta Um', 'quero')])
+  const topo = page.locator('.mcard:not(.behind) strong')
+  await expect(topo).toHaveText('Carta Um')
+  await page.getByRole('button', { name: 'Já vi' }).click()
+  await expect.poll(() => calls.upserts.some((x) => x.key === 'movie:1' && x.status === 'assistido')).toBe(true)
+  await page.locator('.toast').getByRole('button', { name: 'Desfazer' }).click()
+  await expect.poll(() => calls.upserts.filter((x) => x.key === 'movie:1').at(-1)?.status).toBe('quero')
+  expect(errors).toEqual([])
+})

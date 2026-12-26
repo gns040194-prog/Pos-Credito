@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { img } from '../tmdb'
-import { useStore, myId } from '../store'
+import { useStore, myId, updateTitle, removeTitle } from '../store'
 import { Avatar, Icon, BACK, Spinner } from '../components/ui'
 import { toast } from '../components/Toast'
 import { loadSession, joinMatch, contribute, vote, choose, endMatch, markSeen, matchUrl, KINDS } from '../juntos'
@@ -154,7 +154,12 @@ export default function Match() {
   async function onVote(card, v) {
     sent.current.set(keyOf(card), v)
     setSt((s) => ({ ...s, votes: [...s.votes, { user_id: me, media_type: card.media_type, tmdb_id: card.tmdb_id, vote: v }] }))
-    if (v === 2) markSeen(card)
+    if (v === 2) {
+      // "Já vi" põe o título na lista: avisa e deixa desfazer (um deslize para cima por engano não fica escondido)
+      const prev = titles[keyOf(card)]
+      markSeen(card)
+      toast(`👁 “${card.title}” marcado como Já vi`, { label: 'Desfazer', fn: () => (prev?.status ? updateTitle({ media_type: card.media_type, tmdb_id: card.tmdb_id }, { status: prev.status, watched_at: prev.watched_at ?? null }, { share: false }) : removeTitle(card.media_type, card.tmdb_id)) })
+    }
     try {
       const r = await vote(sid, card, v)
       if (r?.matched) { setPopup(card); seenMatches.current?.add(keyOf(card)); refresh().catch(() => {}) }
