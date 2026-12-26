@@ -34,8 +34,9 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: 'index.html',
-        // /i/<código> é o link de indicação com prévia: vai sempre ao servidor (functions/i/[id].js), nunca ao app guardado
-        navigateFallbackDenylist: [/^\/i\//],
+        // /i/<código> é o link de indicação com prévia: vai sempre ao servidor (functions/i/[id].js), nunca ao app guardado.
+        // /.well-known/ (assetlinks.json do app da Play) também vai sempre ao servidor, para abrir como texto e não como o app.
+        navigateFallbackDenylist: [/^\/i\//, /^\/\.well-known\//],
         importScripts: ['push-sw.js'],
         runtimeCaching: [
           {

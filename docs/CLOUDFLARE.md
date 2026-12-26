@@ -18,14 +18,14 @@
 4. **Guardar as duas no GitHub:** repositório `Pos-Credito` → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**, duas vezes:
    - Nome `CLOUDFLARE_API_TOKEN`, valor: a chave do passo 3.
    - Nome `CLOUDFLARE_ACCOUNT_ID`, valor: o Account ID do passo 2.
-5. **Juntar o PR** (Merge). A publicação roda sozinha (aba **Actions**, "Publicar"). Ela publica nos dois lugares: GitHub Pages (como hoje) e Cloudflare (projeto `pos-credito`, endereço provisório `pos-credito.pages.dev`). Se os segredos ainda não existirem, o passo da Cloudflare só é pulado, sem erro.
-6. **Conferir no endereço provisório:** abrir `https://pos-credito.pages.dev` no celular. O app tem que abrir normal.
+5. **Juntar o PR** (Merge). A publicação roda sozinha (aba **Actions**, "Publicar"). Ela publica nos dois lugares: GitHub Pages (como hoje) e Cloudflare (projeto `pos-credito`, endereço provisório `pos-credito-8jy.pages.dev`; é esse o nome que a Cloudflare deu ao projeto, não `pos-credito.pages.dev`). Se os segredos ainda não existirem, o passo da Cloudflare só é pulado, sem erro.
+6. **Conferir no endereço provisório:** abrir `https://pos-credito-8jy.pages.dev` no celular. O app tem que abrir normal.
 7. **Ligar o domínio na Cloudflare primeiro:** Cloudflare → **Workers e Pages** → `pos-credito` → **Domínios personalizados** → **Configurar um domínio** → `poscredito.sublu.com.br` → continuar. Ela vai mostrar um registro CNAME para criar; deixe essa tela aberta.
-8. **Trocar o apontamento no Registro.br:** registro.br → `sublu.com.br` → **DNS** → editar zona → no registro `poscredito` (tipo CNAME), trocar `gns040194-prog.github.io` por `pos-credito.pages.dev` → salvar. Pode levar de minutos a algumas horas.
+8. **Trocar o apontamento no Registro.br:** registro.br → `sublu.com.br` → **DNS** → editar zona → no registro `poscredito` (tipo CNAME), trocar `gns040194-prog.github.io` por `pos-credito-8jy.pages.dev` → salvar. Pode levar de minutos a algumas horas.
 9. **Esperar o "Ativo"** na tela do passo 7 (a Cloudflare emite o HTTPS sozinha).
 10. **Testar:**
     - `https://poscredito.sublu.com.br` abre o app.
-    - `https://poscredito.sublu.com.br/.well-known/assetlinks.json` abre um texto (sem ele o app da Play mostraria a barra do navegador).
+    - `https://poscredito.sublu.com.br/.well-known/assetlinks.json` e `https://pos-credito-8jy.pages.dev/.well-known/assetlinks.json` abrem um texto (sem ele o app da Play mostraria a barra do navegador). A publicação confere esse arquivo antes de subir para a Cloudflare (`tests/conferir-assetlinks.mjs`) e para se ele faltar.
     - O app da Play abre em tela cheia.
     - No app, Compartilhar → Indicar para alguém → mandar para você mesmo no WhatsApp. A prévia tem que mostrar o filme. (O WhatsApp guarda prévias antigas; teste com um filme que você ainda não mandou.)
 11. **Depois de uns dias tudo certo (opcional):** no GitHub, **Settings** → **Pages** → tirar o domínio personalizado. Não precisa ter pressa.
@@ -52,4 +52,5 @@ Sem isso a prévia mostra só a imagem de fundo do filme (já funciona). Com iss
 - `public/404.html` leva `/i/<código>` para a indicação se a função não responder.
 - Segredos usados pela função: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `TMDB_TOKEN` (copiados dos segredos `VITE_*` do GitHub na publicação), `PREVIA_IMAGEM_URL` (opcional).
 - Imagens vêm do TMDB, mesma situação do resto do app (o TMDB ainda não respondeu sobre uso comercial).
-- Testes: `tests/e2e/previa-link.spec.js`.
+- Testes: `tests/e2e/previa-link.spec.js` e `tests/e2e/assetlinks.spec.js`.
+- Pastas com ponto (`.well-known`) só vão para a Cloudflare porque o artefato `dist` usa `include-hidden-files: true` no `deploy.yml`. Sem isso o `upload-artifact` deixa elas de fora sem avisar (foi o que aconteceu em 26/12/2026).
