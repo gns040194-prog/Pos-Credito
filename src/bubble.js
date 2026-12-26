@@ -1,5 +1,6 @@
 // Bolha: indicações anônimas e nota média da bolha
 import { supabase } from './supabase'
+import { LINK_COM_PREVIA } from './config'
 
 const cache = new Map()
 
@@ -45,7 +46,8 @@ export async function removeFromBubble(other) {
   cache.clear()
 }
 
-export const shareUrl = (sid) => `${location.origin}${location.pathname}#/indicacao/${sid}`
+// Com LINK_COM_PREVIA o WhatsApp mostra o filme (servidor/previa.js); sem ele, o link antigo, que o app abre igual.
+export const shareUrl = (sid) => (LINK_COM_PREVIA ? `${location.origin}/i/${sid}` : `${location.origin}${location.pathname}#/indicacao/${sid}`)
 export const fmtAvg = (n) => Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
 export async function myRecommendations() {

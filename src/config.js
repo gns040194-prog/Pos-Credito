@@ -38,6 +38,11 @@ export const supportVisible = () => SUPPORT.enabled && !!SUPPORT.pixKey && !isSt
 // Para desligar: trocar por false (a tela de entrada volta a ser obrigatória).
 export const VISITOR_MODE = true
 
+// Link de indicação com a prévia do filme no WhatsApp: poscredito.sublu.com.br/i/<código> (functions/i/[id].js).
+// Só funciona com o app hospedado na Cloudflare Pages; no GitHub Pages o endereço /i/ não existe.
+// Enquanto for false, o Compartilhar continua mandando o link antigo (#/indicacao/<código>), que segue valendo sempre.
+export const LINK_COM_PREVIA = false
+
 // Chamada de testadores do teste fechado na Google Play (temporária): aviso discreto no Início para quem usa pelo navegador.
 // Some no app instalado pela Play, no iPhone/iPad (lá não dá para entrar no teste) e depois do ×.
 // Enquanto o aviso aparece, quem está sem conta não vê as boas-vindas com "Criar conta grátis" (um convite por vez).
