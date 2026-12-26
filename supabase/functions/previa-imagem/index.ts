@@ -5,7 +5,8 @@
 // Se algo falhar, manda para o fundo do TMDB sem logo (ou para a imagem padrão do app): a prévia nunca quebra.
 // Publicar sem exigir login (o WhatsApp não manda login): supabase functions deploy previa-imagem --no-verify-jwt
 // Quem usa: servidor/previa.js, quando a variável PREVIA_IMAGEM_URL aponta para esta função.
-import { decode, Image } from 'npm:imagescript@1.3.0'
+// Versão Deno do imagescript: a do npm escolhe o desenho para Node e quebra no Supabase ("unsupported arch/platform", 26/12/2026).
+import { decode, Image } from 'https://deno.land/x/imagescript@1.3.0/mod.ts'
 
 const APP = 'https://poscredito.sublu.com.br'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

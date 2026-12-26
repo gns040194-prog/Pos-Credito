@@ -45,6 +45,8 @@ Sem isso a prévia mostra só a imagem de fundo do filme (já funciona). Com iss
    - Valor `https://nkbhczojcednyzczbbkv.supabase.co/functions/v1/previa-imagem`
 3. Rodar a publicação de novo (Actions → Publicar → Run workflow).
 
+Se a função do logo cair, demorar mais de 2,5 s ou responder algo que não é imagem, a prévia usa o fundo do TMDB direto (sem logo), para o WhatsApp nunca ficar sem imagem. Em 26/12/2026 ela respondia erro em todo pedido porque o `imagescript` do npm não roda no Supabase; o código agora usa a versão para Deno, mas só vale depois de publicar a função de novo com o comando do passo 1.
+
 ## Como funciona (para quem mexer depois)
 
 - `functions/i/[id].js` (Cloudflare Pages Function) atende `/i/<código>`. A lógica está em `servidor/previa.js`: busca a indicação em `invite_preview` (Supabase, chave pública), busca o título no TMDB e devolve um HTML com as tags de prévia e um redirecionamento para `/#/indicacao/<código>`. Quem indicou nunca aparece na prévia. Se algo falhar, devolve a prévia genérica e redireciona igual.
