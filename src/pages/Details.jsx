@@ -82,11 +82,8 @@ export default function Details() {
   const info = d ? infoFrom(d, type) : { media_type: type, tmdb_id: Number(id), title: row.title, poster_path: row.poster_path }
   const disliked = nope.has(`${type}:${id}`)
   const upd = (patch) => {
-    if (guest) {
-      const reason = patch.favorite !== undefined ? 'favorito' : GUEST_STATUS[patch.status] || 'javi'
-      const keep = patch.status && patch.status !== 'abandonei' ? { info, status: patch.status } : null
-      return needAccount(reason, keep)
-    }
+    // sem conta: guarda no aparelho (needAccount só conta a 1ª marcação e deixa seguir)
+    if (guest && needAccount(patch.favorite !== undefined ? 'favorito' : GUEST_STATUS[patch.status] || 'javi')) return
     if (patch.status && disliked) removeDislike(`${type}:${id}`)
     updateTitle(info, patch)
   }
@@ -197,7 +194,7 @@ export default function Details() {
         ))}
       </div>
 
-      {!row?.status && d && !guest && (disliked
+      {!row?.status && d && (disliked
         ? <p className="muted xs nopeline">🙅 Você não curte este título: ele não aparece nas suas recomendações. <button className="link" onClick={() => removeDislike(`${type}:${id}`)}>Desfazer</button></p>
         : <p className="nopeline"><button className="link muted xs" onClick={() => addDislike({ ...d, id: Number(id) }, type)}>🙅 Não curto</button></p>)}
       {/* direção e estreia no Brasil: logo abaixo dos botões (antes ficavam espremidos ao lado da capa) */}
@@ -218,7 +215,7 @@ export default function Details() {
       {trailer && (
         <a className="btn wide trailer" href={trailer} target="_blank" rel="noreferrer">▶ Ver trailer</a>
       )}
-      {type === 'movie' && d && !guest && scene.loaded && !scene.fixed && scene.mine === null && !sceneAsked && (sceneOpen || (type === 'movie' && row?.status === 'assistido' && maybeInTheaters(d))) && (
+      {type === 'movie' && d && scene.loaded && !scene.fixed && scene.mine === null && !sceneAsked && (sceneOpen || (type === 'movie' && row?.status === 'assistido' && maybeInTheaters(d))) && (
         <section className="box sceneask">
           <p className="sm"><b>🎬 {type === 'tv' ? 'Esta série costuma ter cena pós-créditos?' : 'Quantas cenas pós-créditos tinha?'}</b> <span className="muted">Ajuda quem ainda vai ver (sem spoiler).</span></p>
           <div className="btnrow">
@@ -365,6 +362,6 @@ function SceneChip({ scene, type, canTell, onTell }) {
   const confirmed = scene.confirm > 0 && <span className="sub"> · confirmado por {scene.confirm} {scene.confirm === 1 ? 'pessoa' : 'pessoas'}</span>
   if (scene.state === 'tem') return <p className="scene s-tem">🎬 {type === 'tv' ? 'Costuma ter cena pós-créditos' : sceneText(scene.count)}{confirmed}</p>
   if (scene.state === 'nao') return <p className="scene s-nao">Sem cena pós-créditos{confirmed}</p>
-  if (scene.mine !== null || !canTell) return <p className="scene s-q">Cena pós-créditos: ainda não sabemos{scene.mine !== null && <span className="sub"> · seu aviso já conta</span>}</p>
+  if (scene.mine !== null || !canTell) return <p className="scene s-q">Cena pós-créditos: ainda não sabemos{scene.mine !== null && <span className="sub"> · {isGuest() ? 'seu aviso conta quando você criar a conta' : 'seu aviso já conta'}</span>}</p>
   return <button type="button" className="scene s-q" onClick={onTell}>Ainda não sabemos, viu {type === 'tv' ? 'a série' : 'o filme'}? Conte</button>
 }

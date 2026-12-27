@@ -19,9 +19,12 @@ import SatisfactionCard from '../components/SatisfactionCard'
 import { isGuest, goAuth } from '../guest'
 import { GuestIntro } from '../components/Pitch'
 import TesterCall, { testerCallVisible } from '../components/TesterCall'
+import { InviteCard, countMarks } from '../components/GuestInvite'
 
-// O que quem está sem conta vê no Início (só o que não depende da lista da pessoa)
-const PUBLIC_SECTIONS = new Set(['em-alta', 'cinemas', 'lancamentos-filmes', 'lancamentos-series', 'filmes', 'series', 'animes'])
+// O que quem está sem conta vê no Início: as fileiras públicas e as que saem do que ela marcou no aparelho
+// (fora: as que dependem do servidor, como bolha, indicados e a pergunta de nota)
+const PUBLIC_SECTIONS = new Set(['em-alta', 'cinemas', 'lancamentos-filmes', 'lancamentos-series', 'filmes', 'series', 'animes',
+  'continuar', 'quero', 'novidades', 'proximos', 'sugeridos', 'fav-atores', 'fav-vozes'])
 
 // Fileiras que vêm do TMDB (públicas): carregam sob demanda e não repetem título entre si
 const LISTS_ON_HOME = ['em-alta', 'cinemas', 'lancamentos-filmes', 'lancamentos-series', 'filmes', 'series', 'animes']
@@ -55,7 +58,9 @@ export default function Home() {
   // Um convite por vez: enquanto o aviso de testadores aparece, o "Criar conta grátis" das boas-vindas fica guardado.
   // Volta sozinho quando o teste fechado acabar (TESTER_CALL.enabled = false em src/config.js).
   const [tester] = useState(testerCallVisible)
-  const mine = (fn) => () => (guest ? Promise.resolve(null) : fn())
+  const mine = (fn) => () => fn()
+  const server = (fn) => () => (guest ? Promise.resolve(null) : fn())
+  const marked = useStore((s) => (guest ? countMarks(s) : 0))
   const titles = useStore((s) => s.titles)
   const episodes = useStore((s) => s.episodes)
   const unread = useUnread()
@@ -86,8 +91,8 @@ export default function Home() {
   const nShows = Object.values(titles).filter((t) => t.media_type === 'tv' && (t.status === 'assistindo' || t.status === 'assistido')).length
   const tw = useAsync(mine(() => followedShows()), [nShows], 'home:tv')
   const sg = useAsync(mine(() => suggestions().then((l) => l.slice(0, 20))), [nTitles], 'home:sug')
-  const bt = useAsync(mine(() => bubbleTop()), [], 'home:bolha')
-  const rec = useAsync(mine(() => myRecommendations()), [], 'home:indicados')
+  const bt = useAsync(server(() => bubbleTop()), [], 'home:bolha')
+  const rec = useAsync(server(() => myRecommendations()), [], 'home:indicados')
   const [hidden, setHidden] = useState(() => new Set())
   const recs = (rec.data || []).filter((t) => {
     const k = `${t.media_type}:${t.tmdb_id}`
@@ -134,9 +139,9 @@ export default function Home() {
     sugeridos: !sg.loading && !sg.data?.length, nota: true, indicados: !recs.length, bolha: !bt.data?.length, 'fav-atores': true, 'fav-vozes': true }
   const firstId = visible.find((id) => !empty[id] && !id.startsWith('cat:'))
   const P = (id) => (id === firstId ? 4 : 0)
-  // ✕ de Não curto em toda fileira que o app monta (só com conta: sem conta não há onde guardar).
+  // ✕ de Não curto em toda fileira que o app monta (sem conta, fica guardado no aparelho).
   // A dica do ✕ aparece uma vez só, na primeira dessas fileiras.
-  const nc = !guest
+  const nc = true
   const hintId = nc ? visible.find((id) => (id === 'sugeridos' ? !empty.sugeridos : LISTS_ON_HOME.includes(id) || id.startsWith('cat:'))) : null
   const H = (id) => id === hintId
   const SECTIONS = {
@@ -201,8 +206,13 @@ export default function Home() {
           </>
         )}
       </header>
-      {guest && !tester && <GuestIntro />}
-      <TesterCall />
+      {/* sem conta e já marcou algo: o convite para criar conta toma o lugar das boas-vindas e da chamada de testadores */}
+      {guest && marked > 0 ? <InviteCard /> : (
+        <>
+          {guest && !tester && <GuestIntro />}
+          <TesterCall />
+        </>
+      )}
       {guest && <GuestSearch />}
       {!guest && <StartCard n={nTitles} />}
       {!guest && <RetroCard titles={titles} episodes={episodes} />}

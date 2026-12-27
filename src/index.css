@@ -1016,3 +1016,19 @@ input, select, textarea { font-size: max(16px, 1em); }
 .testercall .tctext { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
 .testercall .tcbtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
 .testercall .tcsub { height: 18px; width: auto; margin-top: 2px; opacity: .9; }
+
+/* Sem conta: convite para criar conta depois da 1ª marcação (cartão no Início, faixa fina nas outras páginas) */
+.gix { flex: none; width: 44px; height: 44px; border: 0; background: none; color: var(--muted); font-size: 22px; line-height: 1; border-radius: 99px; }
+.guestinvite { position: relative; display: flex; flex-direction: column; gap: 10px; margin: 0 0 14px; padding: 16px 16px 14px;
+  border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
+.guestinvite .gix { position: absolute; top: 2px; right: 2px; }
+.guestinvite .gititle { display: flex; align-items: center; gap: 10px; margin: 0; padding-right: 36px; font-size: 18px; line-height: 1.25; }
+.guestinvite .gititle svg { flex: none; }
+.guestinvite .gitext { margin: 0; color: #c9ced6; }
+.guestinvite .gios { margin: 0; }
+.guestinvite .girow { display: flex; align-items: center; gap: 8px; }
+.guestinvite .girow > * { flex: 1; min-height: 44px; }
+.guestbar { display: flex; align-items: center; gap: 8px; max-width: 900px; margin: 0 auto;
+  padding: calc(4px + env(safe-area-inset-top, 0px)) 4px 4px 16px; background: var(--surface2); border-bottom: 1px solid var(--line); }
+.guestbar p { flex: 1; min-width: 0; margin: 0; font-size: 13px; line-height: 1.3; }
+.guestbar .btn.sm { min-height: 36px; padding: 0 12px; font-size: 13px; border-radius: 99px; }

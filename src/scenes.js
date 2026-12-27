@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import { tmdb } from './tmdb'
+import { useStore, guestSceneVote } from './store'
 
 const KW = new Set([179430, 179431]) // aftercreditsstinger, duringcreditsstinger
 
@@ -44,6 +45,7 @@ export function useScene(type, id, d) {
   const key = `${type}:${id}`
   const tmdbFlag = fromKeywords(d)
   const fixed = CONFIRMED[key]
+  const localVote = useStore((s) => s.sceneVotes?.[key]) // sem conta: voto guardado no aparelho
   useEffect(() => {
     if (!supabase || !id) return
     let live = true
@@ -59,13 +61,14 @@ export function useScene(type, id, d) {
   async function vote(n) {
     const has = n > 0
     setVotes((v) => ({ ...v, sim: (v?.sim || 0) + (has ? 1 : 0) - (v?.meu === true ? 1 : 0), nao: (v?.nao || 0) + (has ? 0 : 1) - (v?.meu === false ? 1 : 0), qtd: has ? v?.qtd || n : v?.qtd, meu: has }))
+    if (guestSceneVote(type, id, n)) return // sem conta: vai para o servidor quando a conta for criada
     const { data: u } = await supabase.auth.getUser()
     await supabase.from('scene_votes').upsert({ user_id: u.user.id, media_type: type, tmdb_id: Number(id), has_scene: has, scenes: has ? n : 0 })
   }
   const st = sceneState(tmdbFlag, votes)
   return { ...st, ...(fixed && { state: fixedState(fixed), count: fixed.count, note: fixed.note, fixed: true,
     confirm: fixed.count > 0 ? votes?.sim || 0 : votes?.nao || 0 }),
-    loaded: !!fixed || (votes != null && tmdbFlag != null), mine: votes?.meu ?? null, vote }
+    loaded: !!fixed || (votes != null && tmdbFlag != null), mine: votes?.meu ?? (localVote != null ? localVote > 0 : null), vote }
 }
 
 /** Capas em cartaz: só consulta as etiquetas do TMDB (leve, guardado por 7 dias) */

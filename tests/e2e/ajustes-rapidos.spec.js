@@ -69,8 +69,9 @@ test('R2: cena pós-créditos do filme: "tem" no topo; "sem" e "conte" numa linh
   const ask = page.locator('.scenerow .scene')
   await expect(ask).toHaveText('Ainda não sabemos, viu o filme? Conte')
   await expect(page.locator('.dhead .scene')).toHaveCount(0)
-  await ask.click() // sem conta: pede a conta
-  await expect(page.getByRole('dialog', { name: 'Avise da cena pós-créditos' })).toBeVisible()
+  await ask.click() // sem conta também dá para avisar (fica no aparelho até criar a conta)
+  await expect(page.locator('.sceneask')).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   expect(errors).toEqual([])
 })
 
@@ -178,7 +179,8 @@ test('R9: o ☆/✓ da capa tem área de toque de 44 px e uma dica na primeira v
   const hit = await check.evaluate((el) => { const r = el.getBoundingClientRect(); return !!document.elementFromPoint(r.left - 5, r.top + r.height / 2)?.closest('.minicheck') })
   expect(hit).toBe(true)
   await check.click()
-  await expect(page.getByRole('dialog')).toBeVisible() // sem conta: pede a conta
+  await expect(page.getByRole('dialog')).toHaveCount(0) // sem conta: marca no aparelho
+  await expect(page.getByRole('region', { name: 'Convite para criar conta' })).toBeVisible() // e o convite toma o lugar das faixas do topo
   await expect(hint).toHaveCount(0)
 })
 

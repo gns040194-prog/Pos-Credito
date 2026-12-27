@@ -1,5 +1,5 @@
-// Modo visitante: quem não tem conta consulta o app; tudo que guarda dados pede para criar conta.
-// Nada da pessoa é salvo no aparelho, só o título que ela tocou (por 30 minutos) para entrar na lista depois do cadastro.
+// Modo visitante: quem não tem conta usa o app e o que marca fica guardado só neste aparelho (src/store.js, loadGuest).
+// Ao criar a conta, tudo vai para ela. Continuam pedindo conta só o que precisa do servidor: Juntos, convites, avisos, Perfil e números, importar.
 // Os contadores somam totais do dia, sem saber quem é (sem e-mail, IP ou identificador).
 import { supabase } from './supabase'
 
@@ -17,11 +17,16 @@ const ONCE = 'poscredito:visitante-contado'
 const PENDING_MS = 30 * 60 * 1000
 
 // Motivos aceitos pelo servidor (o mesmo vale no script do banco)
-export const REASONS = ['quero', 'javi', 'episodio', 'favorito', 'lista', 'naocurto', 'cena', 'juntos', 'minhalista', 'perfil', 'entrar', 'inicio']
+export const REASONS = ['quero', 'javi', 'episodio', 'favorito', 'lista', 'naocurto', 'cena', 'juntos', 'minhalista', 'perfil', 'entrar', 'inicio', 'convite']
+// Sem conta, isto já funciona e fica guardado no aparelho (não pede conta)
+const ON_DEVICE = new Set(['quero', 'javi', 'episodio', 'favorito', 'lista', 'naocurto', 'cena'])
 
 // M7: os toques do caminho até a conta (o mesmo vale no script supabase/caminho-visitante.sql)
 // inicio = "Criar conta grátis" da apresentação; topo = "Entrar" do topo; pedido-criar / pedido-entrar = botões do pedido de conta
-export const STEPS = ['inicio', 'topo', 'pedido-criar', 'pedido-entrar']
+// marcou = primeira vez que alguém marca algo sem conta neste aparelho (uma vez por aparelho; é assim que sabemos quantos usam sem conta)
+// convite = toque em criar conta no convite do topo ("Seus títulos estão só neste aparelho"); script supabase/marcar-sem-conta.sql
+export const STEPS = ['inicio', 'topo', 'pedido-criar', 'pedido-entrar', 'marcou', 'convite']
+const MARKED = 'poscredito:visitante-marcou'
 
 const rpc = (fn, args) => { try { supabase?.rpc(fn, args).then(() => {}, () => {}) } catch { /* nunca atrapalha */ } }
 
@@ -50,6 +55,7 @@ function countPrompt(reason) {
  */
 export function needAccount(reason, pending) {
   if (!guest) return false
+  if (ON_DEVICE.has(reason)) { countFirstMark(); return false } // guarda no aparelho
   asked = pending?.info ? pending : null
   countPrompt(reason)
   // nome e capa só para o pedido mostrar o título tocado (nada disso é enviado)
@@ -66,6 +72,21 @@ export function countStep(step) {
     sessionStorage.setItem(k, '1')
   } catch { return }
   rpc('count_visitor_step', { p_step: step })
+}
+
+/** Conta, uma vez por aparelho, a primeira marcação feita sem conta (total do dia, sem saber quem é) */
+export function countFirstMark() {
+  try {
+    if (localStorage.getItem(MARKED)) return
+    localStorage.setItem(MARKED, '1')
+  } catch { return }
+  rpc('count_visitor_step', { p_step: 'marcou' })
+}
+
+/** Abre o pedido de conta a partir do convite do topo (sem contar como pedido por motivo) */
+export function openInvite() {
+  asked = null
+  window.dispatchEvent(new CustomEvent(ASK, { detail: { reason: 'convite' } }))
 }
 
 /** Vai para a tela de entrada (criar ou entrar), lembrando que veio do modo visitante */
