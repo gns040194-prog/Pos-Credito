@@ -88,7 +88,7 @@ export default function Profile({ user }) {
       </Group>
       <Group>
         <Row icon="perfil" title="Minha conta" sub="Dados, backup, sair e excluir conta" onClick={() => nav('/conta')} chevron />
-        <Row icon="sobre" title="Sobre" sub="Tutorial, privacidade e termos" onClick={() => nav('/sobre')} chevron />
+        <Row icon="sobre" title="Sobre" sub="Privacidade, termos e versão" onClick={() => nav('/sobre')} chevron />
         {supportVisible() && pix && <Row icon="apoiar" title="Apoiar o desenvolvedor" sub="Opcional, por Pix. Não libera nada." onClick={() => nav('/apoie')} chevron />}
       </Group>
 
