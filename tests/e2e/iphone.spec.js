@@ -29,13 +29,18 @@ test('iPhone: Início sem conta abre, rola e carrega as fileiras de baixo, sem e
   expect(errors).toEqual([])
 })
 
-test('iPhone: página do título abre com Onde assistir e o pedido de conta aparece ao tocar em Quero assistir', async ({ page }) => {
+test('iPhone: página do título abre com Onde assistir; Quero assistir sem conta guarda no aparelho e o convite avisa do Safari', async ({ page }) => {
   const { errors } = await mockApp(page, { tmdb })
   await page.goto('/#/t/movie/101')
   await expect(page.locator('.dhead h1')).toHaveText('Alta 2')
   await expect(page.getByRole('heading', { name: 'Onde assistir no Brasil' })).toBeVisible()
   await page.locator('.statusgrid').getByRole('button', { name: 'Quero assistir' }).tap()
-  await expect(page.getByRole('dialog')).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Convite para criar conta' })).toBeVisible() // faixa no topo
+  await page.goto('/')
+  const card = page.getByRole('region', { name: 'Convite para criar conta' })
+  await expect(card).toContainText('Seu 1 título está só neste aparelho')
+  await expect(card).toContainText('No iPhone, o navegador pode apagar o que você marcou depois de uns 7 dias sem abrir.')
   expect(errors).toEqual([])
 })
 
@@ -72,5 +77,17 @@ test('iPhone: link de recuperação de senha abre a tela de nova senha (sem tela
   await expect(page.getByRole('heading', { name: 'Nova senha' })).toBeVisible()
   await expect(page.getByLabel('Confirme a nova senha')).toBeVisible()
   expect(page.url()).not.toContain('access_token')
+  expect(errors).toEqual([])
+})
+
+test('iPhone: com o celular no modo claro, o app abre claro (fundo, barra e título legíveis)', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  const { errors } = await mockApp(page, { tmdb })
+  await page.goto('/#/t/movie/101')
+  await expect(page.locator('.dhead h1')).toHaveText('Alta 2')
+  expect(await page.evaluate(() => document.documentElement.dataset.tema)).toBe('claro')
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(246, 244, 242)')
+  expect(await page.locator('.dhead h1').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(22, 23, 28)')
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f6f4f2')
   expect(errors).toEqual([])
 })

@@ -3,10 +3,11 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { HashRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { supabase, AUTH_LINK } from './supabase'
 import { isConfigured, VISITOR_MODE } from './config'
-import { loadUser, clearUser, updateTitle, myId } from './store'
+import { loadUser, loadGuest, clearUser, updateTitle, myId } from './store'
 import { setGuestFlag, countVisit, takePending, countVisitorSignup, GO_AUTH, justSavedKey } from './guest'
 import { captureRede, countLinkSignup } from './origem'
 import AccountSheet, { GuestWall } from './components/AccountSheet'
+import GuestInvite from './components/GuestInvite'
 import { BottomNav, SyncBadge, Spinner } from './components/ui'
 import Auth from './pages/Auth'
 import Home from './pages/Home'
@@ -119,7 +120,7 @@ function useLegalHash() {
 // Telas do app: trocam dentro da transição (deslizar/esmaecer) quando o navegador suporta
 function Pages({ user, guest }) {
   const shown = useShownLocation()
-  // Sem conta: telas que guardam dados mostram o convite para criar conta
+  // Sem conta: Minha lista, listas, calendário e Não curto funcionam com o que está no aparelho; as telas que precisam do servidor mostram o convite para criar conta
   const g = (el, reason = 'minhalista') => (guest ? <GuestWall reason={reason} /> : el)
   return (
     <>
@@ -127,7 +128,7 @@ function Pages({ user, guest }) {
       <ErrorBoundary resetKey={shown.loc}><Suspense fallback={<Spinner />}><Routes location={shown.loc}>
         <Route path="/" element={<Home />} />
         <Route path="/buscar" element={<Search />} />
-        <Route path="/lista" element={g(<MyList />)} />
+        <Route path="/lista" element={<MyList />} />
         <Route path="/stats" element={g(<Stats />, 'perfil')} />
         <Route path="/perfil" element={g(<Profile user={user} />, 'perfil')} />
         <Route path="/t/:type/:id" element={<Details />} />
@@ -139,12 +140,12 @@ function Pages({ user, guest }) {
         <Route path="/pessoa/:id" element={<Person />} />
         <Route path="/dublador/:name" element={<Dubber />} />
         <Route path="/importar" element={g(<Import />)} />
-        <Route path="/lista/:id" element={g(<ListPage />, 'lista')} />
+        <Route path="/lista/:id" element={<ListPage />} />
         <Route path="/retrospectiva/:ano" element={g(<Retro />, 'perfil')} />
         <Route path="/juntos" element={g(<Juntos />, 'juntos')} />
         <Route path="/sugestoes" element={g(<Feedback />, 'perfil')} />
-        <Route path="/calendario" element={g(<Calendar />, 'episodio')} />
-        <Route path="/nao-curto" element={g(<NotLiked />, 'naocurto')} />
+        <Route path="/calendario" element={<Calendar />} />
+        <Route path="/nao-curto" element={<NotLiked />} />
         {supportVisible() && <Route path="/apoie" element={g(<Support />, 'perfil')} />}
         <Route path="/juntos/:sid" element={g(<Match />, 'juntos')} />
         <Route path="/conta" element={g(<Account user={user} />, 'perfil')} />
@@ -218,8 +219,9 @@ export default function App() {
   }, [])
   useEffect(() => {
     if (uid) { loadUser(session.user); pingToday().catch(() => {}); countLinkSignup() }
+    else if (guest) loadGuest() // sem conta: o que a pessoa marca fica no aparelho
     else clearUser()
-  }, [uid]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [uid, guest]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!isConfigured)
     return (
@@ -236,6 +238,7 @@ export default function App() {
     if (!recovery && invite && !authMode) return <Suspense fallback={<Spinner />}><PublicInvite kind={invite.kind} id={invite.id} onAuth={setAuthMode} /></Suspense>
     if (guest) return (
       <HashRouter key="visitante">
+        <GuestInvite />
         <main>
           <Pages guest />
         </main>

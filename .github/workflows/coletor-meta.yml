@@ -1,0 +1,43 @@
+name: Coletor das redes (Meta)
+
+# Lê os números do Instagram, da Página do Facebook e do Threads na API oficial da Meta e grava no
+# Supabase pela função coletor_social_save (só inclui números, fonte "api_meta").
+# Tokens só nos Secrets do repositório. Nada disso vai para o app.
+#
+# Ligar a coleta diária: em Settings > Secrets and variables > Actions > Variables, criar
+# COLETA_META_LIGADA com o valor sim. Sem ela, o horário não roda nada; dá para rodar na mão
+# em Actions > Coletor das redes (Meta) > Run workflow.
+on:
+  schedule:
+    - cron: '0 9 * * *' # 06:00 em São Paulo
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coletor-meta
+  cancel-in-progress: false
+
+jobs:
+  coletar:
+    if: github.event_name == 'workflow_dispatch' || vars.COLETA_META_LIGADA == 'sim'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node coletor/meta.mjs
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          COLETOR_CHAVE: ${{ secrets.COLETOR_CHAVE }}
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+          META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
+          META_APP_ID: ${{ secrets.META_APP_ID }}
+          META_APP_SECRET: ${{ secrets.META_APP_SECRET }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}

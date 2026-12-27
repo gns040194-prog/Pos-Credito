@@ -8,7 +8,8 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 2 : 3,
   reporter: process.env.CI ? 'github' : 'list',
-  use: { baseURL: 'http://localhost:4174', trace: 'off', serviceWorkers: 'block' },
+  // colorScheme: os testes antigos foram escritos para o tema escuro; os do tema claro pedem o claro (tests/e2e/tema-claro.spec.js)
+  use: { baseURL: 'http://localhost:4174', trace: 'off', serviceWorkers: 'block', colorScheme: 'dark' },
   projects: [
     // celular Android (Chrome): todos os testes. É o que roda antes de publicar (npm test).
     { name: 'android', use: { ...devices['Pixel 7'] }, testIgnore: /iphone\.spec\.js/ },

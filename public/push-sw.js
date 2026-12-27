@@ -5,7 +5,7 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(d.title || 'Pós-Crédito', {
       body: d.body || 'Você tem um novo aviso',
-      icon: 'icon-192.png',
+      icon: 'icon-192-v2.png',
       badge: 'badge-96.png',
       tag: d.tag,
       renotify: false,

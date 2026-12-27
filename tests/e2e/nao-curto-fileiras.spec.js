@@ -37,11 +37,20 @@ test('com conta: toda capa das fileiras do app tem o ✕, a dica aparece uma vez
   expect(errors).toEqual([])
 })
 
-test('sem conta: as fileiras públicas não mostram o ✕ (não há onde guardar)', async ({ page }) => {
-  const { errors } = await mockApp(page, { tmdb })
+test('sem conta: o ✕ também aparece, guarda no aparelho e, ao entrar, junta com o Não curto que a conta já tinha', async ({ page }) => {
+  const sent = []
+  const old = { naoCurto: [{ k: 'movie:999', t: 'Antigo', p: null, g: [], at: 1 }], at: 1 }
+  const { errors } = await mockApp(page, { tmdb, db: { user_settings: (req) => { if (req.method() !== 'GET') { sent.push(JSON.parse(req.postData() || '{}')); return null } return { settings: old, updated_at: '2026-12-01T12:00:00Z' } } } })
   await page.goto('/')
-  await expect(covers(row(page, 'Em cartaz nos cinemas'))).toHaveCount(3)
-  await expect(page.locator('.page.home .nopebtn')).toHaveCount(0)
+  const cine = row(page, 'Em cartaz nos cinemas')
+  await expect(covers(cine)).toHaveCount(3)
+  await expect(cine.locator('.nopebtn')).toHaveCount(3)
+  await cine.locator('.dislikeable', { hasText: 'Cinema Dois' }).locator('.nopebtn').tap()
+  await expect(page.locator('.page.home .cardtitle', { hasText: 'Cinema Dois' })).toHaveCount(0)
+  await page.goto('/#/nao-curto')
+  await expect(page.locator('.nopelist')).toContainText('Cinema Dois')
+  await login(page)
+  await expect.poll(() => sent.at(-1)?.settings?.naoCurto?.map((x) => x.k).sort(), { timeout: 10_000 }).toEqual(['movie:302', 'movie:999'])
   expect(errors).toEqual([])
 })
 
