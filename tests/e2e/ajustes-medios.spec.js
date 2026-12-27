@@ -151,7 +151,7 @@ test('M6: degradê vinho discreto no topo do Início e da tela de entrar, sem me
   expect(await page.locator('.auth').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('rgb(39, 17, 27)')
 })
 
-test('M7: conta (só o total do dia) os toques do visitante até a conta: apresentação, Entrar do topo e pedido de conta', async ({ page }) => {
+test('M7: conta (só o total do dia) os toques do visitante até a conta: apresentação, Entrar do topo, 1ª marcação, convite e pedido de conta', async ({ page }) => {
   await semAvisoTestadores(page) // as boas-vindas só aparecem sem o aviso de testadores na tela
   const { calls } = await mockApp(page, { tmdb: lists({ other: (p) => (p === '/movie/101' ? { ...movie(101, 'Alta 2'), genres: [], credits: { cast: [], crew: [] }, release_dates: { results: [] }, videos: { results: [] }, keywords: { keywords: [] } } : undefined) }) })
   const steps = () => calls.rpc.filter((c) => c.name === 'count_visitor_step').map((c) => c.args.p_step)
@@ -165,15 +165,17 @@ test('M7: conta (só o total do dia) os toques do visitante até a conta: aprese
   await expect.poll(steps).toEqual(['inicio', 'topo'])
   await page.goto('/#/t/movie/101')
   await page.reload() // a tela de entrar fica até recarregar
-  await page.locator('.statusgrid').getByRole('button', { name: 'Quero assistir' }).click()
+  await page.locator('.statusgrid').getByRole('button', { name: 'Quero assistir' }).click() // sem conta: guarda no aparelho e conta a 1ª marcação
+  const bar = page.getByRole('region', { name: 'Convite para criar conta' })
+  await bar.getByRole('button', { name: 'Criar conta' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Usar e-mail' }).click()
-  await expect.poll(steps).toEqual(['inicio', 'topo', 'pedido-criar'])
+  await expect.poll(steps).toEqual(['inicio', 'topo', 'marcou', 'convite', 'pedido-criar'])
   // o mesmo toque na mesma aba não conta de novo, e quem tem conta não conta nada
   await page.getByRole('button', { name: '← Continuar sem conta' }).click()
-  await page.locator('.statusgrid').getByRole('button', { name: 'Quero assistir' }).click()
+  await bar.getByRole('button', { name: 'Criar conta' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Usar e-mail' }).click()
   await expect(page.locator('.authform h2')).toHaveText('Criar conta')
   await login(page)
   await page.waitForTimeout(300)
-  expect(steps()).toEqual(['inicio', 'topo', 'pedido-criar'])
+  expect(steps()).toEqual(['inicio', 'topo', 'marcou', 'convite', 'pedido-criar'])
 })
