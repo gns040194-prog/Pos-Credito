@@ -11,6 +11,8 @@ q -f tests/sql/base.sql
 # os scripts rodam duas vezes: precisam aceitar rodar de novo sem erro
 for f in supabase/links-por-rede.sql supabase/redes-sociais.sql; do q -f "$f"; q -f "$f"; done
 q -f tests/sql/redes.sql >/dev/null
+for f in supabase/lancamentos/redes-2026-12-24.sql supabase/lancamentos/redes-2026-12-24.sql; do q -f "$f"; done
+q -f tests/sql/lancamento.sql >/dev/null
 # horário dos avisos: imitação do que já existe, o script duas vezes, os testes
 q -f tests/sql/avisos-base.sql
 q -f supabase/horario-avisos.sql >/dev/null; q -f supabase/horario-avisos.sql >/dev/null
