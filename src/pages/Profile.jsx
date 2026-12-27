@@ -1,10 +1,10 @@
 import { useDislikes } from '../dislike'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PushToggle from '../components/PushToggle'
 import PushTime from '../components/PushTime'
 import ThemePicker from '../components/ThemePicker'
-import { useStore, setNickname } from '../store'
+import { useStore, useProfile } from '../store'
 import { Row, Group } from '../components/Settings'
 import { CONTACT_EMAIL } from '../config'
 import { StatsPanel } from './Stats'
@@ -14,6 +14,10 @@ import { spoilerProtection, setSpoilerProtection } from '../prefs'
 import { Avatar, Icon, BACK } from '../components/ui'
 import { supportVisible } from '../config'
 import { useFlag } from '../flags'
+import { Icone } from '../components/Icone'
+import Assistindo from '../components/Assistindo'
+
+const EditarPerfil = lazy(() => import('../components/EditarPerfil'))
 
 const PEN = 'editar'
 
@@ -22,8 +26,9 @@ export default function Profile({ user }) {
   const pix = useFlag('pix') // apoio por Pix: interruptor do painel (desligado se não der para ler)
   const nav = useNavigate()
   const myName = useStore((s) => s.names[user.id]) || user.email.split('@')[0]
+  const me = useProfile(user.id)
+  const novo = useStore((s) => s.perfilCols !== false) // o banco já tem foto, frase e assistindo agora
   const [editing, setEditing] = useState(false)
-  const [nick, setNick] = useState('')
   const [cityOpen, setCityOpen] = useState(false)
   const [city, setCityState] = useState(getCity)
   useEffect(() => {
@@ -33,11 +38,6 @@ export default function Profile({ user }) {
   }, [])
   const [spoiler, setSpoiler] = useState(spoilerProtection)
 
-  async function saveNick(e) {
-    e.preventDefault()
-    if (!nick.trim()) return setEditing(false)
-    try { await setNickname(nick); setEditing(false) } catch { alert('Precisa de internet para salvar o apelido.') }
-  }
   return (
     <div className="page profile">
       <div className="dtop"><button className="back static" onClick={() => nav(-1)} aria-label="Voltar"><Icon d={BACK} /></button></div>
@@ -45,19 +45,16 @@ export default function Profile({ user }) {
       <div className="pcols">
       <div className="pcol">
       <div className="phero">
-        <Avatar id={user.id} name={myName} size={76} />
-        {editing ? (
-          <form className="nickedit" onSubmit={saveNick}>
-            <input autoFocus maxLength={30} value={nick} onChange={(e) => setNick(e.target.value)} placeholder="Seu apelido" aria-label="Apelido" />
-            <button className="btn sm primary">Salvar</button>
-          </form>
-        ) : (
-          <button className="pname" onClick={() => { setNick(myName); setEditing(true) }} aria-label="Editar apelido">
-            {myName} <Icon d={PEN} size={16} />
-          </button>
-        )}
-        <span className="muted xs">{user.email}</span>
-        <span className="muted xs">Seu apelido aparece para quem assiste junto com você</span>
+        <button className="pava" onClick={() => setEditing(true)} aria-label="Trocar foto ou avatar">
+          <Avatar id={user.id} name={myName} size={100} />
+          {novo && <span className="pcam" aria-hidden="true"><Icone nome="foto" size={16} /></span>}
+        </button>
+        <button className="pname" onClick={() => setEditing(true)} aria-label="Editar perfil">
+          {myName} <Icon d={PEN} size={16} />
+        </button>
+        {me?.bio ? <p className="pbio">{me.bio}</p> : novo && <button className="link sm" onClick={() => setEditing(true)}>Escrever uma frase sobre você</button>}
+        <Assistindo p={me} />
+        <span className="muted xs">{novo ? 'Só a sua bolha e quem assiste junto com você veem isso' : 'Seu apelido aparece para quem assiste junto com você'}</span>
       </div>
 
       {/* Logo de cara: rever o tutorial e falar com a gente (antes ficavam escondidos no Sobre) */}
@@ -95,6 +92,7 @@ export default function Profile({ user }) {
       </div>
       </div>
       {cityOpen && <CityPicker onClose={() => setCityOpen(false)} />}
+      {editing && <Suspense fallback={null}><EditarPerfil user={user} onClose={() => setEditing(false)} /></Suspense>}
     </div>
   )
 }

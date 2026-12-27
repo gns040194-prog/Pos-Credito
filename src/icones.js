@@ -26,6 +26,7 @@ export const ICONES = {
   "sino-desligado": "<path d=\"M5.5 17 V11 A6.5 6.5 0 0 1 18.5 11 V17 L20 18.5 H4 Z\"/><path d=\"M9.5 21 H14.5\"/><path d=\"M5.1 3.3 L18.9 20.7\"/>", // Sem avisos (Comuns)
   "compartilhar": "<path d=\"M20 9.5 H11 A6 6 0 0 0 5 15.5 V20\"/><path d=\"M21.5 9.5 L15.0 13.3 L15.0 5.7Z\" fill=\"currentColor\" stroke=\"none\"/>", // Compartilhar (Comuns)
   "editar": "<g transform=\"rotate(30 12 12)\"><path d=\"M10 3 H14 V16.5 L12 20.5 L10 16.5 Z\"/><path d=\"M10 6.5 H14\"/></g>", // Editar (Comuns)
+  "foto": "<path d=\"M3 7 H7.5 L9 4.5 H15 L16.5 7 H21 V19.5 H3 Z\"/><circle cx=\"12\" cy=\"13\" r=\"3.7\"/>", // Foto (Livros)
   "apagar": "<path d=\"M3.5 6.5 H20.5 M9.5 6.5 V3.5 H14.5 V6.5\"/><path d=\"M5.8 6.5 L7 20.5 H17 L18.2 6.5\"/><path d=\"M10.3 10.5 V16.5 M13.7 10.5 V16.5\"/>", // Apagar (Comuns)
   "sair": "<path d=\"M12 3.5 H5 V20.5 H12\"/><path d=\"M9.5 12 H17\"/><path d=\"M22.0 12.0 L16.0 15.5 L16.0 8.5Z\" fill=\"currentColor\" stroke=\"none\"/>", // Sair (Comuns)
   "sincronizar": "<path d=\"M19 12 A7 7 0 0 1 7.2 17.1\"/><path d=\"M5 12 A7 7 0 0 1 16.8 6.9\"/><path d=\"M19.8 4.2 L15.6 9.2 L13.4 3.1Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M4.2 19.8 L8.4 14.8 L10.6 20.9Z\" fill=\"currentColor\" stroke=\"none\"/>", // Sincronizar (Comuns)

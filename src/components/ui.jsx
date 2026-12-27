@@ -2,7 +2,9 @@ import { Link, NavLink } from 'react-router-dom'
 import { useRelease, ribbonDate } from '../releases'
 import { useSceneCard } from '../scenes'
 import { img, titleOf, yearOf, typeOf } from '../tmdb'
-import { useSyncStatus } from '../store'
+import { useSyncStatus, useProfile } from '../store'
+import { avatarUrl } from '../avatares'
+import { useFoto } from '../perfil'
 import { HomeCard as QuickHome, CheckHint } from './QuickCard'
 import { Dislikeable, DislikeHint } from '../dislike'
 import { Icone, IconeTexto } from './Icone'
@@ -158,7 +160,12 @@ export const USERS = 'juntos'
 const COLORS = ['#e5484d', '#3dd68c', '#f5c451', '#5eb0ef', '#c084fc', '#ff8b3e', '#2dd4bf']
 export const colorOf = (id = '') => COLORS[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length]
 
+/** Foto ou avatar escolhido no Perfil; sem nada escolhido (ou carregando), a letra do apelido */
 export function Avatar({ id, name, size = 26 }) {
+  const av = useProfile(id)?.avatar
+  const foto = useFoto(id, av)
+  const src = foto || avatarUrl(av)
+  if (src) return <span className="avatar pic" title={name} style={{ width: size, height: size }}><img src={src} alt="" /></span>
   return (
     <span className="avatar" title={name} style={{ width: size, height: size, fontSize: size * 0.46, background: colorOf(id) }}>
       {(name || '?').trim().charAt(0).toUpperCase()}
