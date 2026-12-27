@@ -3,9 +3,9 @@
 // O index.html tem uma cópia curtinha desta conta, que roda antes do CSS, para a tela não piscar escura ao abrir.
 export const THEME_KEY = 'poscredito:tema'
 export const THEMES = [
-  { id: 'sistema', icon: '📱', title: 'Igual ao celular', hint: 'Fica claro ou escuro junto com o seu celular' },
-  { id: 'claro', icon: '☀️', title: 'Claro', hint: 'Fundo branco, sempre' },
-  { id: 'escuro', icon: '🌙', title: 'Escuro', hint: 'Fundo preto, sempre' },
+  { id: 'sistema', icon: 'celular', title: 'Igual ao celular', hint: 'Fica claro ou escuro junto com o seu celular' },
+  { id: 'claro', icon: 'sol', title: 'Claro', hint: 'Fundo branco, sempre' },
+  { id: 'escuro', icon: 'lua', title: 'Escuro', hint: 'Fundo preto, sempre' },
 ]
 // Cor da barra do navegador e do celular em cada tema (o mesmo fundo de --bg no index.css)
 const BAR = { claro: '#f6f4f2', escuro: '#0b0c10' }

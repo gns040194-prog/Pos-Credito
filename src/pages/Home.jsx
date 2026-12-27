@@ -20,6 +20,7 @@ import { isGuest, goAuth } from '../guest'
 import { GuestIntro } from '../components/Pitch'
 import TesterCall, { testerCallVisible } from '../components/TesterCall'
 import { InviteCard, countMarks } from '../components/GuestInvite'
+import { Icone, IconeTexto } from '../components/Icone'
 
 // O que quem está sem conta vê no Início: as fileiras públicas e as que saem do que ela marcou no aparelho
 // (fora: as que dependem do servidor, como bolha, indicados e a pergunta de nota)
@@ -165,7 +166,7 @@ export default function Home() {
           {recs.map((t) => (
             <div key={t.media_type + t.tmdb_id} className="recard">
               <Card it={t} type={t.media_type} note={fromText(t.from_names)} />
-              <button className="x" aria-label={`Dispensar ${t.title}`} onClick={() => dismiss(t)}>×</button>
+              <button className="x" aria-label={`Dispensar ${t.title}`} onClick={() => dismiss(t)}><Icone nome="fechar" size={16} /></button>
             </div>
           ))}
         </div>
@@ -222,7 +223,7 @@ export default function Home() {
         ? <Near key={id} on={near.has(id)} onNear={() => reach(id)}>{section(id)}</Near>
         : <Fragment key={id}>{section(id)}</Fragment>))}
       {offline && <div className="empty"><p>{guest ? 'Sem conexão. Tente de novo quando a internet voltar.' : 'Sem conexão. Sua lista continua disponível em “Minha lista”.'}</p></div>}
-      {!guest && <button className="btn wide ghost custom" onClick={() => setEditing(true)}>⚙️ Personalizar início</button>}
+      {!guest && <button className="btn wide ghost custom" onClick={() => setEditing(true)}><IconeTexto nome="personalizar" /> Personalizar início</button>}
       {editing && <HomeCustomizer prefs={prefs} onChange={(p) => { setPrefs(p); savePrefs(p) }} onClose={() => setEditing(false)} />}
     </div>
   )
@@ -242,13 +243,13 @@ function StartCard({ n }) {
   return (
     <div className="retrocard eventcard startcard">
       <div className="evinner">
-        <span aria-hidden="true">🍿</span>
+        <Icone nome="pipoca" size={24} className="evic" />
         <span className="grow">
           <strong>Marque 3 que você já viu</strong>
           <span className="muted xs">{n ? `${n} de 3 · ` : ''}Toque no ✓ das capas abaixo. É com eles que montamos suas sugestões.</span>
         </span>
       </div>
-      <button className="x" aria-label="Dispensar" onClick={close}>×</button>
+      <button className="x" aria-label="Dispensar" onClick={close}><Icone nome="fechar" size={16} /></button>
     </div>
   )
 }
@@ -262,11 +263,11 @@ function RetroCard({ titles, episodes }) {
   return (
     <div className="retrocard">
       <Link to={`/retrospectiva/${y}`} onClick={close}>
-        <span aria-hidden="true">🎁</span>
+        <Icone nome="presente" size={24} className="evic" />
         <span className="grow"><strong>Sua retrospectiva {y} chegou</strong><span className="muted xs">Seu ano em filmes e séries</span></span>
-        <span className="chev">›</span>
+        <span className="chev"><Icone nome="avancar" size={18} /></span>
       </Link>
-      <button className="x" aria-label="Dispensar" onClick={close}>×</button>
+      <button className="x" aria-label="Dispensar" onClick={close}><Icone nome="fechar" size={16} /></button>
     </div>
   )
 }
@@ -284,8 +285,8 @@ function EventBlock({ items, loading, offline, dislike }) {
     return (
       <section className="row eventrow">
         <div className="between">
-          <h2 className="nomb">🎟️ {ev.title}</h2>
-          <button className="x" aria-label={`Esconder ${ev.title}`} onClick={() => close('row')}>×</button>
+          <h2 className="nomb"><IconeTexto nome="ingresso" /> {ev.title}</h2>
+          <button className="x" aria-label={`Esconder ${ev.title}`} onClick={() => close('row')}><Icone nome="fechar" size={16} /></button>
         </div>
         <p className="muted sm evsub">{[ev.price && `Ingressos ${ev.price}`, until, ev.note].filter(Boolean).join(' · ')}</p>
         <div className="hscroll">
@@ -300,14 +301,14 @@ function EventBlock({ items, loading, offline, dislike }) {
   const text = live ? `É agora! ${ev.title}` : `Vem aí: ${ev.title}`
   const sub = live ? [ev.price && `Ingressos ${ev.price}`, until].filter(Boolean).join(' · ') : [span(ev), ev.price && `ingressos ${ev.price}`].filter(Boolean).join(' · ')
   const inner = <>
-    <span aria-hidden="true">🎟️</span>
+    <Icone nome="ingresso" size={24} className="evic" />
     <span className="grow"><strong>{text}</strong><span className="muted xs">{sub}</span></span>
-    {ev.url && <span className="chev">›</span>}
+    {ev.url && <span className="chev"><Icone nome="avancar" size={18} /></span>}
   </>
   return (
     <div className="retrocard eventcard">
       {ev.url ? <a href={ev.url} target="_blank" rel="noopener">{inner}</a> : <div className="evinner">{inner}</div>}
-      <button className="x" aria-label="Dispensar" onClick={() => close('card')}>×</button>
+      <button className="x" aria-label="Dispensar" onClick={() => close('card')}><Icone nome="fechar" size={16} /></button>
     </div>
   )
 }

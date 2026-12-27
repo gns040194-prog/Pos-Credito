@@ -4,20 +4,21 @@ import { readFiles, entriesIMDb, entriesLetterboxd, entriesNetflix, matchAll } f
 import { importTitles, setEpisodes } from '../store'
 import { titleOf, img, isAnime } from '../tmdb'
 import { Icon, BACK, bar } from '../components/ui'
+import { Icone } from '../components/Icone'
 
 const SOURCES = {
   imdb: {
-    name: 'IMDb', emoji: '🟨', accept: '.csv',
+    name: 'IMDb', cor: '#f5c518', accept: '.csv',
     how: ['No site do IMDb (pelo navegador), entre na sua conta.', 'Abra "Suas avaliações" (Your Ratings), toque em ⋮ e em "Exportar".', 'Para a lista de desejos, abra a Watchlist e exporte também.', 'Escolha aqui os arquivos .csv baixados (pode escolher os dois).'],
     parse: entriesIMDb,
   },
   letterboxd: {
-    name: 'Letterboxd', emoji: '🟩', accept: '.zip,.csv',
+    name: 'Letterboxd', cor: '#00c030', accept: '.zip,.csv',
     how: ['No site do Letterboxd, vá em Configurações → Importar e exportar.', 'Toque em "Exportar seus dados" e baixe o arquivo .zip.', 'Escolha aqui o .zip inteiro (não precisa abrir).'],
     parse: entriesLetterboxd,
   },
   netflix: {
-    name: 'Netflix', emoji: '🟥', accept: '.csv',
+    name: 'Netflix', cor: '#e50914', accept: '.csv',
     how: ['No navegador, entre em netflix.com → Conta → Perfis → escolha o perfil.', 'Abra "Atividade de visualização" e toque em "Baixar tudo" no fim da página.', 'Escolha aqui o arquivo .csv baixado.', 'Filmes viram "Já vi"; nas séries, o app tenta marcar os episódios pelo nome.'],
     parse: entriesNetflix,
   },
@@ -75,7 +76,7 @@ export default function Import() {
           <p className="muted sm">Traga o que você já registrou em outro app. Nada do que você já marcou aqui é rebaixado.</p>
           <div className="cats">
             {Object.entries(SOURCES).map(([k, s]) => (
-              <button key={k} className="cat" onClick={() => setSrc(k)}><span className="catemoji">{s.emoji}</span>{s.name}</button>
+              <button key={k} className="cat" onClick={() => setSrc(k)}><span className="catemoji catcor" aria-hidden="true" style={{ background: s.cor }} />{s.name}</button>
             ))}
           </div>
           <p className="muted xs" style={{ marginTop: 14 }}>TV Time: em breve.</p>
@@ -137,7 +138,7 @@ export default function Import() {
 
       {st.phase === 'done' && (
         <section className="box center-t">
-          <div className="obicon" style={{ margin: '8px auto' }}>🎉</div>
+          <div className="obicon" style={{ margin: '8px auto' }}><Icone nome="temporada" size={44} /></div>
           <h2>Importação concluída</h2>
           <p className="sm">{st.n} título(s){st.eps ? ` e ${st.eps} episódio(s)` : ''} adicionados à sua lista.</p>
           <button className="btn primary" onClick={() => nav('/lista')}>Ver minha lista</button>

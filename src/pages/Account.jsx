@@ -6,6 +6,7 @@ import { disablePush } from '../push'
 import { useStore, useSyncStatus, sync, getState, getSetting } from '../store'
 import { Row, Group } from '../components/Settings'
 import { Icon, BACK } from '../components/ui'
+import { IconeTexto } from '../components/Icone'
 
 export function exportData(user) {
   const s = getState()
@@ -60,7 +61,7 @@ function DeleteSheet({ user, onClose }) {
           <li>sua bolha, indicações e os grupos de “Assistir junto” que você criou;</li>
           <li>seu login ({user.email}).</li>
         </ul>
-        <button className="btn wide ghost" onClick={() => exportData(user)}>💾 Baixar meus dados antes</button>
+        <button className="btn wide ghost" onClick={() => exportData(user)}><IconeTexto nome="baixar" /> Baixar meus dados antes</button>
         <label className="sm delconfirm"><span>Para confirmar, digite <b>EXCLUIR</b></span>
           <input value={txt} onChange={(e) => setTxt(e.target.value)} autoCapitalize="characters" autoComplete="off" aria-label="Digite EXCLUIR para confirmar" />
         </label>
@@ -183,18 +184,18 @@ export default function Account({ user }) {
       <div className="dtop"><button className="back static" onClick={() => nav(-1)} aria-label="Voltar"><Icon d={BACK} /></button></div>
       <h1 className="h-sm">Minha conta</h1>
       <Group>
-        <Row icon="✉️" title={user.email} sub={`Entrada: ${how}${since ? ` · desde ${since}` : ''}`} />
-        {hasPassword && <Row icon="🔑" title="Trocar senha" sub="Pede a senha atual e a nova" onClick={() => setPw(true)} />}
-        <Row icon="🔄" title="Sincronizar" sub={syncText} onClick={sync} />
+        <Row icon="email" title={user.email} sub={`Entrada: ${how}${since ? ` · desde ${since}` : ''}`} />
+        {hasPassword && <Row icon="chave" title="Trocar senha" sub="Pede a senha atual e a nova" onClick={() => setPw(true)} />}
+        <Row icon="sincronizar" title="Sincronizar" sub={syncText} onClick={sync} />
       </Group>
       <Group title="Seus dados">
-        <Row icon="📥" title="Importar de outro app" sub="IMDb, Letterboxd ou Netflix" onClick={() => nav('/importar')} chevron />
-        <Row icon="💾" title="Baixar meus dados" sub="Arquivo com tudo o que está na sua conta" onClick={() => exportData(user)} />
-        <Row icon="🧹" title="Zerar minha lista" sub="Apaga títulos, notas e episódios, mas mantém a conta" onClick={wipe} />
+        <Row icon="importar" title="Importar de outro app" sub="IMDb, Letterboxd ou Netflix" onClick={() => nav('/importar')} chevron />
+        <Row icon="baixar" title="Baixar meus dados" sub="Arquivo com tudo o que está na sua conta" onClick={() => exportData(user)} />
+        <Row icon="limpar" title="Zerar minha lista" sub="Apaga títulos, notas e episódios, mas mantém a conta" onClick={wipe} />
       </Group>
       <Group>
-        <Row icon="↩️" title="Sair" onClick={async () => { await disablePush(); supabase.auth.signOut() }} />
-        <Row icon="🗑️" title="Excluir conta" sub="Apaga a conta e todos os dados" danger onClick={() => setDel(true)} />
+        <Row icon="sair" title="Sair" onClick={async () => { await disablePush(); supabase.auth.signOut() }} />
+        <Row icon="apagar" title="Excluir conta" sub="Apaga a conta e todos os dados" danger onClick={() => setDel(true)} />
       </Group>
       {pw && <PasswordSheet user={user} onClose={() => setPw(false)} />}
       {del && <DeleteSheet user={user} onClose={() => setDel(false)} />}

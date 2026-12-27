@@ -14,8 +14,8 @@ export default function About() {
         <span className="muted xs">Versão de {new Date(__BUILD_DATE__).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}</span>
       </div>
       <Group>
-        <Row icon="🔒" title="Política de privacidade" onClick={() => nav('/privacidade')} chevron />
-        <Row icon="📄" title="Termos de uso" onClick={() => nav('/termos')} chevron />
+        <Row icon="cadeado" title="Política de privacidade" onClick={() => nav('/privacidade')} chevron />
+        <Row icon="documento" title="Termos de uso" onClick={() => nav('/termos')} chevron />
       </Group>
       <a className="sublu" href="https://sublu.com.br" target="_blank" rel="noopener">
         <img src="./por-sublu.svg" alt="por Sublu" height="46" />

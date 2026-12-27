@@ -5,6 +5,7 @@ import { Spinner, ErrorBox } from '../components/ui'
 import QuickCard from '../components/QuickCard'
 import { useSlide } from '../slide'
 import { searchTyped, discoverStream, CATEGORIES, DECADES, PROVIDERS, catLink, img } from '../tmdb'
+import { Icone } from '../components/Icone'
 
 const TYPES = [['todos', 'Todos'], ['movie', 'Filmes'], ['tv', 'Séries'], ['anime', 'Animes']]
 
@@ -154,7 +155,7 @@ export default function Search() {
           <h2>Categorias</h2>
           <div className="cats">
             {CATEGORIES.map((c) => (
-              <Link key={c.key} to={catLink(c)} className="cat"><span className="catemoji" aria-hidden="true">{c.emoji}</span>{c.name}</Link>
+              <Link key={c.key} to={catLink(c)} className="cat"><span className="catemoji" aria-hidden="true"><Icone nome={c.icon} size={24} /></span>{c.name}</Link>
             ))}
           </div>
         </section>

@@ -26,6 +26,14 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm test
+      # Prints de celular que os testes guardam (ex.: ícones nos dois temas), para conferir o visual antes do merge
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prints
+          path: test-results/prints/
+          if-no-files-found: ignore
+          retention-days: 7
 
   # Scripts do banco (supabase/*.sql) num Postgres comum, com uma imitação mínima do Supabase. Não toca no banco de verdade.
   banco:

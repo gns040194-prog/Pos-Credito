@@ -14,7 +14,7 @@ test('Doutor Destino: 2 cenas pós-créditos, a 2ª só nas salas Infinity Visio
   const { errors } = await mockApp(page, { tmdb, db: { scene_stats: { sim: 2, nao: 0, qtd: 1, meu: null } } })
   await page.goto('/#/t/movie/1003596')
   await expect(page.locator('.dhead h1')).toHaveText('Vingadores: Doutor Destino')
-  await expect(page.locator('.dpills .scene')).toHaveText(/^🎬 Tem 2 cenas pós-créditos/)
+  await expect(page.locator('.dpills .scene')).toHaveText(/^\s*Tem 2 cenas pós-créditos/)
   await expect(page.locator('.dpills .scenenote')).toHaveText('A 2ª só nas salas Infinity Vision')
   await expect(page.locator('.scenerow')).toHaveCount(0)
   // as duas pílulas cabem na tela do celular sem passar da borda

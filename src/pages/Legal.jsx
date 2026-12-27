@@ -51,7 +51,7 @@ function Privacy() {
           <li><b>Ingresso.com</b>: consultado pelo nosso servidor com a cidade e o nome do filme, sem identificar você.</li>
           <li><b>Dublagem Wiki</b>: consultada para mostrar dubladores.</li>
           <li><b>Serviço de notificações do navegador</b> (Google, Mozilla ou Apple), para entregar os avisos.</li>
-          <li><b>GitHub Pages</b> e um repassador de imagens (wsrv.nl): hospedam o app e as imagens e podem registrar dados técnicos, como o endereço IP.</li>
+          <li><b>Cloudflare Pages</b> e um repassador de imagens (wsrv.nl): hospedam o app e as imagens e podem registrar dados técnicos, como o endereço IP.</li>
         </ul>
       </li>
     </ul>

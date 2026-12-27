@@ -6,6 +6,7 @@ import { details, img, yearOf, brRelease, trailerOf, GENRES } from '../tmdb'
 import { PROMO_FLAG, promoType } from '../divulga'
 import { maybeInTheaters } from '../cinemas'
 import { ribbonDate, todayBR } from '../releases'
+import { IconeTexto } from '../components/Icone'
 
 /** Onde assistir no Brasil, resumido para a prévia: streaming (ou alugar/comprar) e só "Nos cinemas", sem dizer qual */
 function whereToWatch(d, isTv) {
@@ -22,10 +23,10 @@ function whereToWatch(d, isTv) {
 }
 
 const KIND_TEXT = {
-  indicacao: (p, isTv) => <>🍿 <b>{p.from_name}</b> te indicou {isTv ? 'esta série' : 'este filme'}</>,
-  convite: (p) => <>👥 <b>{p.from_name}</b> quer assistir junto com você</>,
+  indicacao: (p, isTv) => <><IconeTexto nome="pipoca" /> <b>{p.from_name}</b> te indicou {isTv ? 'esta série' : 'este filme'}</>,
+  convite: (p) => <><IconeTexto nome="juntos" /> <b>{p.from_name}</b> quer assistir junto com você</>,
   // link de divulgação: sem o nome de ninguém e sem bolha
-  divulga: () => <>🍿 Indicação do <b>Pós-Crédito</b></>,
+  divulga: () => <><IconeTexto nome="pipoca" /> Indicação do <b>Pós-Crédito</b></>,
 }
 
 export default function PublicInvite({ kind, id, onAuth }) {
@@ -68,7 +69,7 @@ export default function PublicInvite({ kind, id, onAuth }) {
     return (
       <div className="pi">
         <div className="pi-body">
-          <p className="pi-from">🍿 <b>{p.from_name}</b> quer escolher algo para assistir com você</p>
+          <p className="pi-from"><IconeTexto nome="match" /> <b>{p.from_name}</b> quer escolher algo para assistir com você</p>
           <h1 className="pi-title">Escolher juntos</h1>
           <p className="pi-syn">Cada um arrasta as capas — ← não · curti → — e o que todo mundo curtir vira <b>match</b>. Chega de passar meia hora decidindo o que ver. 😄</p>
           {cta}{foot}
@@ -101,11 +102,11 @@ export default function PublicInvite({ kind, id, onAuth }) {
             </p>
           </div>
         </div>
-        {trailer && <a className="btn wide trailer" href={trailer} target="_blank" rel="noreferrer">▶ Ver trailer</a>}
+        {trailer && <a className="btn wide trailer" href={trailer} target="_blank" rel="noreferrer"><IconeTexto nome="play" /> Ver trailer</a>}
         {where && (
           <section className="pi-where">
             <b>Onde assistir</b>
-            {where.cine && <p className="pi-cine">🎬 {where.cine}</p>}
+            {where.cine && <p className="pi-cine"><IconeTexto nome="filme" /> {where.cine}</p>}
             {where.list.length > 0 && (
               <div className="prov">
                 <span className="muted sm">{where.label}</span>

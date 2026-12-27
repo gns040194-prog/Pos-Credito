@@ -4,6 +4,7 @@ import { CATEGORIES, fetchList, titleOf, img } from '../tmdb'
 import { loadPrefs, savePrefs } from './HomeCustomizer'
 import { Icon, CHECK } from './ui'
 import { countStep } from '../onboardingStats'
+import { Icone } from './Icone'
 
 const K = (uid) => `poscredito:tutorial:${uid}`
 export const tutorialSeen = (uid) => { try { return !!localStorage.getItem(K(uid)) } catch { return true } }
@@ -101,7 +102,7 @@ export default function Onboarding({ onDone }) {
           <p>Cada categoria escolhida vira uma fileira no seu Início.</p>
           <div className="obcats">
             {CATEGORIES.map((c) => (
-              <button key={c.key} className={`chip ${cats.has(c.key) ? 'on' : ''}`} onClick={() => toggle(cats, setCats, c.key)}>{c.emoji} {c.name}</button>
+              <button key={c.key} className={`chip ${cats.has(c.key) ? 'on' : ''}`} onClick={() => toggle(cats, setCats, c.key)}><Icone nome={c.icon} size={18} /> {c.name}</button>
             ))}
           </div>
           <button className="btn primary wide" onClick={saveCats}>{cats.size ? `Continuar (${cats.size})` : 'Continuar'}</button>
@@ -110,7 +111,7 @@ export default function Onboarding({ onDone }) {
 
       {step === 3 && (
         <div className="obslide">
-          <div className="obicon">🎬</div>
+          <div className="obicon"><Icone nome="filme" size={44} /></div>
           <h1>Tudo pronto!</h1>
           <p>Marque o que for vendo com o ✓ das capas ou “Já vi”. Para assistir junto com alguém, use a seta de compartilhar de cada título.</p>
           <button className="btn primary wide" onClick={finish}>Ir para o início</button>

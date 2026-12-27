@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { shouldAskSatisfaction, sendSatisfaction, markAsked, LIKES, likesComment } from '../feedback'
 import { toast } from './Toast'
 import { useStore } from '../store'
+import { Icone } from './Icone'
 
 export default function SatisfactionCard() {
   const [done, setDone] = useState(false)
@@ -38,7 +39,7 @@ export default function SatisfactionCard() {
           <button className="btn primary wide" onClick={send}>Enviar</button>
         </>}
       </div>
-      <button className="x" aria-label="Agora não" onClick={close}>×</button>
+      <button className="x" aria-label="Agora não" onClick={close}><Icone nome="fechar" size={16} /></button>
     </div>
   )
 }

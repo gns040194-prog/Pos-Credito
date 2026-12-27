@@ -50,7 +50,7 @@ test('tela do título: nota média da bolha aparece com 3 avaliações', async (
   })
   await login(page, '/t/movie/10')
   await expect(page.locator('.dhead h1')).toHaveText('Filme da Bolha')
-  await expect(page.locator('.bline')).toContainText('👥 3')
+  await expect(page.locator('.bline')).toContainText('Bolha: 3')
   await expect(page.locator('.bline')).toContainText('★ 4,0')
   expect(errors).toEqual([])
 })
