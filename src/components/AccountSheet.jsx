@@ -16,6 +16,7 @@ export const WHY = {
   juntos: ['Assista junto com amigos', 'Com conta, você chama amigos, combina o que ver e vê o que a sua turma curtiu.'],
   minhalista: ['Sua lista fica aqui', 'Com conta, tudo o que você quer ver e já viu fica guardado, em qualquer aparelho.'],
   perfil: ['Seus números ficam aqui', 'Com conta, você vê quantas horas assistiu, seus gêneros e sua retrospectiva.'],
+  convite: ['Guarde o que você marcou', 'Crie sua conta grátis: tudo o que você marcou neste aparelho vai junto e fica salvo em qualquer aparelho.'],
 }
 
 // Quando a pessoa tocou num título (Quero assistir / Já vi): o pedido mostra a capa e o nome dele

@@ -1,5 +1,5 @@
-// Modo visitante: sem conta dá para olhar (busca, título, onde assistir, cenas pós-créditos);
-// tudo que guarda dados pede a conta. Os contadores mandam só o motivo, nunca quem é.
+// Modo visitante: sem conta dá para olhar e marcar; o que a pessoa marca fica só no aparelho até criar a conta.
+// Pedem conta só o que precisa do servidor (Juntos, avisos, Perfil e números, importar). Os contadores mandam só o motivo, nunca quem é.
 import { test, expect } from '@playwright/test'
 import { mockApp } from './helpers'
 
@@ -31,46 +31,47 @@ test('sem conta, o app abre direto no Início, sem as partes pessoais, e conta 1
   expect(errors).toEqual([])
 })
 
-test('link de um título abre direto sem conta, sem partes sociais; Quero assistir pede a conta e não salva nada', async ({ page }) => {
+test('link de um título abre direto sem conta, sem partes sociais; Quero assistir guarda só no aparelho, sem pedir conta', async ({ page }) => {
   const { calls, errors } = await mockApp(page, { tmdb })
   await page.goto('/#/t/movie/27205')
   await expect(page.locator('.dhead h1')).toHaveText('A Origem')
   await expect(page.locator('.authform')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Compartilhar' })).toHaveCount(0)
-  await expect(page.getByText('Não curto')).toHaveCount(0)
   await page.getByRole('button', { name: 'Quero assistir' }).click()
-  await expect(page.getByRole('dialog', { name: 'Guarde este título no seu Quero assistir' })).toBeVisible()
-  await expect.poll(() => rpc(calls, 'count_account_prompt').length).toBe(1)
-  expect(rpc(calls, 'count_account_prompt')[0].args).toEqual({ p_reason: 'quero' })
-  await page.getByRole('button', { name: 'Agora não' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  expect(calls.upserts).toHaveLength(0)
-  expect(await page.evaluate(() => localStorage.getItem('poscredito:tituloPendente'))).toBeNull() // "Agora não" não guarda nada
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('poscredito:visitante') || '{}').titles?.['movie:27205']?.status)).toBe('quero')
+  expect(calls.upserts).toHaveLength(0) // nada vai para o servidor sem conta
+  expect(rpc(calls, 'count_account_prompt')).toHaveLength(0)
+  await expect.poll(() => rpc(calls, 'count_visitor_step').map((c) => c.args)).toEqual([{ p_step: 'marcou' }]) // só o "+1", sem saber quem é
+  await expect(page.getByRole('region', { name: 'Convite para criar conta' })).toContainText('Seu 1 título está só neste aparelho')
   expect(errors).toEqual([])
 })
 
-test('quem cria a conta pelo pedido volta ao título, que já entra no Quero assistir, e é contado uma vez', async ({ page }) => {
+test('quem marcou sem conta e cria a conta pelo convite leva tudo para a conta, é contado uma vez e a cópia do aparelho some', async ({ page }) => {
   const { calls, errors } = await mockApp(page, { tmdb })
   await page.goto('/#/t/movie/27205')
   await page.getByRole('button', { name: 'Quero assistir' }).click()
-  await page.getByRole('button', { name: 'Usar e-mail' }).click()
+  await page.getByRole('region', { name: 'Convite para criar conta' }).getByRole('button', { name: 'Criar conta' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Guarde o que você marcou' })
+  await expect(sheet).toBeVisible()
+  await sheet.getByRole('button', { name: 'Usar e-mail' }).click()
   await expect(page.locator('.authform h2')).toHaveText('Criar conta')
-  await expect(page.getByRole('button', { name: '← Continuar sem conta' })).toBeVisible()
-  // "criou a conta" (o login com Google perde o endereço: volta para o começo, numa página nova)
+  expect(await page.evaluate(() => localStorage.getItem('poscredito:veioDoVisitante'))).toBe('convite')
+  await expect.poll(() => rpc(calls, 'count_visitor_step').map((c) => c.args.p_step)).toEqual(['marcou', 'convite', 'pedido-criar'])
+  // "criou a conta"
   await enterAs(page)
   await page.goto('/?volta=1')
-  await expect(page).toHaveURL(/#\/t\/movie\/27205$/)
-  await expect(page.locator('.indicado')).toContainText('Já está no seu Quero assistir')
   await expect.poll(() => calls.upserts.some((x) => x.key === 'movie:27205' && x.status === 'quero'), { timeout: 10_000 }).toBe(true)
-  await expect.poll(() => rpc(calls, 'count_visitor_signup').length).toBe(1)
-  expect(rpc(calls, 'count_visitor_signup')[0].args).toEqual({ p_reason: 'quero' })
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('poscredito:visitante'))).toBeNull()
+  await expect.poll(() => rpc(calls, 'count_visitor_signup').map((c) => c.args)).toEqual([{ p_reason: 'convite' }])
+  await expect(page.getByRole('region', { name: 'Convite para criar conta' })).toHaveCount(0)
   await page.reload()
   await page.waitForTimeout(500)
   expect(rpc(calls, 'count_visitor_signup')).toHaveLength(1)
   expect(errors).toEqual([])
 })
 
-test('"Continuar sem conta" volta a olhar; Juntos e Minha lista mostram o convite para criar conta', async ({ page }) => {
+test('"Continuar sem conta" volta a olhar; Juntos mostra o convite para criar conta e Minha lista abre sem conta', async ({ page }) => {
   const { errors } = await mockApp(page, { tmdb })
   await page.goto('/')
   await page.getByRole('button', { name: 'Entrar', exact: true }).click()
@@ -78,40 +79,44 @@ test('"Continuar sem conta" volta a olhar; Juntos e Minha lista mostram o convit
   await page.getByRole('button', { name: '← Continuar sem conta' }).click()
   await page.locator('.bottomnav').getByText('Juntos').click()
   await expect(page.getByRole('heading', { name: 'Assista junto com amigos' })).toBeVisible()
-  await page.locator('.bottomnav').getByText('Minha lista').click()
-  await expect(page.getByRole('heading', { name: 'Sua lista fica aqui' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Criar conta grátis' })).toBeVisible()
+  await page.locator('.bottomnav').getByText('Minha lista').click()
+  await expect(page).toHaveURL(/#\/lista$/)
+  await expect(page.getByRole('heading', { name: 'Sua lista fica aqui' })).toHaveCount(0)
   expect(errors).toEqual([])
 })
 
-test('sem conta, marcar episódio pede a conta e não marca nada', async ({ page }) => {
+test('sem conta, marcar a série toda guarda os episódios no aparelho, sem pedir conta', async ({ page }) => {
   const { calls, errors } = await mockApp(page, { tmdb })
   await page.goto('/#/t/tv/1399')
   await expect(page.locator('.dhead h1')).toHaveText('A Série')
   await page.getByRole('button', { name: 'Marcar série toda' }).click()
-  await expect(page.getByRole('dialog', { name: 'Acompanhe seus episódios' })).toBeVisible()
-  expect(rpc(calls, 'count_account_prompt').map((c) => c.args)).toEqual([{ p_reason: 'episodio' }])
+  await expect.poll(() => page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('poscredito:visitante') || '{}').episodes?.['1399'] || {}).length)).toBe(2)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  expect(rpc(calls, 'count_account_prompt')).toHaveLength(0)
   expect(calls.upserts).toHaveLength(0)
   expect(errors).toEqual([])
 })
 
-test('cena pós-créditos sem informação: sem conta o botão de avisar pede a conta; com conta o aviso vai para os votos', async ({ page }) => {
+test('cena pós-créditos sem informação: sem conta o aviso fica no aparelho e vai para os votos quando a conta é criada', async ({ page }) => {
   const votes = []
   const { calls, errors } = await mockApp(page, { tmdb })
   await page.context().route(/fake\.supabase\.co\/rest\/v1\/scene_votes/, (r) => { votes.push(JSON.parse(r.request().postData() || '{}')); r.fulfill({ status: 201, body: '' }) })
   await page.goto('/#/t/movie/27205')
   await expect(page.locator('.scene')).toHaveText('Ainda não sabemos, viu o filme? Conte')
   await page.getByRole('button', { name: 'Ainda não sabemos, viu o filme? Conte' }).click()
-  await expect(page.getByRole('dialog', { name: 'Avise da cena pós-créditos' })).toBeVisible()
-  expect(rpc(calls, 'count_account_prompt').map((c) => c.args)).toEqual([{ p_reason: 'cena' }])
-  // agora com conta
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.locator('.sceneask').getByRole('button', { name: '1', exact: true }).click()
+  await expect(page.locator('.scene')).toContainText('seu aviso conta quando você criar a conta')
+  expect(rpc(calls, 'count_account_prompt')).toHaveLength(0)
+  expect(votes).toHaveLength(0) // sem conta nada vai para os votos
+  await page.reload()
+  await expect(page.locator('.scene')).toContainText('seu aviso conta quando você criar a conta') // ficou guardado
+  // agora com conta: o aviso guardado vai para os votos
   await enterAs(page)
   await page.reload()
-  await page.getByRole('button', { name: 'Ainda não sabemos, viu o filme? Conte' }).click()
-  await page.locator('.sceneask').getByRole('button', { name: '1', exact: true }).click()
-  await expect.poll(() => votes.length).toBe(1)
-  expect(votes[0]).toMatchObject({ media_type: 'movie', tmdb_id: 27205, has_scene: true, scenes: 1 })
-  await expect(page.locator('.scene')).toContainText('seu aviso já conta')
+  await expect.poll(() => votes.length, { timeout: 10_000 }).toBe(1)
+  expect(votes[0]).toMatchObject({ user_id: 'u1', media_type: 'movie', tmdb_id: 27205, has_scene: true, scenes: 1 })
   expect(errors).toEqual([])
 })
 
@@ -137,34 +142,29 @@ test('#/entrar abre a tela de entrada, com o botão para olhar sem conta', async
   expect(errors).toEqual([])
 })
 
-test('pedido de conta com o título: mostra capa e nome, "Continuar com Google" guarda o título e vai direto para o Google', async ({ page }) => {
+test('convite do Início: "Continuar com Google" lembra que veio do convite e vai direto para o Google', async ({ page }) => {
   const { calls, errors } = await mockApp(page, { tmdb })
   let google = null
-  await page.route('https://fake.supabase.co/auth/v1/authorize**', (r) => { google = new URL(r.request().url()); return r.fulfill({ status: 204 }) }) // 204: o navegador fica no app (dá para ler o que ficou guardado)
+  await page.route('https://fake.supabase.co/auth/v1/authorize**', (r) => { google = new URL(r.request().url()); return r.fulfill({ status: 204 }) })
   await page.goto('/#/t/movie/27205')
   await page.locator('.statusgrid').getByRole('button', { name: 'Já vi' }).click()
-  const sheet = page.getByRole('dialog', { name: 'Marque este título como visto' })
-  await expect(sheet).toBeVisible()
-  await expect(sheet.getByText('A Origem entra como visto assim que a conta for criada.')).toBeVisible()
-  await expect(sheet.locator('.acccover')).toBeVisible()
-  await expect(sheet.getByText('Conta grátis em 1 toque.', { exact: false })).toBeVisible()
-  for (const name of ['Continuar com Google', 'Usar e-mail', 'Já tenho conta', 'Agora não']) await expect(sheet.getByRole('button', { name })).toBeVisible()
-  await sheet.getByRole('button', { name: 'Continuar com Google' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.goto('/')
+  const card = page.getByRole('region', { name: 'Convite para criar conta' })
+  await expect(card).toContainText('Seu 1 título está só neste aparelho')
+  for (const name of ['Continuar com Google', 'Usar e-mail', 'Já tenho conta']) await expect(card.getByRole('button', { name })).toBeVisible()
+  await card.getByRole('button', { name: 'Continuar com Google' }).click()
   await expect.poll(() => google?.searchParams.get('provider')).toBe('google')
-  const pending = JSON.parse(await page.evaluate(() => localStorage.getItem('poscredito:tituloPendente')))
-  expect(pending).toMatchObject({ media_type: 'movie', tmdb_id: 27205, status: 'assistido' })
-  expect(await page.evaluate(() => localStorage.getItem('poscredito:veioDoVisitante'))).toBe('javi')
-  expect(rpc(calls, 'count_visitor_step').map((c) => c.args)).toEqual([{ p_step: 'pedido-criar' }])
+  expect(await page.evaluate(() => localStorage.getItem('poscredito:veioDoVisitante'))).toBe('convite')
+  expect(rpc(calls, 'count_visitor_step').map((c) => c.args.p_step)).toEqual(['marcou', 'convite'])
   expect(errors).toEqual([])
 })
 
-test('pedido de conta sem título (ex.: episódios) mantém o texto de sempre, sem capa', async ({ page }) => {
+test('o que precisa do servidor continua pedindo conta: Perfil e importar', async ({ page }) => {
   const { errors } = await mockApp(page, { tmdb })
-  await page.goto('/#/t/tv/1399')
-  await page.getByRole('button', { name: 'Marcar série toda' }).click()
-  const sheet = page.getByRole('dialog', { name: 'Acompanhe seus episódios' })
-  await expect(sheet).toBeVisible()
-  await expect(sheet.locator('.acccover')).toHaveCount(0)
-  await expect(sheet.getByRole('button', { name: 'Usar e-mail' })).toBeVisible()
+  await page.goto('/#/perfil')
+  await expect(page.getByRole('heading', { name: 'Seus números ficam aqui' })).toBeVisible()
+  await page.goto('/#/importar')
+  await expect(page.getByRole('button', { name: 'Criar conta grátis' })).toBeVisible()
   expect(errors).toEqual([])
 })

@@ -3,8 +3,9 @@
 import { useSyncExternalStore } from 'react'
 import { supabase } from './supabase'
 
-const empty = () => ({ titles: {}, episodes: {}, outbox: [], lastSync: null, groups: {}, notifs: [], names: {}, favs: {}, lists: {}, listItems: {} })
+const empty = () => ({ titles: {}, episodes: {}, outbox: [], lastSync: null, groups: {}, notifs: [], names: {}, favs: {}, lists: {}, listItems: {}, sceneVotes: {} })
 let uid = null
+let guest = false // sem conta: tudo fica só neste aparelho, sem enviar nada
 let userMeta = {}
 let noHalf = false
 const missingCols = new Set() // colunas que o banco ainda não tem
@@ -16,7 +17,9 @@ let syncing = false
 let syncStatus = 'idle' // idle | syncing | offline | error
 const listeners = new Set()
 
-const storageKey = () => `poscredito:${uid}`
+export const GUEST_KEY = 'poscredito:visitante'
+const storageKey = () => (guest ? GUEST_KEY : `poscredito:${uid}`)
+const canSave = () => !!uid || guest
 function persist() {
   try {
     localStorage.setItem(storageKey(), JSON.stringify(state))
@@ -34,6 +37,7 @@ function set(next, { save = true } = {}) {
 }
 
 export function loadUser(user) {
+  guest = false
   uid = user.id
   userMeta = { email: user.email, name: user.user_metadata?.full_name || user.user_metadata?.name, created: user.created_at }
   try {
@@ -47,7 +51,19 @@ export function loadUser(user) {
 }
 export function clearUser() {
   uid = null
+  guest = false
   state = empty()
+  emit()
+}
+/** Sem conta: o que a pessoa marca fica guardado só neste aparelho até ela criar a conta */
+export function loadGuest() {
+  uid = null
+  guest = true
+  try {
+    state = { ...empty(), ...JSON.parse(localStorage.getItem(GUEST_KEY) || '{}'), outbox: [] }
+  } catch {
+    state = empty()
+  }
   emit()
 }
 
@@ -63,6 +79,7 @@ const keyOf = (type, id) => `${type}:${id}`
 const epKey = (s, e) => `${s}-${e}`
 
 function enqueue(op) {
+  if (!uid) return // sem conta: nada vai para o servidor
   state = { ...state, outbox: [...state.outbox, op] }
 }
 
@@ -86,7 +103,7 @@ function blank(info) {
 
 /** info: {media_type, tmdb_id, title, poster_path, runtime, total_episodes}; patch: campos a alterar */
 export function updateTitle(info, patch, { share = true } = {}) {
-  if (!uid) return false // sem conta (modo visitante): nada é guardado
+  if (!canSave()) return false
   const key = keyOf(info.media_type, info.tmdb_id)
   const prev = state.titles[key] || blank(info)
   const meta = {}
@@ -106,7 +123,7 @@ export function updateTitle(info, patch, { share = true } = {}) {
 
 /** Importação em lote: [{ info, status, rating }] — nunca rebaixa o que já existe */
 export function importTitles(list) {
-  if (!uid) return false // sem conta (modo visitante): nada é guardado
+  if (!canSave()) return false
   const RANK = { quero: 1, abandonei: 2, assistindo: 2, assistido: 3 }
   const titles = { ...state.titles }
   const rows = []
@@ -158,7 +175,7 @@ export function removeTitle(type, id) {
 // ---------- Episódios ----------
 /** items: [{season, episode, runtime}] ; on: marcar (true) ou desmarcar (false) */
 export function setEpisodes(showInfo, items, on, { share = true } = {}) {
-  if (!uid) return false // sem conta (modo visitante): nada é guardado
+  if (!canSave()) return false
   if (!items.length) return
   const id = showInfo.tmdb_id
   const cur = { ...(state.episodes[id] || {}) }
@@ -254,6 +271,11 @@ async function flush() {
         if (error?.code === '22P02' && /smallint/i.test(error.message || '') && !noHalf) { noHalf = true; base.rating = rating ? Math.round(rating) : rating; continue }
         break
       }
+    } else if (op.t === 'scene') {
+      // voto de cena pós-créditos dado sem conta, enviado depois do cadastro (melhor esforço)
+      const r = await supabase.from('scene_votes').upsert({ user_id: uid, media_type: op.media_type, tmdb_id: op.tmdb_id, has_scene: op.n > 0, scenes: op.n > 0 ? op.n : 0 })
+      if (r.error && isNetErr(r.error)) error = r.error
+      else if (r.error) console.warn('cena', r.error)
     } else if (op.t === 'untitle') {
       ;({ error } = await supabase.from('user_titles').delete().eq('user_id', uid).eq('key', op.key))
     } else if (op.t === 'clearEps') {
@@ -294,12 +316,84 @@ async function fetchAll(table) {
 
 async function pull() {
   const [rows, eps] = await Promise.all([fetchAll('user_titles'), fetchAll('watched_episodes')])
-  if (state.outbox.length) return // houve mudança local no meio; próxima sincronização resolve
+  if (state.outbox.length) return false // houve mudança local no meio; próxima sincronização resolve
   const titles = {}
   rows.forEach((r) => (titles[r.key] = { ...r, notes: r.notes || '' }))
   const episodes = {}
   eps.forEach((e) => ((episodes[e.show_id] ||= {})[epKey(e.season, e.episode)] = { runtime: e.runtime, watched_at: e.watched_at }))
   set({ ...state, titles, episodes, lastSync: new Date().toISOString() })
+  return true
+}
+
+// ---------- Do aparelho para a conta ----------
+const RANK = { quero: 1, abandonei: 2, assistindo: 2, assistido: 3 }
+/** Depois de entrar (e de trazer o que já estava na conta): junta o que foi marcado sem conta neste aparelho.
+ *  Nunca rebaixa: se a conta já tem "Já vi", um "Quero assistir" do aparelho não muda nada. */
+function adoptGuest() {
+  let g = null
+  try { g = JSON.parse(localStorage.getItem(GUEST_KEY) || 'null') } catch { /* ignora */ }
+  if (!g) return
+  const now = new Date().toISOString()
+  const titles = { ...state.titles }
+  const rows = []
+  for (const [key, t] of Object.entries(g.titles || {})) {
+    if (!t?.key || (!t.status && !t.favorite && t.rating == null)) continue
+    const prev = titles[key]
+    if (!prev) { const row = { ...t, updated_at: now }; titles[key] = row; rows.push(row); continue }
+    const status = (RANK[prev.status] || 0) >= (RANK[t.status] || 0) ? prev.status : t.status
+    const row = { ...prev, status, rating: prev.rating ?? t.rating ?? null, favorite: !!(prev.favorite || t.favorite), watched_at: prev.watched_at || t.watched_at || null, notes: prev.notes || t.notes || '' }
+    if (row.status !== prev.status || row.rating !== (prev.rating ?? null) || row.favorite !== !!prev.favorite || row.notes !== (prev.notes || '')) {
+      row.updated_at = now
+      titles[key] = row
+      rows.push(row)
+    }
+  }
+  if (rows.length) enqueue({ t: 'bulk', rows })
+  const episodes = { ...state.episodes }
+  for (const [show, eps] of Object.entries(g.episodes || {})) {
+    const cur = { ...(episodes[show] || {}) }
+    const items = []
+    for (const [k, v] of Object.entries(eps || {})) {
+      if (cur[k]) continue
+      const [season, episode] = k.split('-').map(Number)
+      if (!Number.isFinite(season) || !Number.isFinite(episode)) continue
+      cur[k] = { runtime: v?.runtime || null, watched_at: v?.watched_at || now }
+      items.push({ season, episode, runtime: cur[k].runtime, watched_at: cur[k].watched_at })
+    }
+    if (items.length) { episodes[show] = cur; enqueue({ t: 'eps', show_id: Number(show), on: true, items }) }
+  }
+  const favs = { ...state.favs }
+  for (const [k, f] of Object.entries(g.favs || {})) if (!favs[k] && f?.kind) { favs[k] = f; enqueue({ t: 'fav', f }) }
+  const lists = { ...state.lists }
+  const listItems = { ...state.listItems }
+  const byName = Object.fromEntries(Object.values(lists).map((l) => [String(l.name).trim().toLowerCase(), l.id]))
+  for (const [gid, l] of Object.entries(g.lists || {})) {
+    const name = String(l?.name || '').trim()
+    if (!name) continue
+    let id = byName[name.toLowerCase()] // lista com o mesmo nome: junta nela em vez de duplicar
+    if (!id) {
+      id = l.id || gid
+      lists[id] = { ...l, id, position: Object.keys(lists).length }
+      listItems[id] = {}
+      byName[name.toLowerCase()] = id
+      enqueue({ t: 'list', l: { id, name: lists[id].name, emoji: lists[id].emoji ?? null, position: lists[id].position } })
+    }
+    const cur = { ...(listItems[id] || {}) }
+    for (const [k, it] of Object.entries(g.listItems?.[gid] || {})) {
+      if (cur[k] || !it?.tmdb_id) continue
+      cur[k] = { ...it, list_id: id }
+      enqueue({ t: 'listAdd', it: cur[k] })
+    }
+    listItems[id] = cur
+  }
+  for (const [k, n] of Object.entries(g.sceneVotes || {})) {
+    const [media_type, tmdb_id] = k.split(':')
+    if (media_type && Number(tmdb_id) && Number.isInteger(n)) enqueue({ t: 'scene', media_type, tmdb_id: Number(tmdb_id), n })
+  }
+  state = { ...state, titles, episodes, favs, lists, listItems }
+  persist()
+  try { localStorage.removeItem(GUEST_KEY) } catch { /* ignora */ }
+  emit()
 }
 
 async function pullSocial() {
@@ -350,6 +444,16 @@ async function pullSocial() {
     const local = settingsNow()
     if (S.data && new Date(S.data.updated_at).getTime() > (local.at || 0)) applyRemoteSettings(S.data.settings, new Date(S.data.updated_at).getTime())
     else if (!S.data && Object.keys(local).some((k) => k !== 'at')) { enqueue({ t: 'settings' }); persist() } // primeira vez: envia o que já está no aparelho
+    else if (S.data && (local.at || 0) > new Date(S.data.updated_at).getTime()) {
+      // mudou aqui depois da conta (ex.: Não curto marcado sem conta): junta com a conta, sem perder o Não curto de outros aparelhos, e envia
+      const remote = S.data.settings || {}
+      const mine = local.naoCurto || []
+      const seen = new Set(mine.map((x) => x.k))
+      const naoCurto = [...mine, ...(remote.naoCurto || []).filter((x) => !seen.has(x.k))].slice(0, 500)
+      applyRemoteSettings({ ...remote, ...local, naoCurto }, local.at)
+      enqueue({ t: 'settings' })
+      persist()
+    }
   }
   const f = await supabase.from('favorite_people').select('kind, ref, name, photo').eq('user_id', uid)
   const favs = f.error ? state.favs : Object.fromEntries(f.data.map((x) => [`${x.kind}:${x.ref}`, x]))
@@ -360,7 +464,7 @@ export const displayName = (id) => state.names[id] || 'Alguém'
 
 /** Favoritar pessoa: kind 'person' (ator/diretor, ref = id do TMDB) ou 'dubber' (ref = página da Dublagem Wiki) */
 export function toggleFav(f) {
-  if (!uid) return false // sem conta (modo visitante): nada é guardado
+  if (!canSave()) return false
   const k = `${f.kind}:${f.ref}`
   const favs = { ...state.favs }
   if (favs[k]) { delete favs[k]; state = { ...state, favs }; enqueue({ t: 'unfav', kind: f.kind, ref: String(f.ref) }) }
@@ -404,7 +508,7 @@ export function setSetting(key, value) {
 // ---------- Listas personalizadas ----------
 const newId = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16) }))
 export function createList(name, emoji = null) {
-  if (!uid) return false // sem conta (modo visitante): nada é guardado
+  if (!canSave()) return false
   const l = { id: newId(), name: name.trim().slice(0, 40), emoji, position: Object.keys(state.lists || {}).length, created_at: new Date().toISOString() }
   state = { ...state, lists: { ...state.lists, [l.id]: l }, listItems: { ...state.listItems, [l.id]: {} } }
   enqueue({ t: 'list', l: { id: l.id, name: l.name, emoji: l.emoji, position: l.position } })
@@ -425,7 +529,7 @@ export function deleteList(id) {
   set(state); sync()
 }
 export function toggleInList(listId, it) {
-  if (!uid) return false // sem conta (modo visitante): nada é guardado
+  if (!canSave()) return false
   const k = `${it.media_type}:${it.tmdb_id}`
   const cur = { ...(state.listItems[listId] || {}) }
   const on = !cur[k]
@@ -434,6 +538,14 @@ export function toggleInList(listId, it) {
   state = { ...state, listItems: { ...state.listItems, [listId]: cur } }
   set(state); sync()
   return on
+}
+
+/** Sem conta: o voto de cena pós-créditos fica no aparelho e vai junto quando a conta for criada */
+export function guestSceneVote(type, id, n) {
+  if (!guest) return false
+  state = { ...state, sceneVotes: { ...(state.sceneVotes || {}), [keyOf(type, id)]: n } }
+  set(state)
+  return true
 }
 
 export const useFav = (kind, ref) => useStore((s) => !!s.favs?.[`${kind}:${ref}`])
@@ -529,7 +641,7 @@ export async function sync() {
   emit()
   try {
     await flush()
-    await pull()
+    if (await pull()) adoptGuest() // entrou agora vindo do modo sem conta: o que estava no aparelho vai para a conta
     await pullSocial().catch((e) => console.warn('social', e))
     backfillGenres()
     syncStatus = state.outbox.length ? 'syncing' : 'idle'
