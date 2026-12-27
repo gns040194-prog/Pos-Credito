@@ -79,3 +79,15 @@ test('iPhone: link de recuperação de senha abre a tela de nova senha (sem tela
   expect(page.url()).not.toContain('access_token')
   expect(errors).toEqual([])
 })
+
+test('iPhone: com o celular no modo claro, o app abre claro (fundo, barra e título legíveis)', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  const { errors } = await mockApp(page, { tmdb })
+  await page.goto('/#/t/movie/101')
+  await expect(page.locator('.dhead h1')).toHaveText('Alta 2')
+  expect(await page.evaluate(() => document.documentElement.dataset.tema)).toBe('claro')
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(246, 244, 242)')
+  expect(await page.locator('.dhead h1').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(22, 23, 28)')
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f6f4f2')
+  expect(errors).toEqual([])
+})

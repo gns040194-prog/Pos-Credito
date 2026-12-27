@@ -180,3 +180,11 @@
 - [x] A tela do match se atualiza a cada 4 segundos. Às vezes essa atualização chegava com os votos de antes do último voto chegar ao servidor, e a capa já respondida (curti, não ou já vi) voltava para o topo do baralho. Agora o app guarda os votos dados naquela tela e nunca mostra de novo uma capa já respondida, mesmo se a atualização chegar atrasada. Se o voto não for salvo por falta de internet, a capa volta (como antes), com o aviso.
 - [x] Capa de título que já está como visto, assistindo ou abandonado na sua lista sai do baralho na hora.
 - [x] Teste novo: `tests/e2e/match-sem-repetir.spec.js`. Sem script no Supabase.
+
+## Tema claro (27/12/2026, exceção ao congelamento, pedido do Gui)
+- [x] O app segue sozinho o modo claro ou escuro do celular. No Perfil > Preferências, a linha **Tema** deixa escolher: Igual ao celular (padrão), Claro ou Escuro. A escolha fica só no aparelho (não vai para a conta). Quem está sem conta segue o celular.
+- [x] Cores do claro: fundo creme bem claro, cartões brancos, vermelho e dourado mais escuros para ler bem. Todo texto com contraste de pelo menos 4,5:1. A barra do navegador acompanha o tema.
+- [x] Tela do título: no claro a imagem fica no alto e some no fundo antes do nome. Retrospectiva e cartas do Escolher juntos continuam escuras. A assinatura "por Sublu" fica escura no claro.
+- [x] Cores que estavam escritas direto no CSS viraram variáveis (o escuro não mudou). Os testes antigos rodam no escuro; os novos pedem o claro.
+- [x] Testes novos: `tests/e2e/tema-claro.spec.js` e um caso no `tests/e2e/iphone.spec.js`. Sem script no Supabase.
+- [ ] A tela de abertura do app instalado (splash) continua escura: ela vem do manifesto e não muda com o tema.
