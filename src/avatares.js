@@ -57,19 +57,14 @@ export const AVATARES = [
     olhos() + sorriso()) },
 ]
 
-// Personagem da Sublu: o verde-mar e o ponto dourado do logo, em forma de amigo que assiste junto.
-export const SUBLU = { id: 'sublu', nome: 'Personagem da Sublu', svg: svg(
-  `<defs><linearGradient id="sbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2420"/><stop offset="1" stop-color="#061512"/></linearGradient>` +
-  `<linearGradient id="sverde" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#0f9f8f"/></linearGradient></defs>` +
-  `<rect width="64" height="64" fill="url(#sbg)"/>` +
-  `<path d="M14 46 C14 31 22 22 32 22 C42 22 50 31 50 46 C50 56 42 60 32 60 C22 60 14 56 14 46 Z" fill="url(#sverde)"/>` +
-  `<path d="M28 22.5 C26 16.5 31 12.5 35.5 15" fill="none" stroke="#34d399" stroke-width="3.2" stroke-linecap="round"/>` +
-  `<circle cx="47" cy="16" r="4.2" fill="#fbbf24"/>` +
-  `<ellipse cx="26" cy="40" rx="4.2" ry="4.8" fill="#fff"/><ellipse cx="38" cy="40" rx="4.2" ry="4.8" fill="#fff"/>` +
-  `<circle cx="27" cy="41" r="2.2" fill="#062a24"/><circle cx="39" cy="41" r="2.2" fill="#062a24"/>` +
-  `<circle cx="27.8" cy="40" r=".8" fill="#fff"/><circle cx="39.8" cy="40" r=".8" fill="#fff"/>` +
-  `<path d="M28 49 Q32 53 36 49" fill="none" stroke="#062a24" stroke-width="2" stroke-linecap="round"/>` +
-  `<circle cx="21" cy="47.5" r="2.2" fill="#fbbf24" opacity=".35"/><circle cx="43" cy="47.5" r="2.2" fill="#fbbf24" opacity=".35"/>`) }
+// Personagem da Sublu: o coelho que mora no vazio do monograma (forma oficial de marca/coelho.svg do repositório Sublu,
+// só com menos pontos para ficar leve). Em verde Esmeralda sobre o fundo Noite/Mata da marca.
+const COELHO = 'M-2 -64.2L-28.1 -49.1L-28.8 -48.7L-29.5 -48.1L-30.1 -47.5L-30.7 -46.8L-31.2 -46.1L-31.7 -45.3L-32 -44.5L-32.3 -43.6L-32.5 -42.8L-32.6 -41.9L-32.6 -41L-32.5 -40.1L-32.3 -39.2L-32.1 -38.3L-31.7 -37.5L-31.3 -36.7L-30.8 -36L-30.2 -35.3L-29.6 -34.6L-28.9 -34.1L-28.1 -33.6L-20 -28.9L12 -10.4L12.9 -9.8L13.7 -8.9L14.3 -8L14.8 -6.9L15 -5.8L15 -0L15 54.1L15.3 55L15.9 55.5L16.8 55.6L51.8 35.4L52.5 35L53.4 34.3L54 33.8L54.7 33L55.1 32.4L55.6 31.6L56 30.8L56.2 29.9L56.4 29.1L56.6 28.2L56.6 27.3L56.6 -56.9L56.7 -58.1L57.1 -59.2L57.6 -60.3L58.4 -61.2L59.3 -62L60.3 -62.5L60.9 -63L61.2 -63.9L60.9 -64.7L50.5 -70.9L49.6 -71.1L48.8 -70.7L48.3 -70L48.2 -69.1L48.2 -67.9L48 -66.8L47.5 -65.7L40 -52.8L38.5 -50.1L37.9 -49.2L37.3 -48.6L36.5 -48.1L35.7 -47.6L34.9 -46.9L22.1 -33.3L21.5 -32.8L20.8 -32.5L19.9 -32.4L19 -32.5L18.3 -32.8L17.7 -33.4L17.2 -34.1L5.2 -61.2L4.7 -62.1L4 -62.9L3.2 -63.5L2.5 -63.9L1.7 -64.3L0.8 -64.5L-0.2 -64.6L-1.1 -64.5L-2 -64.2ZM50.6 9.8L50.5 10.7L50.3 11.5L50 12.3L49.4 13.1L48.8 13.7L48 14.2L47.1 14.5L46.2 14.6L45.3 14.6L44.5 14.3L43.6 13.9L42.9 13.4L42.3 12.8L41.9 12L41.5 11.1L41.4 10.2L41.5 9.3L41.7 8.5L42 7.7L42.6 6.9L43.2 6.3L44 5.8L44.9 5.5L45.8 5.4L46.7 5.5L47.5 5.7L48.4 6L49.1 6.6L49.7 7.2L50.1 8L50.5 8.9ZM34.5 21.6L37.1 21.5L37.9 21.7L38.6 22.2L39 23L39.1 23.9L38.8 24.6L37.6 26.2L37 26.8L36.1 27.1L35.3 26.9L34.5 26.4L33.3 24.7L32.9 23.9L33 23L33.4 22.2L34.1 21.7ZM30.6 9.8L30.6 10.7L30.3 11.5L29.9 12.3L29.4 13.1L28.8 13.7L28 14.2L27.1 14.5L26.2 14.6L25.3 14.6L24.5 14.3L23.6 13.9L22.9 13.4L22.3 12.8L21.9 12L21.5 11.1L21.4 10.2L21.4 9.3L21.7 8.5L22.1 7.7L22.6 6.9L23.2 6.3L24 5.8L24.9 5.5L25.8 5.4L26.7 5.5L27.5 5.7L28.4 6L29.1 6.6L29.7 7.2L30.1 8L30.5 8.9Z'
+export const SUBLU = { id: 'sublu', nome: 'Coelho da Sublu', svg: svg(
+  `<defs><radialGradient id="sf" cx=".5" cy=".42" r=".7"><stop offset="0" stop-color="#13291f"/><stop offset="1" stop-color="#07110e"/></radialGradient>` +
+  `<linearGradient id="sv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#10b981"/></linearGradient></defs>` +
+  `<rect width="64" height="64" fill="url(#sf)"/>` +
+  `<path transform="translate(26.85 34.8) scale(.36)" fill="url(#sv)" fill-rule="evenodd" d="${COELHO}"/>`) }
 
 export const TODOS = [SUBLU, ...AVATARES]
 const POR_ID = Object.fromEntries(TODOS.map((a) => [a.id, a]))
