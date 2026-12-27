@@ -55,10 +55,10 @@ test('escolher avatar pronto, escrever a frase e mostrar o que está assistindo 
   await page.screenshot({ path: `${PRINTS}/perfil-novo-inicio.png` })
 
   const folha = await editar(page)
-  // 11 desenhos (10 avatares + personagem da Sublu), a letra e a foto própria
+  // 11 desenhos (10 avatares + coelho da Sublu), a letra e a foto própria
   await expect(folha.locator('.avgrid .avop')).toHaveCount(13)
-  await folha.getByRole('button', { name: 'Personagem da Sublu' }).click()
-  await expect(folha.getByRole('button', { name: 'Personagem da Sublu' })).toHaveAttribute('aria-pressed', 'true')
+  await folha.getByRole('button', { name: 'Coelho da Sublu' }).click()
+  await expect(folha.getByRole('button', { name: 'Coelho da Sublu' })).toHaveAttribute('aria-pressed', 'true')
   const frase = folha.getByRole('textbox', { name: 'Uma frase sobre você' })
   await frase.fill('Maratono série no fim de semana e choro em todo final')
   await expect(folha.getByText('53/80')).toBeVisible()
@@ -76,6 +76,11 @@ test('escolher avatar pronto, escrever a frase e mostrar o que está assistindo 
 
   expect(salvo.at(-1)).toMatchObject({ user_id: 'u1', nickname: 'Gui', avatar: 'sublu', bio: 'Maratono série no fim de semana', watching_key: 'tv:95396', watching_title: 'Ruptura', watching_poster: '/ruptura.jpg' })
   await expect(page.locator('.phero .avatar.pic img')).toHaveAttribute('src', /^data:image\/svg\+xml/)
+  // o personagem da Sublu é o coelho verde da marca (a forma vazada do monograma), não um bichinho genérico
+  const coelho = decodeURIComponent((await page.locator('.phero .avatar.pic img').getAttribute('src')).split(',')[1])
+  expect(coelho).toContain('fill-rule="evenodd"')
+  expect(coelho).toContain('#34d399')
+  expect(coelho).not.toContain('#fbbf24') // o dourado nunca entra no coelho
   await expect(page.locator('.phero .pbio')).toHaveText('Maratono série no fim de semana')
   await expect(page.locator('.phero .assistindo')).toContainText('Ruptura')
   await expect(page.locator('.phero .assistindo')).toHaveAttribute('href', '#/t/tv/95396')
