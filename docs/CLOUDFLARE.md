@@ -18,7 +18,7 @@
 4. **Guardar as duas no GitHub:** repositório `Pos-Credito` → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**, duas vezes:
    - Nome `CLOUDFLARE_API_TOKEN`, valor: a chave do passo 3.
    - Nome `CLOUDFLARE_ACCOUNT_ID`, valor: o Account ID do passo 2.
-5. **Juntar o PR** (Merge). A publicação roda sozinha (aba **Actions**, "Publicar"). Ela publica nos dois lugares: GitHub Pages (como hoje) e Cloudflare (projeto `pos-credito`, endereço provisório `pos-credito-8jy.pages.dev`; é esse o nome que a Cloudflare deu ao projeto, não `pos-credito.pages.dev`). Se os segredos ainda não existirem, o passo da Cloudflare só é pulado, sem erro.
+5. **Juntar o PR** (Merge). A publicação roda sozinha (aba **Actions**, "Publicar"). Ela publicava nos dois lugares (desde 27/12/2026, só na Cloudflare): GitHub Pages e Cloudflare (projeto `pos-credito`, endereço provisório `pos-credito-8jy.pages.dev`; é esse o nome que a Cloudflare deu ao projeto, não `pos-credito.pages.dev`). Se os segredos ainda não existirem, o passo da Cloudflare só é pulado, sem erro.
 6. **Conferir no endereço provisório:** abrir `https://pos-credito-8jy.pages.dev` no celular. O app tem que abrir normal.
 7. **Ligar o domínio na Cloudflare primeiro:** Cloudflare → **Workers e Pages** → `pos-credito` → **Domínios personalizados** → **Configurar um domínio** → `poscredito.sublu.com.br` → continuar. Ela vai mostrar um registro CNAME para criar; deixe essa tela aberta.
 8. **Trocar o apontamento no Registro.br:** registro.br → `sublu.com.br` → **DNS** → editar zona → no registro `poscredito` (tipo CNAME), trocar `gns040194-prog.github.io` por `pos-credito-8jy.pages.dev` → salvar. Pode levar de minutos a algumas horas.
@@ -30,7 +30,7 @@
     - No app, Compartilhar → Indicar para alguém → mandar para você mesmo no WhatsApp. A prévia tem que mostrar o filme. (O WhatsApp guarda prévias antigas; teste com um filme que você ainda não mandou.)
 11. **Depois de uns dias tudo certo (opcional):** no GitHub, **Settings** → **Pages** → tirar o domínio personalizado. Não precisa ter pressa.
 
-**Se der errado:** voltar o CNAME do Registro.br para `gns040194-prog.github.io`. O GitHub Pages continua publicado o tempo todo durante a mudança, então volta como era.
+**Se der errado:** até 27/12/2026 dava para voltar o CNAME para `gns040194-prog.github.io`. Agora o GitHub Pages saiu da publicação (para o repositório poder ficar privado; no plano grátis o GitHub Pages só funciona com repositório público), então essa reserva não existe mais. Se a Cloudflare falhar, a correção é na própria Cloudflare (ou reativar o GitHub Pages com o repositório público de novo).
 
 ## Opcional: logo do Pós-Crédito no canto da imagem
 

@@ -1,4 +1,4 @@
-name: Publicar (GitHub Pages e Cloudflare Pages)
+name: Publicar (Cloudflare Pages)
 
 on:
   push:
@@ -7,8 +7,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -43,9 +41,6 @@ jobs:
           VITE_TMDB_TOKEN: ${{ secrets.VITE_TMDB_TOKEN }}
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
       - name: Conferir o assetlinks no build (sem ele o app da Play abre com barra de endereço)
         run: node tests/conferir-assetlinks.mjs dist
       - uses: actions/upload-artifact@v4
@@ -55,18 +50,9 @@ jobs:
           retention-days: 1
           # Sem isto o upload-artifact deixa de fora pastas com ponto (.well-known/assetlinks.json) e a Cloudflare publica sem ele
           include-hidden-files: true
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
-
-  # Cloudflare Pages: mesmo app, mais a prévia do link de indicação (functions/i/[id].js). Passo a passo: docs/CLOUDFLARE.md
-  # Sem os segredos CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID, este passo só avisa e não faz nada.
+  # Cloudflare Pages: o único lugar onde o app é publicado (desde 27/12/2026 o GitHub Pages saiu, para o repositório poder ficar privado).
+  # Inclui a prévia do link de indicação (functions/i/[id].js). Passo a passo: docs/CLOUDFLARE.md
+  # Sem os segredos CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID, a publicação falha (fica vermelha), porque não há outro lugar publicando.
   cloudflare:
     needs: build
     runs-on: ubuntu-latest
@@ -77,34 +63,26 @@ jobs:
       PROJETO: pos-credito
     steps:
       - name: Conferir os segredos da Cloudflare
-        id: conferir
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::notice title=Cloudflare::Ainda sem os segredos CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID. Publicado só no GitHub Pages (docs/CLOUDFLARE.md)."
-            echo "pular=1" >> "$GITHUB_OUTPUT"
+            echo "::error title=Cloudflare::Faltam os segredos CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID. Nada foi publicado (docs/CLOUDFLARE.md)."
+            exit 1
           fi
       - uses: actions/checkout@v4
-        if: steps.conferir.outputs.pular != '1'
       - uses: actions/setup-node@v4
-        if: steps.conferir.outputs.pular != '1'
         with:
           node-version: 22
       - uses: actions/download-artifact@v4
-        if: steps.conferir.outputs.pular != '1'
         with:
           name: dist
           path: dist
       - name: Conferir o assetlinks antes de publicar na Cloudflare
-        if: steps.conferir.outputs.pular != '1'
         run: node tests/conferir-assetlinks.mjs dist
       - name: Avisar o app que esta hospedagem tem a prévia
-        if: steps.conferir.outputs.pular != '1'
         run: echo sim > dist/previa-ligada.txt
       - name: Criar o projeto (só faz algo na primeira vez)
-        if: steps.conferir.outputs.pular != '1'
         run: npx -y wrangler@4 pages project create "$PROJETO" --production-branch=main || true
       - name: Variáveis da prévia (as mesmas que o app já usa)
-        if: steps.conferir.outputs.pular != '1'
         env:
           SB_URL: ${{ secrets.VITE_SUPABASE_URL }}
           SB_ANON: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
@@ -116,5 +94,4 @@ jobs:
           printf '%s' "$TMDB" | npx -y wrangler@4 pages secret put TMDB_TOKEN --project-name "$PROJETO"
           if [ -n "$IMAGEM" ]; then printf '%s' "$IMAGEM" | npx -y wrangler@4 pages secret put PREVIA_IMAGEM_URL --project-name "$PROJETO"; fi
       - name: Publicar na Cloudflare
-        if: steps.conferir.outputs.pular != '1'
         run: npx -y wrangler@4 pages deploy dist --project-name "$PROJETO" --branch main --commit-dirty=true
