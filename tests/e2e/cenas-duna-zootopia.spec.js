@@ -28,7 +28,7 @@ test('Zootopia 2 mostra "Tem 1 cena pós-créditos" no topo, sem etiqueta nem vo
   const { errors } = await mockApp(page, { tmdb, rows: [title('movie', 1084242, 'Zootopia 2', 'assistido')] })
   await page.goto('/#/t/movie/1084242')
   await expect(page.locator('.dhead h1')).toHaveText('Zootopia 2')
-  await expect(page.locator('.dpills .scene')).toHaveText(/^🎬 Tem 1 cena pós-créditos/)
+  await expect(page.locator('.dpills .scene')).toHaveText(/^\s*Tem 1 cena pós-créditos/)
   await expect(page.locator('.scenenote')).toHaveCount(0)
   await expect(page.locator('.scenerow')).toHaveCount(0)
   await expect(page.locator('.sceneask')).toHaveCount(0)

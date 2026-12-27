@@ -2,7 +2,8 @@
 // Confere as séries acompanhadas e cria avisos: episódio novo hoje, temporada nova, cancelada/finalizada.
 // Também avisa quem tem em "Quero assistir": filme que estreou hoje nos cinemas e série que estreia hoje.
 // E avisa todo mundo no primeiro dia de uma campanha cadastrada em app_events (ex.: Semana do Cinema).
-// Os avisos viram notificação no celular pelo gatilho que já existe (função "push").
+// Os avisos ficam na tela Avisos do app na hora. No celular, chegam num aviso só por conta, no horário que a pessoa escolheu
+// no Perfil (manhã 7h, tarde 12h, noite 20h ou não receber): a manhã sai daqui, logo depois de montar; tarde e noite pelo pg_cron.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } })
@@ -145,7 +146,13 @@ Deno.serve(async (req) => {
       const { error } = await db.from('notifications').insert(notes.slice(k, k + 500))
       if (error) throw error
     }
-    return json({ series: ids.length, quero: list.length, avisos: notes.length })
+    // Faixa da manhã (quem escolheu 7h ou não escolheu): manda agora, um aviso só por conta. Se falhar, a faixa da tarde tenta de novo.
+    let manha: unknown = null
+    const pk = await secret('push_key')
+    if (pk) manha = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/push`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-push-key': pk }, body: JSON.stringify({ faixa: 'manha' }),
+    }).then((r) => r.json()).catch((e) => ({ erro: String(e) }))
+    return json({ series: ids.length, quero: list.length, avisos: notes.length, manha })
   } catch (e) {
     console.error(e)
     return json({ erro: (e as Error).message }, 500)

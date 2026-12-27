@@ -3,6 +3,7 @@ import { getCity, chains, maybeInTheaters, chainColor, chainAbbr } from '../cine
 import CityPicker from './CityPicker'
 import { useEvent, fmtDay } from '../events'
 import { todayBR } from '../releases'
+import { IconeTexto } from './Icone'
 
 /** Linha da campanha (ex.: Semana do Cinema) para filmes já em cartaz */
 function EventLine({ d, release }) {
@@ -10,7 +11,7 @@ function EventLine({ d, release }) {
   if (!cur?.live || !cur.ev.cinema) return null
   if (release && release > todayBR()) return null // pré-venda/pré-estreia não entra na promoção
   const { ev } = cur
-  return <p className="evline sm">🎟️ <b>{ev.title}</b>{ev.price ? `: ingressos ${ev.price}` : ''} até {fmtDay(ev.ends)}{ev.note ? <span className="muted"> · {ev.note}</span> : null}</p>
+  return <p className="evline sm"><IconeTexto nome="ingresso" /> <b>{ev.title}</b>{ev.price ? `: ingressos ${ev.price}` : ''} até {fmtDay(ev.ends)}{ev.note ? <span className="muted"> · {ev.note}</span> : null}</p>
 }
 
 /** "Nos cinemas da sua cidade": redes que passam o filme (sem horários) */
@@ -36,8 +37,8 @@ export default function Theaters({ d, scene }) {
   if (!city)
     return (
       <section className="box theaters">
-        <h2>🎬 Nos cinemas</h2>
-        {scene && <p className="staytill sm">🍿 Fique até o fim: {scene}!</p>}
+        <h2><IconeTexto nome="filme" /> Nos cinemas</h2>
+        {scene && <p className="staytill sm"><IconeTexto nome="cena" /> Fique até o fim: {scene}!</p>}
         <EventLine d={d} release={d.release_date} />
         <p className="muted sm">Escolha sua cidade para ver em quais redes este filme está passando.</p>
         <button className="btn sm" onClick={() => setPicking(true)}>Escolher cidade</button>
@@ -50,10 +51,10 @@ export default function Theaters({ d, scene }) {
   return (
     <section className="box theaters">
       <div className="between">
-        <h2 className="nomb">🎬 Nos cinemas de {city.name}</h2>
+        <h2 className="nomb"><IconeTexto nome="filme" /> Nos cinemas de {city.name}</h2>
         <button className="link" onClick={() => setPicking(true)}>trocar</button>
       </div>
-      {scene && <p className="staytill sm">🍿 Fique até o fim: {scene}!</p>}
+      {scene && <p className="staytill sm"><IconeTexto nome="cena" /> Fique até o fim: {scene}!</p>}
       <EventLine d={d} release={res.data} />
       {res.data && res.data > hoje && <p className="muted xs">Pré-venda · estreia em {new Date(res.data + 'T12:00').toLocaleDateString('pt-BR')}</p>}
       <div className="chainrow">

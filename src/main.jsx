@@ -7,8 +7,10 @@ import ErrorBoundary from './components/ErrorScreen'
 import { installErrorHandlers } from './errors'
 import { startOffline } from './sw'
 import { listenInstall } from './install'
+import { startTheme } from './theme'
 
 tidy()
+startTheme()
 installErrorHandlers()
 startOffline()
 listenInstall()

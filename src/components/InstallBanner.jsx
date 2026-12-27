@@ -4,6 +4,7 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useInstall } from '../install'
+import { Icone } from './Icone'
 
 const SHARE = 'M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1'
 
@@ -41,7 +42,7 @@ function Bar({ floating = false }) {
           <span>Toque em <svg className="ishare" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-label="Compartilhar"><path d={SHARE} /></svg> Compartilhar e depois em “Adicionar à Tela de Início”.</span>
         </p>
       )}
-      <button type="button" className="installx" onClick={close} aria-label="Agora não">×</button>
+      <button type="button" className="installx" onClick={close} aria-label="Agora não"><Icone nome="fechar" size={16} /></button>
     </div>
   )
 }

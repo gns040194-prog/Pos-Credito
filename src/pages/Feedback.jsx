@@ -2,10 +2,11 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Icon, BACK } from '../components/ui'
+import { Icone } from '../components/Icone'
 import { toast } from '../components/Toast'
 import { sendFeedback, myFeedback } from '../feedback'
 
-const KINDS = [['ideia', '💡 Ideia'], ['problema', '🐞 Problema'], ['elogio', '💛 Elogio']]
+const KINDS = [['ideia', 'Ideia', 'ideia'], ['problema', 'Problema', 'problema'], ['elogio', 'Elogio', 'coracao']]
 const STATUS = { nova: ['Recebida', 'st-nova'], planejada: ['Planejada', 'st-plan'], feita: ['Feita! 🎉', 'st-feita'], nao: ['Não vamos fazer', 'st-nao'] }
 const PH = { ideia: 'O que faria o app ficar ainda melhor para você?', problema: 'O que aconteceu? Em qual tela? Se puder, diga o passo a passo.', elogio: 'Conta pra gente o que você mais curte 😊' }
 
@@ -30,7 +31,7 @@ export default function Feedback() {
       <h1 className="h-sm">Sugestões e problemas</h1>
       <p className="muted sm">Tudo é lido. Quando uma sugestão sua virar realidade, você recebe um aviso.</p>
       <div className="box">
-        <div className="chips">{KINDS.map(([k, l]) => <button key={k} className={`chip ${kind === k ? 'on' : ''}`} onClick={() => setKind(k)}>{l}</button>)}</div>
+        <div className="chips">{KINDS.map(([k, l, ic]) => <button key={k} className={`chip ${kind === k ? 'on' : ''}`} onClick={() => setKind(k)}><Icone nome={ic} size={18} /> {l}</button>)}</div>
         <textarea className="fbtext" rows={5} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} placeholder={PH[kind]} aria-label="Sua mensagem" />
         <button className="btn primary wide" disabled={busy || text.trim().length < 3} onClick={send}>{busy ? 'Enviando…' : 'Enviar'}</button>
       </div>

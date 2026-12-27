@@ -20,6 +20,7 @@ import { useDislikedSet, addDislike, removeDislike } from '../dislike'
 import { STATUS, Stars, Icon, HEART, BACK, CHECK, Spinner, ErrorBox, Poster, bar } from '../components/ui'
 import { isGuest, needAccount } from '../guest'
 import { useSlide } from '../slide'
+import { Icone, IconeTexto } from '../components/Icone'
 
 // Sem conta: o que cada toque pede (e qual título guardar depois do cadastro)
 const GUEST_STATUS = { quero: 'quero', assistido: 'javi', assistindo: 'episodio', abandonei: 'javi' }
@@ -82,11 +83,8 @@ export default function Details() {
   const info = d ? infoFrom(d, type) : { media_type: type, tmdb_id: Number(id), title: row.title, poster_path: row.poster_path }
   const disliked = nope.has(`${type}:${id}`)
   const upd = (patch) => {
-    if (guest) {
-      const reason = patch.favorite !== undefined ? 'favorito' : GUEST_STATUS[patch.status] || 'javi'
-      const keep = patch.status && patch.status !== 'abandonei' ? { info, status: patch.status } : null
-      return needAccount(reason, keep)
-    }
+    // sem conta: guarda no aparelho (needAccount só conta a 1ª marcação e deixa seguir)
+    if (guest && needAccount(patch.favorite !== undefined ? 'favorito' : GUEST_STATUS[patch.status] || 'javi')) return
     if (patch.status && disliked) removeDislike(`${type}:${id}`)
     updateTitle(info, patch)
   }
@@ -143,21 +141,21 @@ export default function Details() {
         <div className="topbtns">
           <button className={`back ${row?.favorite ? 'favon' : ''}`} aria-pressed={!!row?.favorite} aria-label="Favorito"
             onClick={() => upd({ favorite: !row?.favorite })}><Icon d={HEART} size={20} fill={row?.favorite ? 'currentColor' : 'none'} /></button>
-          {d && !guest && <button className="back" aria-label="Compartilhar" onClick={() => setSheet(true)}><Icon d={SHARE_ICON} size={20} fill="currentColor" /></button>}
+          {d && !guest && <button className="back" aria-label="Compartilhar" onClick={() => setSheet(true)}><Icon d={SHARE_ICON} size={20} /></button>}
           <div className="menuwrap">
-            <button className="back" onClick={() => setMenu(!menu)} aria-label="Mais opções" aria-expanded={menu}>⋮</button>
+            <button className="back" onClick={() => setMenu(!menu)} aria-label="Mais opções" aria-expanded={menu}><Icone nome="opcoes" size={20} /></button>
             {menu && (
               <div className="menu" role="menu">
-                <button role="menuitem" onClick={() => { setMenu(false); if (!needAccount('lista')) setListsOpen(true) }}>📋 Adicionar a uma lista</button>
+                <button role="menuitem" onClick={() => { setMenu(false); if (!needAccount('lista')) setListsOpen(true) }}><IconeTexto nome="listas" /> Adicionar a uma lista</button>
                 {row && <button role="menuitem" className="danger" onClick={() => { setMenu(false); confirm('Remover da sua lista? Os episódios marcados também serão apagados.') && removeTitle(type, id) }}>Remover da minha lista</button>}
               </div>
             )}
           </div>
         </div>
       </div>
-      {indicado?.divulgacao && <p className="indicado">🍿 Indicação do <b>Pós-Crédito</b>{indicado.salvo ? ' · já está no seu Quero assistir' : ''}</p>}
-      {indicado?.visitante && <p className="indicado">✓ Conta criada! {indicado.salvo === 'quero' ? 'Já está no seu Quero assistir' : indicado.salvo === 'assistido' ? 'Já está marcado como visto' : 'Já está em Assistindo: marque os episódios que viu'}</p>}
-      {indicado?.indicadoPor && <p className="indicado">🍿 Indicado por <b>{indicado.indicadoPor}</b>{indicado.salvo ? ' · já está no seu Quero assistir' : ''}</p>}
+      {indicado?.divulgacao && <p className="indicado"><IconeTexto nome="pipoca" /> Indicação do <b>Pós-Crédito</b>{indicado.salvo ? ' · já está no seu Quero assistir' : ''}</p>}
+      {indicado?.visitante && <p className="indicado"><IconeTexto nome="confirmar" /> Conta criada! {indicado.salvo === 'quero' ? 'Já está no seu Quero assistir' : indicado.salvo === 'assistido' ? 'Já está marcado como visto' : 'Já está em Assistindo: marque os episódios que viu'}</p>}
+      {indicado?.indicadoPor && <p className="indicado"><IconeTexto nome="pipoca" /> Indicado por <b>{indicado.indicadoPor}</b>{indicado.salvo ? ' · já está no seu Quero assistir' : ''}</p>}
       <div className="dhead">
         {/* selos sobre a imagem: cena pós-créditos só no filme e só quando tem (dourado); na série, a situação.
             "Sem cena" e "ainda não sabemos, conte" ficam numa linha discreta abaixo dos botões (pedido do Gui, 15/12/2026) */}
@@ -197,9 +195,9 @@ export default function Details() {
         ))}
       </div>
 
-      {!row?.status && d && !guest && (disliked
-        ? <p className="muted xs nopeline">🙅 Você não curte este título: ele não aparece nas suas recomendações. <button className="link" onClick={() => removeDislike(`${type}:${id}`)}>Desfazer</button></p>
-        : <p className="nopeline"><button className="link muted xs" onClick={() => addDislike({ ...d, id: Number(id) }, type)}>🙅 Não curto</button></p>)}
+      {!row?.status && d && (disliked
+        ? <p className="muted xs nopeline"><IconeTexto nome="nao-curto" /> Você não curte este título: ele não aparece nas suas recomendações. <button className="link" onClick={() => removeDislike(`${type}:${id}`)}>Desfazer</button></p>
+        : <p className="nopeline"><button className="link muted xs" onClick={() => addDislike({ ...d, id: Number(id) }, type)}><IconeTexto nome="nao-curto" /> Não curto</button></p>)}
       {/* direção e estreia no Brasil: logo abaixo dos botões (antes ficavam espremidos ao lado da capa) */}
       {(dirs.length > 0 || brDate) && (
         <p className="muted sm certrow">
@@ -213,14 +211,14 @@ export default function Details() {
           <SceneChip scene={scene} type={type} canTell={!sceneAsked && !sceneOpen} onTell={() => { if (!needAccount('cena')) setSceneOpen(true) }} />
         </div>
       )}
-      {soonNow && <p className="muted sm soonnote">⏳ Ainda não estreou. O “Já vi” libera {type === 'movie' && rs.date ? 'uma semana antes da estreia (para quem vai à pré-estreia)' : 'no dia da estreia'}.</p>}
-      {rs.early && row?.status !== 'assistido' && <p className="muted sm soonnote">🎟️ Estreia em {new Date(rs.date + 'T12:00').toLocaleDateString('pt-BR')}. Foi na pré-estreia? Já pode marcar “Já vi”.</p>}
+      {soonNow && <p className="muted sm soonnote"><IconeTexto nome="ampulheta" /> Ainda não estreou. O “Já vi” libera {type === 'movie' && rs.date ? 'uma semana antes da estreia (para quem vai à pré-estreia)' : 'no dia da estreia'}.</p>}
+      {rs.early && row?.status !== 'assistido' && <p className="muted sm soonnote"><IconeTexto nome="ingresso" /> Estreia em {new Date(rs.date + 'T12:00').toLocaleDateString('pt-BR')}. Foi na pré-estreia? Já pode marcar “Já vi”.</p>}
       {trailer && (
-        <a className="btn wide trailer" href={trailer} target="_blank" rel="noreferrer">▶ Ver trailer</a>
+        <a className="btn wide trailer" href={trailer} target="_blank" rel="noreferrer"><IconeTexto nome="play" /> Ver trailer</a>
       )}
-      {type === 'movie' && d && !guest && scene.loaded && !scene.fixed && scene.mine === null && !sceneAsked && (sceneOpen || (type === 'movie' && row?.status === 'assistido' && maybeInTheaters(d))) && (
+      {type === 'movie' && d && scene.loaded && !scene.fixed && scene.mine === null && !sceneAsked && (sceneOpen || (type === 'movie' && row?.status === 'assistido' && maybeInTheaters(d))) && (
         <section className="box sceneask">
-          <p className="sm"><b>🎬 {type === 'tv' ? 'Esta série costuma ter cena pós-créditos?' : 'Quantas cenas pós-créditos tinha?'}</b> <span className="muted">Ajuda quem ainda vai ver (sem spoiler).</span></p>
+          <p className="sm"><b><IconeTexto nome="cena" /> {type === 'tv' ? 'Esta série costuma ter cena pós-créditos?' : 'Quantas cenas pós-créditos tinha?'}</b> <span className="muted">Ajuda quem ainda vai ver (sem spoiler).</span></p>
           <div className="btnrow">
             {(type === 'tv' ? [[0, 'Não costuma ter'], [1, 'Costuma ter']] : [[0, 'Nenhuma'], [1, '1'], [2, '2'], [3, '3 ou mais']]).map(([n, l]) => <button key={n} className="btn sm" onClick={() => { scene.vote(n); setSceneAsked(true) }}>{l}</button>)}
             <button className="btn sm ghost" onClick={() => { setSceneAsked(true); setSceneOpen(false) }}>{sceneOpen ? 'Agora não' : 'Não fiquei para ver'}</button>
@@ -277,7 +275,7 @@ export default function Details() {
             <h2 className="nomb">Episódios</h2>
             <button className="link" onClick={() => setEpsOpen(true)}>Ver episódios ▾</button>
           </div>
-          <p className="sm okline">✓ Todos os {total} episódios assistidos</p>
+          <p className="sm okline"><IconeTexto nome="confirmar" /> Todos os {total} episódios assistidos</p>
         </section>
       ) : type === 'tv' && (
         <section className="box">
@@ -363,8 +361,8 @@ export default function Details() {
 function SceneChip({ scene, type, canTell, onTell }) {
   if (!scene.loaded) return <p className="scene s-wait" aria-hidden="true">Cena pós-créditos…</p>
   const confirmed = scene.confirm > 0 && <span className="sub"> · confirmado por {scene.confirm} {scene.confirm === 1 ? 'pessoa' : 'pessoas'}</span>
-  if (scene.state === 'tem') return <p className="scene s-tem">🎬 {type === 'tv' ? 'Costuma ter cena pós-créditos' : sceneText(scene.count)}{confirmed}</p>
+  if (scene.state === 'tem') return <p className="scene s-tem"><IconeTexto nome="cena" /> {type === 'tv' ? 'Costuma ter cena pós-créditos' : sceneText(scene.count)}{confirmed}</p>
   if (scene.state === 'nao') return <p className="scene s-nao">Sem cena pós-créditos{confirmed}</p>
-  if (scene.mine !== null || !canTell) return <p className="scene s-q">Cena pós-créditos: ainda não sabemos{scene.mine !== null && <span className="sub"> · seu aviso já conta</span>}</p>
+  if (scene.mine !== null || !canTell) return <p className="scene s-q">Cena pós-créditos: ainda não sabemos{scene.mine !== null && <span className="sub"> · {isGuest() ? 'seu aviso conta quando você criar a conta' : 'seu aviso já conta'}</span>}</p>
   return <button type="button" className="scene s-q" onClick={onTell}>Ainda não sabemos, viu {type === 'tv' ? 'a série' : 'o filme'}? Conte</button>
 }

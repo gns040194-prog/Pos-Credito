@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { bubbleStats, createShare, shareUrl, fmtAvg } from '../bubble'
+import { IconeTexto } from './Icone'
 
 export async function shareTitle(info) {
   const sid = await createShare(info)
-  const url = shareUrl(sid)
+  const url = await shareUrl(sid)
   const kind = info.media_type === 'tv' ? 'essa série' : 'esse filme'
   const text = `Acho que você vai curtir ${kind}: "${info.title}" 🍿`
   if (navigator.share) {
@@ -23,7 +24,7 @@ export default function BubbleLine({ info }) {
   if (!st?.size) return null
   return (
     <p className="sm bline" title={`${st.watched} pessoa(s) da sua bolha viram${st.avg != null ? `; nota média ${fmtAvg(st.avg)} com ${st.rated} avaliações` : ''}`}>
-      <span className="muted">Bolha:</span> 👥 {st.watched}
+      <span className="muted">Bolha:</span> <IconeTexto nome="juntos" /> {st.watched}
       {st.avg != null && <> · <span className="bavg-s">★ {fmtAvg(st.avg)}</span></>}
     </p>
   )

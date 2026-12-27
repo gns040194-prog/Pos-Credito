@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pós-Crédito</title>
+<meta name="robots" content="noindex" />
+<style>body{margin:0;background:#0b0c10;color:#f3f3f5;font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh}a{color:#ff6b5b}</style>
+</head>
+<body>
+<!-- Endereço que não existe: leva para o app. O link de indicação /i/<código> cai direto na indicação
+     (vale no GitHub Pages e se a prévia do servidor falhar). -->
+<p><a href="/">Abrir o Pós-Crédito</a></p>
+<script>
+  var m = location.pathname.match(/^\/i\/([0-9a-f-]{36})\/?$/i)
+  location.replace(m ? '/#/indicacao/' + m[1].toLowerCase() : '/')
+</script>
+</body>
+</html>

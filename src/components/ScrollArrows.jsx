@@ -1,6 +1,7 @@
 // Setinhas ‹ › nas fileiras que rolam para o lado: só no computador (mouse), ao passar por cima.
 // Um único par de botões serve todas as fileiras, sem mexer no código de cada uma.
 import { useEffect, useRef, useState } from 'react'
+import { Icone } from './Icone'
 
 const canHover = () => typeof matchMedia !== 'undefined' && matchMedia('(hover: hover) and (pointer: fine)').matches
 
@@ -43,8 +44,8 @@ export default function ScrollArrows() {
   const style = (side) => ({ top: box.top + box.height / 2 - 22, left: side === 'l' ? box.left + 4 : box.right - 48 })
   return (
     <>
-      {box.canL && <button className="sarrow" style={style('l')} aria-label="Voltar fileira" onClick={() => go(-1)}>‹</button>}
-      {box.canR && <button className="sarrow" style={style('r')} aria-label="Avançar fileira" onClick={() => go(1)}>›</button>}
+      {box.canL && <button className="sarrow" style={style('l')} aria-label="Voltar fileira" onClick={() => go(-1)}><Icone nome="voltar" size={22} /></button>}
+      {box.canR && <button className="sarrow" style={style('r')} aria-label="Avançar fileira" onClick={() => go(1)}><Icone nome="avancar" size={22} /></button>}
     </>
   )
 }
