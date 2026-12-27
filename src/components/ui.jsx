@@ -5,6 +5,8 @@ import { img, titleOf, yearOf, typeOf } from '../tmdb'
 import { useSyncStatus } from '../store'
 import { HomeCard as QuickHome, CheckHint } from './QuickCard'
 import { Dislikeable, DislikeHint } from '../dislike'
+import { Icone, IconeTexto } from './Icone'
+import { ICONES } from '../icones'
 
 export const STATUS = [
   { id: 'quero', label: 'Quero assistir' },
@@ -14,31 +16,21 @@ export const STATUS = [
 ]
 export const statusLabel = (s) => STATUS.find((x) => x.id === s)?.label
 
-const I = {
-  home: 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
-  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16l-4.3-4.3',
-  list: 'M5 4h14v17l-7-4-7 4z',
-  stats: 'M5 20V10m7 10V4m7 16v-7',
-  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0',
-  together: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
-}
+// Ícones: acervo próprio da Sublu (src/icones.js). d é o nome do ícone; fill cheio troca pelo desenho preenchido.
 export function Icon({ d, size = 22, fill = 'none' }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={d} />
-    </svg>
-  )
+  const cheio = fill !== 'none' && `${d}-cheio` in ICONES ? `${d}-cheio` : d
+  return <Icone nome={cheio} size={size} />
 }
-export const HEART = 'M12 21s-7.5-4.6-9.5-9.3C1.2 8.4 3.3 5 6.8 5c2 0 3.6 1.1 5.2 3 1.6-1.9 3.2-3 5.2-3 3.5 0 5.6 3.4 4.3 6.7C19.5 16.4 12 21 12 21z'
-export const CHECK = 'M5 12.5l4.5 4.5L19 7.5'
-export const BACK = 'M15 5l-7 7 7 7'
+export const HEART = 'coracao'
+export const CHECK = 'confirmar'
+export const BACK = 'voltar'
 
 export function BottomNav() {
   const items = [
-    ['/', 'Início', I.home],
-    ['/buscar', 'Buscar', I.search],
-    ['/juntos', 'Juntos', I.together],
-    ['/lista', 'Minha lista', I.list],
+    ['/', 'Início', 'inicio'],
+    ['/buscar', 'Buscar', 'buscar'],
+    ['/juntos', 'Juntos', 'juntos'],
+    ['/lista', 'Minha lista', 'minha-lista'],
   ]
   return (
     <nav className="bottomnav">
@@ -94,7 +86,7 @@ export function Card({ it, type, badge, progress, note, row = false, eager = fal
       <div className={`cardimg ${soon ? 'soon' : ''}`}>
         <Poster path={it.poster_path} alt={name} captioned row={row} eager={eager} />
         {soon && <span className="ribbon" aria-label={`Em breve${rel.date ? `, estreia em ${new Date(rel.date + 'T12:00').toLocaleDateString('pt-BR')}` : ''}`}>EM BREVE{rel.date ? <> · {ribbonDate(rel.date)}</> : null}</span>}
-        {rel.phase === 'cinema' && <span className="cinebadge">{scene && <i className="pcpill" title="Tem cena pós-créditos">✦ pós-créditos</i>}🎬 Nos cinemas</span>}
+        {rel.phase === 'cinema' && <span className="cinebadge">{scene && <i className="pcpill" title="Tem cena pós-créditos"><IconeTexto nome="faisca" /> pós-créditos</i>}<IconeTexto nome="filme" /> Nos cinemas</span>}
         {badge && !(soon && /Quero|Em breve/.test(badge)) && <span className="badge">{badge}</span>}
         {progress != null && (
           <div className="pbar sm"><div style={bar(progress)} /></div>
@@ -130,7 +122,7 @@ export function Row({ title, items, type, loading, more, moreLabel = 'Ver tudo',
           return dislike ? <Dislikeable key={(it.media_type || type) + (it.id ?? it.tmdb_id)} it={it} type={type}>{el}</Dislikeable> : el
         })}
         {more && !loading && (
-          <Link to={more} className="card moretile"><span>Ver mais</span><span aria-hidden="true">→</span></Link>
+          <Link to={more} className="card moretile"><span>Ver mais</span><Icone nome="seta" size={20} /></Link>
         )}
       </div>
     </section>
@@ -160,8 +152,8 @@ export const ErrorBox = ({ children, retry }) => (
   </div>
 )
 
-export const BELL = 'M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9zm4.3 13a1.94 1.94 0 0 0 3.4 0'
-export const USERS = 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'
+export const BELL = 'sino'
+export const USERS = 'juntos'
 
 const COLORS = ['#e5484d', '#3dd68c', '#f5c451', '#5eb0ef', '#c084fc', '#ff8b3e', '#2dd4bf']
 export const colorOf = (id = '') => COLORS[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length]

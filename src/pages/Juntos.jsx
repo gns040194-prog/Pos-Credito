@@ -8,6 +8,7 @@ import { bubbleInfo } from '../bubble'
 import { CATEGORIES } from '../tmdb'
 import { createMatch, mySessions, KINDS, PROVIDERS } from '../juntos'
 import { toast } from '../components/Toast'
+import { Icone, IconeTexto } from '../components/Icone'
 
 function NewMatch({ onClose }) {
   const nav = useNavigate()
@@ -33,7 +34,7 @@ function NewMatch({ onClose }) {
       <div className="sheet custsheet newmatch" role="dialog" aria-label="Escolher juntos" onClick={(e) => e.stopPropagation()}>
         <div className="custtop">
           <div className="grab" />
-          <p className="sheettitle"><b>🍿 Escolher juntos</b></p>
+          <p className="sheettitle"><b><IconeTexto nome="match" /> Escolher juntos</b></p>
           <p className="muted xs custsub">Cada um arrasta as capas. O que todo mundo curtir vira match.</p>
         </div>
         <div className="custbody">
@@ -41,7 +42,7 @@ function NewMatch({ onClose }) {
           <div className="chips wrap">{KINDS.map(([k, l]) => <button key={k} className={`chip ${kind === k ? 'on' : ''}`} onClick={() => { setKind(k); setCat(null) }}>{l}</button>)}</div>
           {cats.length > 0 && <>
             <h3 className="sgtitle">Gênero <span className="muted">(opcional)</span></h3>
-            <div className="chips wrap">{cats.map((c) => <button key={c.key} className={`chip ${cat === c.key ? 'on' : ''}`} onClick={() => setCat(cat === c.key ? null : c.key)}>{c.emoji} {c.name}</button>)}</div>
+            <div className="chips wrap">{cats.map((c) => <button key={c.key} className={`chip ${cat === c.key ? 'on' : ''}`} onClick={() => setCat(cat === c.key ? null : c.key)}><Icone nome={c.icon} size={18} /> {c.name}</button>)}</div>
           </>}
           <h3 className="sgtitle">Onde <span className="muted">(opcional)</span></h3>
           <div className="chips wrap">{PROVIDERS.map(([id, n]) => <button key={id} className={`chip ${provider === id ? 'on' : ''}`} onClick={() => setProvider(provider === id ? null : id)}>{n}</button>)}</div>
@@ -67,15 +68,15 @@ export default function Juntos() {
   const [newOpen, setNewOpen] = useState(false)
   useEffect(() => { mySessions().then(setSessions, () => setSessions([])) }, [])
   const together = Object.entries(groups).filter(([, g]) => g.members.length).map(([key, g]) => ({ key, g, t: titles[key] })).filter((x) => x.t)
-  const status = (s) => s.status === 'escolhida' ? `Vão assistir: ${s.chosen_title}` : s.matches ? `💘 ${s.matches} match${s.matches > 1 ? 'es' : ''}` : s.members.length < 2 ? 'Esperando alguém entrar' : 'Arrastando…'
+  const status = (s) => s.status === 'escolhida' ? `Vão assistir: ${s.chosen_title}` : s.matches ? `${s.matches} match${s.matches > 1 ? 'es' : ''}` : s.members.length < 2 ? 'Esperando alguém entrar' : 'Arrastando…'
 
   return (
     <div className="page juntos">
       <header className="top"><h1>Juntos</h1></header>
       <button className="mstart" onClick={() => setNewOpen(true)}>
-        <span className="mstartic" aria-hidden="true">🍿</span>
+        <span className="mstartic" aria-hidden="true"><Icone nome="match" size={30} /></span>
         <span className="grow"><strong>Escolher juntos</strong><span className="muted sm">Não sabem o que assistir? Arrastem as capas e deixem dar match.</span></span>
-        <span className="chev">›</span>
+        <span className="chev"><Icone nome="avancar" size={18} /></span>
       </button>
 
       {sessions?.length > 0 && (
@@ -87,7 +88,7 @@ export default function Juntos() {
                 <Link className="srow" to={`/juntos/${s.id}`}>
                   <span className="avs">{s.members.slice(0, 3).map((m) => <Avatar key={m.user_id} id={m.user_id} name={m.nickname} size={26} />)}</span>
                   <span className="grow"><span className="stitle">{s.members.map((m) => m.nickname).join(', ')}</span><span className="muted xs">{status(s)}</span></span>
-                  <span className="chev">›</span>
+                  <span className="chev"><Icone nome="avancar" size={18} /></span>
                 </Link>
               </li>
             ))}

@@ -6,6 +6,7 @@
 import { useState } from 'react'
 import { TESTER_CALL, isStoreApp } from '../config'
 import { Seal } from './Pitch'
+import { Icone } from './Icone'
 
 const CLOSED = 'poscredito:testadores-fechado' // preferência da pessoa (não é cache)
 const PLAY = 'poscredito:app-da-play' // este aparelho já abriu o app da Play (não é cache)
@@ -30,7 +31,7 @@ export default function TesterCall() {
   const close = () => { try { localStorage.setItem(CLOSED, '1') } catch { /* ignora */ } setShow(false) }
   return (
     <section className="testercall" aria-label="Seja testador na Google Play">
-      <button type="button" className="introx" onClick={close} aria-label="Fechar aviso">×</button>
+      <button type="button" className="introx" onClick={close} aria-label="Fechar aviso"><Icone nome="fechar" size={16} /></button>
       <Seal />
       <b className="tctitle">Seja testador na Google Play</b>
       <p className="tctext">Com a mesma conta Google da Play Store: entre no grupo, depois aceite o teste. Fique 14 dias para o app chegar a todos.</p>

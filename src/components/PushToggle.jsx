@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { pushStatus, enablePush, disablePush } from '../push'
+import { Icone, IconeTexto } from './Icone'
 
 const ERR = {
   denied: 'As notificações estão bloqueadas. Libere em: Configurações do Android → Apps → Chrome (ou Pós-Crédito) → Notificações.',
@@ -27,7 +28,7 @@ export default function PushToggle({ compact, row }) {
     return (
       <li>
         <button className="srow" disabled={busy || st === 'unsupported'} onClick={st === 'on' ? off : on} role="switch" aria-checked={st === 'on'}>
-          <span className="sicon" aria-hidden="true">🔔</span>
+          <span className="sicon" aria-hidden="true"><Icone nome="sino" size={20} /></span>
           <span className="grow"><span className="stitle">Notificações no celular</span>
             <span className="muted xs">{st === 'denied' ? 'Bloqueadas nas configurações do Android' : st === 'unsupported' ? 'Não disponível neste navegador' : 'Avisos do Assistir junto e das indicações'}</span></span>
           <span className={`switch ${st === 'on' ? 'on' : ''}`} aria-hidden="true"><i /></span>
@@ -38,7 +39,7 @@ export default function PushToggle({ compact, row }) {
   if (compact)
     return (
       <div className="pushbanner">
-        <span className="sm">🔔 Receba os avisos mesmo com o app fechado</span>
+        <span className="sm"><IconeTexto nome="sino" /> Receba os avisos mesmo com o app fechado</span>
         <button className="btn sm primary" disabled={busy} onClick={on}>Ativar</button>
         {msg && <p className="err xs">{msg}</p>}
       </div>

@@ -8,6 +8,7 @@ import { toast } from '../components/Toast'
 import { loadSession, joinMatch, contribute, vote, choose, endMatch, markSeen, matchUrl, KINDS } from '../juntos'
 import { catByKey } from '../tmdb'
 import { dislikedSet } from '../dislike'
+import { Icone, IconeTexto } from '../components/Icone'
 
 const SEEN = ['assistido', 'abandonei', 'assistindo']
 const NOPE = 3 // voto automático "não curto": a carta some do baralho de todo mundo
@@ -61,9 +62,9 @@ function SwipeCard({ card, onVote, top }) {
         {card.overview && <p className={more ? '' : 'clamp3'} onClick={() => setMore(!more)}>{card.overview}</p>}
       </div>
       <div className="mbtns">
-        <button className="mb nope" aria-label="Não" onClick={() => fly(-1)}>✕</button>
-        <button className="mb seen" aria-label="Já vi" onClick={() => fly(2)}>👁</button>
-        <button className="mb like" aria-label="Curti" onClick={() => fly(1)}>♥</button>
+        <button className="mb nope" aria-label="Não" onClick={() => fly(-1)}><Icone nome="fechar" size={24} /></button>
+        <button className="mb seen" aria-label="Já vi" onClick={() => fly(2)}><Icone nome="olho" size={20} /></button>
+        <button className="mb like" aria-label="Curti" onClick={() => fly(1)}><Icone nome="coracao-cheio" size={24} /></button>
       </div>
     </div>
   )
@@ -192,7 +193,7 @@ export default function Match() {
         </div>
       ) : others.length === 0 ? (
         <div className="mwait">
-          <p>🍿 Convide alguém para começar a escolher.</p>
+          <p><IconeTexto nome="convidar" /> Convide alguém para começar a escolher.</p>
           <button className="btn primary" onClick={() => shareLink(sid)}>Mandar convite</button>
           <p className="muted xs">Quem entrar pelo link também passa a fazer parte da sua bolha.</p>
           {deck.length > 0 && <p className="muted xs">Enquanto isso, já pode ir arrastando 👇</p>}
@@ -203,7 +204,7 @@ export default function Match() {
         <>
           {matches.length > 0 && (
             <div className="mmatches">
-              <span className="muted xs">💘 {matches.length} match{matches.length > 1 ? 'es' : ''} — toque para escolher</span>
+              <span className="muted xs"><IconeTexto nome="coracao" /> {matches.length} match{matches.length > 1 ? 'es' : ''} — toque para escolher</span>
               <div className="hscroll">{matches.map((c) => <button key={keyOf(c)} className="mthumb" onClick={() => setPopup(c)}><img src={img(c.poster_path, 'w185')} alt={c.title} /></button>)}</div>
             </div>
           )}
@@ -231,7 +232,7 @@ export default function Match() {
       {popup && (
         <div className="sheetwrap" onClick={() => setPopup(null)}>
           <div className="sheet mpop" role="dialog" aria-label="Deu match" onClick={(e) => e.stopPropagation()}>
-            <span className="mpopk">Deu match! 💘</span>
+            <span className="mpopk">Deu match! <IconeTexto nome="coracao-cheio" /></span>
             <img src={img(popup.poster_path, 'w342')} alt="" />
             <strong>{popup.title}</strong>
             {popup.overview && <p className="muted sm clamp3">{popup.overview}</p>}

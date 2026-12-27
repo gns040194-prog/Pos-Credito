@@ -1,6 +1,7 @@
 // No lugar da "tela branca": se uma tela quebrar, mostra um aviso amigável, registra o erro e deixa tentar de novo.
 import { Component } from 'react'
 import { reportError, reloadIfStale } from '../errors'
+import { Icone } from './Icone'
 
 export default class ErrorBoundary extends Component {
   state = { err: null }
@@ -17,7 +18,7 @@ export default class ErrorBoundary extends Component {
     return (
       <div className="page errscreen">
         <div className="empty">
-          <p className="errface" aria-hidden="true">😵‍💫</p>
+          <p className="errface" aria-hidden="true"><Icone nome="rosto-triste" size={52} /></p>
           <p><b>Ops, esta tela deu um tropeço.</b></p>
           <p className="muted sm">Já avisamos a equipe. Sua lista está salva, nada foi perdido.</p>
           <div className="btnrow">

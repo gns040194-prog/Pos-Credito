@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useStore } from '../store'
 import { img } from '../tmdb'
 import { watchedItems, summarize, useTitleMeta, fmtHours as fmtH, yearsWithData } from '../stats'
+import { IconeTexto } from '../components/Icone'
 
 const KINDS = [['tudo', 'Tudo'], ['filmes', 'Filmes'], ['series', 'Séries'], ['animes', 'Animes']]
 
@@ -123,7 +124,7 @@ export function StatsPanel() {
       {open && <Details />}
       <div className="sfoot">
         {(movies.length > 0 || allEps.length > 0) && <button className="link" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Menos detalhes ▴' : 'Mais detalhes ▾'}</button>}
-        {retro && <Link className="link" to={`/retrospectiva/${retro}`}>🎁 Retrospectiva {retro}</Link>}
+        {retro && <Link className="link" to={`/retrospectiva/${retro}`}><IconeTexto nome="presente" /> Retrospectiva {retro}</Link>}
       </div>
     </div>
   )

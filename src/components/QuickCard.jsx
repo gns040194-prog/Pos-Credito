@@ -6,6 +6,7 @@ import { infoFrom, toItems } from '../pages/Details'
 import { toast } from './Toast'
 import { useRelease } from '../releases'
 import { needAccount } from '../guest'
+import { Icone, IconeTexto } from './Icone'
 
 // Sem conta: pede a conta e guarda o título para entrar na lista depois do cadastro
 const blocked = (it, t, status) => needAccount(status === 'quero' ? 'quero' : status === 'assistido' ? 'javi' : 'episodio', { info: { media_type: t, tmdb_id: it.id, title: titleOf(it), poster_path: it.poster_path }, status })
@@ -115,7 +116,7 @@ export function HomeCard({ it, type, note, progress, inRow = false, eager = fals
       <Card it={it} type={type} badge={BADGE[row?.status]} note={note} progress={progress} row={inRow} eager={eager} />
       {!done && (
         <button className="minicheck" onClick={mark} aria-label={soon ? `Quero assistir ${titleOf(it)}` : t === 'movie' ? `Já vi ${titleOf(it)}` : `Assistindo ${titleOf(it)}`}>
-          {soon ? '☆' : '✓'}
+          <Icone nome={soon ? 'estrela' : 'confirmar'} size={16} />
         </button>
       )}
     </div>
@@ -142,8 +143,8 @@ export function CheckHint() {
   if (seen) return null
   return (
     <p className="checkhint">
-      <span>Nas capas: <b>☆</b> quero ver · <b>✓</b> já vi</span>
-      <button type="button" className="introx" onClick={hintDone} aria-label="Fechar dica">×</button>
+      <span>Nas capas: <b><IconeTexto nome="estrela" /></b> quero ver · <b><IconeTexto nome="confirmar" /></b> já vi</span>
+      <button type="button" className="introx" onClick={hintDone} aria-label="Fechar dica"><Icone nome="fechar" size={16} /></button>
     </p>
   )
 }

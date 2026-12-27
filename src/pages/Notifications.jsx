@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useStore, markNotifsRead, displayName } from '../store'
 import { Avatar, Icon, BACK } from '../components/ui'
 import PushToggle from '../components/PushToggle'
+import { Icone, IconeTexto } from '../components/Icone'
 
 const ago = (iso) => {
   const m = Math.round((Date.now() - new Date(iso)) / 60000)
@@ -14,7 +15,7 @@ const ago = (iso) => {
   return d < 7 ? `há ${d} dia${d > 1 ? 's' : ''}` : new Date(iso).toLocaleDateString('pt-BR')
 }
 
-const SERIES = { new_episode: '📺', new_season: '🎉', show_ended: '🏁', show_canceled: '✖️', movie_release: '🎬', show_premiere: '🍿', event: '🎟️', match_invite: '🍿', match: '💘', match_chosen: '🎬', match_joined: '👋', feedback: '💡', feedback_done: '🎉' }
+const SERIES = { new_episode: 'serie', new_season: 'temporada', show_ended: 'fim', show_canceled: 'cancelada', movie_release: 'filme', show_premiere: 'pipoca', event: 'ingresso', match_invite: 'match', match: 'coracao', match_chosen: 'filme', match_joined: 'juntos', feedback: 'ideia', feedback_done: 'temporada' }
 
 function text(n) {
   if (SERIES[n.kind]) return <><b>{n.title}</b> — {n.message}</>
@@ -23,7 +24,7 @@ function text(n) {
   if (n.kind === 'movie') return <><b>{who}</b> marcou <b>{n.title}</b> como “Já vi” para você</>
   if (n.kind === 'rec_watched') return <><b>{who}</b> assistiu <b>{n.title}</b>, que você indicou</>
   if (n.kind === 'joined') return <><b>{who}</b> entrou no Assistir junto de <b>{n.title}</b></>
-  if (n.kind === 'app_error') return <><b>⚠️ Erro no app</b> — {n.message} <span className="muted">(detalhes em Supabase → app_errors)</span></>
+  if (n.kind === 'app_error') return <><b><IconeTexto nome="alerta" /> Erro no app</b> — {n.message} <span className="muted">(detalhes em Supabase → app_errors)</span></>
   return n.message || n.title
 }
 
@@ -48,7 +49,7 @@ export default function Notifications() {
         {notifs.map((n) => (
           <li key={n.id} className={n.read_at ? '' : 'new'}>
             <Link to={n.link || (n.tmdb_id ? `/t/${n.media_type}/${n.tmdb_id}` : '/')}>
-              {SERIES[n.kind] ? <span className="sysav" aria-hidden="true">{SERIES[n.kind]}</span> : <Avatar id={n.actor_id || ''} name={displayName(n.actor_id)} size={34} />}
+              {SERIES[n.kind] ? <span className="sysav" aria-hidden="true"><Icone nome={SERIES[n.kind]} size={20} /></span> : <Avatar id={n.actor_id || ''} name={displayName(n.actor_id)} size={34} />}
               <div className="grow">
                 <span className="sm">{text(n)}</span>
                 <span className="muted xs">{ago(n.created_at)}{n.kind === 'episodes' ? ' · toque para conferir e desmarcar se não viu' : ''}</span>

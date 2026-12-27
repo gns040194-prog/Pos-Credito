@@ -8,6 +8,7 @@ import { isGuest, goAuth, keepForSignup, openInvite, countStep } from '../guest'
 import { startGoogle } from '../googleLogin'
 import { installed } from '../install'
 import GoogleIcon from './GoogleIcon'
+import { Icone } from './Icone'
 
 const CLOSED = 'poscredito:convite-fechado' // quantas marcações havia quando a pessoa fechou (preferência, não é cache)
 const EV = 'poscredito:convite'
@@ -65,7 +66,7 @@ export function InviteCard() {
   }
   return (
     <section className="guestinvite" aria-label="Convite para criar conta">
-      <button type="button" className="gix" onClick={v.close} aria-label="Fechar convite">×</button>
+      <button type="button" className="gix" onClick={v.close} aria-label="Fechar convite"><Icone nome="fechar" size={16} /></button>
       <h2 className="gititle">
         <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--gold-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={PHONE} /></svg>
         <span>{v.heading}</span>
@@ -91,7 +92,7 @@ export default function GuestInvite() {
     <div className="guestbar" role="region" aria-label="Convite para criar conta">
       <p>{v.heading}</p>
       <button type="button" className="btn primary sm" onClick={() => { countStep('convite'); openInvite() }}>Criar conta</button>
-      <button type="button" className="gix" onClick={v.close} aria-label="Fechar convite">×</button>
+      <button type="button" className="gix" onClick={v.close} aria-label="Fechar convite"><Icone nome="fechar" size={16} /></button>
     </div>
   )
 }

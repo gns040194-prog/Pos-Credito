@@ -288,6 +288,18 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .srow .grow { gap: 1px; }
 .stitle { font-size: 15px; font-weight: 600; }
 .srow.danger .stitle { color: var(--accent-text); }
+/* Ícones da Sublu (src/icones.js e components/Icone.jsx): desenho próprio, seguem a cor do texto nos dois temas */
+.icone { display: inline-block; flex: none; vertical-align: middle; }
+.icotxt { vertical-align: -0.22em; }
+.mb, .x, .introx, .gix, .installx, .rclose, .sarrow, .calg, .sysav, .calic { display: inline-flex; align-items: center; justify-content: center; }
+.sicon { color: var(--text); }
+.srow.danger .sicon { color: var(--accent-text); }
+.chev { display: inline-flex; align-items: center; }
+.evic { color: var(--accent-text); }
+.mstartic { display: inline-flex; color: var(--accent-text); }
+.catemoji { display: inline-flex; color: var(--accent-text); }
+.catcor { width: 22px; height: 22px; border-radius: 6px; }
+.errface { color: var(--muted); }
 .sicon { width: 34px; height: 34px; border-radius: 10px; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 18px; flex: none; }
 .chev { font-size: 24px; color: var(--muted); transition: transform .15s; }
 .chev.open { transform: rotate(90deg); }
