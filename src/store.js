@@ -424,7 +424,7 @@ async function pullSocial() {
   const people = [...new Set([uid, ...members.map((m) => m.user_id), ...n.data.map((x) => x.actor_id).filter(Boolean)])]
   const p = await selectProfiles(people)
   const names = {}
-  const profiles = { ...state.profiles }
+  const profiles = {}
   ;(p.data || []).forEach((x) => { names[x.user_id] = x.nickname; profiles[x.user_id] = perfilDe(x) })
   if (!names[uid]) {
     const nick = (userMeta.name || (userMeta.email || '').split('@')[0] || 'Eu').split(' ')[0]
@@ -458,7 +458,7 @@ async function pullSocial() {
   }
   const f = await supabase.from('favorite_people').select('kind, ref, name, photo').eq('user_id', uid)
   const favs = f.error ? state.favs : Object.fromEntries(f.data.map((x) => [`${x.kind}:${x.ref}`, x]))
-  set({ ...state, groups, notifs: n.data, names, profiles, perfilCols, favs: state.outbox.some((o) => o.t === 'fav' || o.t === 'unfav') ? state.favs : favs })
+  set({ ...state, groups, notifs: n.data, names: { ...state.names, ...names }, profiles: { ...state.profiles, ...profiles }, perfilCols, favs: state.outbox.some((o) => o.t === 'fav' || o.t === 'unfav') ? state.favs : favs })
 }
 
 export const displayName = (id) => state.names[id] || 'Alguém'
