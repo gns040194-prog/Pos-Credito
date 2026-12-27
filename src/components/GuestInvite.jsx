@@ -67,7 +67,7 @@ export function InviteCard() {
     <section className="guestinvite" aria-label="Convite para criar conta">
       <button type="button" className="gix" onClick={v.close} aria-label="Fechar convite">×</button>
       <h2 className="gititle">
-        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f5c451" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={PHONE} /></svg>
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--gold-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={PHONE} /></svg>
         <span>{v.heading}</span>
       </h2>
       <p className="gitext">Crie sua conta grátis para não perder nada e ver sua lista em qualquer aparelho.</p>
