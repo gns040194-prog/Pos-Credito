@@ -70,7 +70,7 @@ export default function EditarPerfil({ user, onClose }) {
               <h3 className="eptitle">Foto ou avatar</h3>
               <div className="avgrid">
                 <button type="button" className={`avop sua ${avatar?.startsWith('foto:') ? 'on' : ''}`} onClick={() => arq.current?.click()} aria-label="Usar uma foto sua">
-                  {previa || (avatar === me.avatar && fotoAtual) ? <img src={previa || fotoAtual} alt="" /> : <span className="avfoto"><Icone nome="foto" size={20} /><small>Sua foto</small></span>}
+                  {previa || (avatar === me.avatar && fotoAtual) ? <img src={previa || fotoAtual} alt="" /> : <span className="avfoto"><Icone nome="foto" size={18} /><small>Foto</small></span>}
                   {avatar?.startsWith('foto:') && <span className="avok"><Icone nome="confirmar" size={12} /></span>}
                 </button>
                 {op(null, 'Só a letra do apelido', <span className="avletra" style={{ background: colorOf(user.id) }}>{(nick || '?').trim().charAt(0).toUpperCase()}</span>)}
