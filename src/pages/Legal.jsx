@@ -2,7 +2,7 @@
 import { CONTACT_EMAIL } from '../config'
 import { Icon, BACK } from '../components/ui'
 
-const UPDATED = '27 de dezembro de 2026 (marcar sem conta, guardado no aparelho, e toques nos botões de conta)'
+const UPDATED = '27 de dezembro de 2026 (perfil com foto ou avatar, frase e assistindo agora)'
 const contact = CONTACT_EMAIL
   ? <>pelo e-mail <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></>
   : <>pelo próprio app (Perfil → Sobre)</>
@@ -17,6 +17,7 @@ function Privacy() {
     <ul>
       <li><b>Conta:</b> seu e-mail e senha (a senha é guardada de forma criptografada; nem nós conseguimos vê-la). Se você entrar com o Google, recebemos seu e-mail e seu nome, que usamos só para sugerir um apelido.</li>
       <li><b>Apelido:</b> o nome que aparece para quem assiste junto com você.</li>
+      <li><b>Perfil (opcional):</b> uma foto sua ou um avatar pronto, uma frase sobre você e o que você está assistindo agora, se você escolher mostrar. A foto é reduzida no seu aparelho antes de ser enviada e fica guardada no Supabase. Você troca ou tira quando quiser, e tudo é apagado se você excluir a conta.</li>
       <li><b>O que você registra:</b> títulos, episódios vistos e datas, notas, “vi de novo”, listas, atores e dubladores favoritos.</li>
       <li><b>Preferências:</b> cidade escolhida para os cinemas, organização do Início e proteção contra spoiler.</li>
       <li><b>Recursos sociais:</b> grupos de “Assistir junto”, sua bolha e indicações que você envia ou recebe.</li>
@@ -42,7 +43,7 @@ function Privacy() {
 
     <h2>3. Quem vê seus dados</h2>
     <ul>
-      <li><b>Outras pessoas do app</b> veem apenas o seu apelido e, nos recursos sociais que você usar, o seu progresso naquele título ou a sua indicação. Sua lista completa, suas notas e suas configurações são privadas.</li>
+      <li><b>Outras pessoas do app</b> veem apenas o seu apelido e o que você escolher mostrar no Perfil (foto ou avatar, frase e assistindo agora). Isso só aparece para quem está na sua bolha ou assiste junto com você. Nos recursos sociais que você usar, aparece também o seu progresso naquele título ou a sua indicação. Sua lista completa, suas notas e suas configurações são privadas.</li>
       <li><b>Serviços que fazem o app funcionar</b> (operadores):
         <ul>
           <li><b>Supabase</b>: banco de dados e login, onde seus dados ficam guardados.</li>
@@ -97,7 +98,7 @@ function Terms() {
     <h2>3. Sua conta</h2>
     <ul>
       <li>Você é responsável por manter sua senha em segredo.</li>
-      <li>Use um apelido que não ofenda ninguém e não finja ser outra pessoa.</li>
+      <li>Use um apelido, uma foto e uma frase que não ofendam ninguém e não finja ser outra pessoa.</li>
       <li>Você pode excluir sua conta quando quiser, em Perfil → Minha conta.</li>
     </ul>
 

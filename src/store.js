@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react'
 import { supabase } from './supabase'
 
-const empty = () => ({ titles: {}, episodes: {}, outbox: [], lastSync: null, groups: {}, notifs: [], names: {}, favs: {}, lists: {}, listItems: {}, sceneVotes: {} })
+const empty = () => ({ titles: {}, episodes: {}, outbox: [], lastSync: null, groups: {}, notifs: [], names: {}, profiles: {}, favs: {}, lists: {}, listItems: {}, sceneVotes: {} })
 let uid = null
 let guest = false // sem conta: tudo fica só neste aparelho, sem enviar nada
 let userMeta = {}
@@ -422,9 +422,10 @@ async function pullSocial() {
   const n = await supabase.from('notifications').select('*').eq('user_id', uid).order('created_at', { ascending: false }).limit(60)
   if (n.error) throw n.error
   const people = [...new Set([uid, ...members.map((m) => m.user_id), ...n.data.map((x) => x.actor_id).filter(Boolean)])]
-  const p = await supabase.from('profiles').select('user_id, nickname').in('user_id', people)
+  const p = await selectProfiles(people)
   const names = {}
-  ;(p.data || []).forEach((x) => (names[x.user_id] = x.nickname))
+  const profiles = {}
+  ;(p.data || []).forEach((x) => { names[x.user_id] = x.nickname; profiles[x.user_id] = perfilDe(x) })
   if (!names[uid]) {
     const nick = (userMeta.name || (userMeta.email || '').split('@')[0] || 'Eu').split(' ')[0]
     const r = await supabase.from('profiles').upsert({ user_id: uid, nickname: nick })
@@ -457,7 +458,7 @@ async function pullSocial() {
   }
   const f = await supabase.from('favorite_people').select('kind, ref, name, photo').eq('user_id', uid)
   const favs = f.error ? state.favs : Object.fromEntries(f.data.map((x) => [`${x.kind}:${x.ref}`, x]))
-  set({ ...state, groups, notifs: n.data, names, favs: state.outbox.some((o) => o.t === 'fav' || o.t === 'unfav') ? state.favs : favs })
+  set({ ...state, groups, notifs: n.data, names: { ...state.names, ...names }, profiles: { ...state.profiles, ...profiles }, perfilCols, favs: state.outbox.some((o) => o.t === 'fav' || o.t === 'unfav') ? state.favs : favs })
 }
 
 export const displayName = (id) => state.names[id] || 'Alguém'
@@ -551,6 +552,44 @@ export function guestSceneVote(type, id, n) {
 export const useFav = (kind, ref) => useStore((s) => !!s.favs?.[`${kind}:${ref}`])
 export const useGroup = (key) => useStore((s) => s.groups[key])
 export const useUnread = () => useStore((s) => s.notifs.filter((n) => !n.read_at).length)
+
+// Perfil: avatar (pronto ou foto), uma frase e o que está assistindo agora. Só a bolha e quem assiste junto veem.
+const PERFIL = ['avatar', 'bio', 'watching_key', 'watching_title', 'watching_poster']
+let perfilCols = true // o banco já tem as colunas do perfil novo (antes do script rodar, fica só o apelido)
+const perfilDe = (x) => Object.fromEntries(PERFIL.map((c) => [c, x[c] ?? null]))
+async function selectProfiles(ids) {
+  if (perfilCols) {
+    const r = await supabase.from('profiles').select(['user_id', 'nickname', ...PERFIL].join(', ')).in('user_id', ids)
+    if (!r.error) return r
+    if (r.error.code !== '42703' && !/column/.test(r.error.message || '')) return r
+    perfilCols = false
+  }
+  return supabase.from('profiles').select('user_id, nickname').in('user_id', ids)
+}
+/** Busca o perfil de quem vai aparecer na tela (ex.: pessoas da bolha) */
+export async function loadProfiles(ids) {
+  const want = [...new Set(ids)].filter(Boolean)
+  if (!uid || !want.length) return
+  const { data, error } = await selectProfiles(want)
+  if (error) throw error
+  const names = { ...state.names }, profiles = { ...state.profiles }
+  for (const x of data) { names[x.user_id] = x.nickname; profiles[x.user_id] = perfilDe(x) }
+  set({ ...state, names, profiles, perfilCols })
+}
+export const useProfile = (id) => useStore((s) => s.profiles?.[id])
+/** Salva apelido e perfil de uma vez: { nickname, avatar, bio, watching_key, watching_title, watching_poster } */
+export async function saveProfile(fields) {
+  const row = { user_id: uid, updated_at: new Date().toISOString() }
+  if (fields.nickname !== undefined) { const nick = fields.nickname.trim().slice(0, 30); if (nick) row.nickname = nick }
+  if (perfilCols) for (const c of PERFIL) if (fields[c] !== undefined) row[c] = c === 'bio' ? (fields.bio || '').trim().slice(0, 80) || null : fields[c] || null
+  if (!row.nickname && !(perfilCols && PERFIL.some((c) => c in row))) return
+  if (!row.nickname) row.nickname = state.names[uid] || 'Eu'
+  const { error } = await supabase.from('profiles').upsert(row)
+  if (error) throw error
+  const mine = { ...(state.profiles[uid] || perfilDe({})) }
+  for (const c of PERFIL) if (c in row) mine[c] = row[c]
+  set({ ...state, names: { ...state.names, [uid]: row.nickname }, profiles: { ...state.profiles, [uid]: mine } })
+}
 
 export async function setNickname(nickname) {
   const nick = nickname.trim().slice(0, 30)

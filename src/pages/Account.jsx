@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../supabase'
 import { disablePush } from '../push'
+import { apagarFotos } from '../perfil'
 import { useStore, useSyncStatus, sync, getState, getSetting } from '../store'
 import { Row, Group } from '../components/Settings'
 import { Icon, BACK } from '../components/ui'
@@ -12,7 +13,7 @@ export function exportData(user) {
   const s = getState()
   const data = {
     app: 'Pós-Crédito', gerado_em: new Date().toISOString(),
-    conta: { email: user.email, apelido: s.names[user.id] || null },
+    conta: { email: user.email, apelido: s.names[user.id] || null, perfil: s.profiles?.[user.id] || null },
     titulos: s.titles, episodios: s.episodes, listas: s.lists, itens_das_listas: s.listItems, favoritos: s.favs,
     configuracoes: { cidade: getSetting('cidade') || null, inicio: getSetting('inicio') || null, spoiler: getSetting('spoiler') },
   }
@@ -36,6 +37,7 @@ function DeleteSheet({ user, onClose }) {
   async function go() {
     setBusy(true); setErr(null)
     try { await disablePush() } catch { /* segue */ }
+    try { await apagarFotos() } catch { /* sem foto ou sem a pasta ainda: segue */ }
     const { error } = await supabase.rpc('delete_my_account')
     if (error) {
       setBusy(false)
@@ -58,6 +60,7 @@ function DeleteSheet({ user, onClose }) {
         <ul className="sm dellist">
           <li>sua lista, episódios, notas e listas personalizadas;</li>
           <li>favoritos, configurações e estatísticas;</li>
+          <li>seu perfil (foto ou avatar, frase e assistindo agora);</li>
           <li>sua bolha, indicações e os grupos de “Assistir junto” que você criou;</li>
           <li>seu login ({user.email}).</li>
         </ul>

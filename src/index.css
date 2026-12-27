@@ -270,6 +270,42 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .pname svg { color: var(--muted); }
 .nickedit { display: flex; gap: 8px; margin-top: 6px; }
 .nickedit input { height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface2); padding: 0 12px; font-size: 16px; width: 180px; }
+.avatar.pic { overflow: hidden; background: var(--surface2); }
+.avatar.pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Perfil novo: foto ou avatar, frase e assistindo agora */
+.pava { position: relative; background: none; border: 0; padding: 0; border-radius: 50%; }
+.pava .avatar { box-shadow: 0 8px 30px rgba(0,0,0,.45); }
+.pcam { position: absolute; right: -2px; bottom: 2px; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  color: #fff; background: linear-gradient(135deg, #ff6b5b, #e5284d); border: 3px solid var(--bg); }
+.pbio { margin: 0; max-width: 30em; color: var(--meta); font-size: 15px; }
+.assistindo { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 360px; margin-top: 8px; padding: 8px; text-align: left;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); }
+.assistindo img, .assistindo .aposter { width: 40px; height: 60px; border-radius: 8px; object-fit: cover; flex: none; background: var(--surface2); }
+.assistindo .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.assistindo b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.atag { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--gold-text); }
+.editperfil .eptitle { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 18px 0 8px; }
+.avgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.avop { position: relative; aspect-ratio: 1; border-radius: 50%; padding: 0; border: 2px solid transparent; background: none; }
+.avop img, .avop .avletra, .avop .avfoto { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: flex; align-items: center; justify-content: center; }
+.avop .avletra { color: #0b0c10; font-weight: 800; font-size: 22px; }
+.avop .avfoto { flex-direction: column; gap: 1px; border: 1.5px dashed var(--muted); color: var(--muted); }
+.avop .avfoto small { font-size: 11px; font-weight: 700; line-height: 1; }
+.avop.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.avok { position: absolute; right: -3px; bottom: -3px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent-strong); color: #fff;
+  display: flex; align-items: center; justify-content: center; border: 2px solid var(--surface); }
+.epinput { width: 100%; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); padding: 0 12px; font-size: 16px; color: var(--text); }
+.epwatch { margin-top: 0; padding-bottom: 8px; }
+.epw { flex: none; width: 76px; display: flex; flex-direction: column; gap: 4px; background: none; border: 0; padding: 0; text-align: left; color: var(--text); scroll-snap-align: start; }
+.epw img, .epw .aposter { width: 76px; height: 112px; border-radius: 10px; object-fit: cover; border: 2px solid transparent; background: var(--surface2);
+  display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 22px; }
+.epw.on img, .epw.on .aposter { border-color: var(--accent); }
+.epw .xs { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.btn.full { width: 100%; }
+.memberbtn { display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 0; text-align: left; color: var(--text); font-size: inherit; }
+.perfilamigo { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding-bottom: calc(20px + var(--safe-b)); }
+.perfilamigo h2 { margin: 6px 0 0; font-size: 22px; }
+.perfilamigo .btn { margin-top: 12px; min-width: 140px; }
 .ptitle { margin: 0 0 10px; }
 .stats { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 18px; }
 .shero { display: flex; flex-direction: column; gap: 2px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
