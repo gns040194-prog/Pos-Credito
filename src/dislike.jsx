@@ -6,6 +6,7 @@ import { getSetting, setSetting } from './store'
 import { titleOf } from './tmdb'
 import { toast } from './components/Toast'
 import { needAccount } from './guest'
+import { Icone } from './components/Icone'
 
 const KEY = 'naoCurto'
 export const EV = 'poscredito:naoCurto'
@@ -89,7 +90,7 @@ export function DislikeHint() {
       {hasMouse()
         ? <span>Dica: passe o mouse numa capa e clique no ✕ (ou use o botão direito) para dizer <b>Não curto</b> e ela some do seu Início.</span>
         : <span>Dica: toque no ✕ no canto de baixo de uma capa para dizer <b>Não curto</b> e ela some do seu Início.</span>}
-      <button className="link" aria-label="Fechar dica" onClick={() => { setSetting('dicaNaoCurto', true); setSeen(true) }}>×</button>
+      <button className="link" aria-label="Fechar dica" onClick={() => { setSetting('dicaNaoCurto', true); setSeen(true) }}><Icone nome="fechar" size={16} /></button>
     </p>
   )
 }

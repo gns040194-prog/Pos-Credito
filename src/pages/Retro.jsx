@@ -8,6 +8,7 @@ import { watchedItems, summarize, useTitleMeta, fmtHours, yearsWithData, MONTHS 
 import { shareRetro } from '../retroShare'
 import { yearVoice } from '../voice'
 import { Avatar } from '../components/ui'
+import { Icone, IconeTexto } from '../components/Icone'
 
 const plural = (n, a, b) => `${n.toLocaleString('pt-BR')} ${n === 1 ? a : b}`
 
@@ -168,13 +169,13 @@ export default function Retro() {
     <div className="retro">
       <div className="rtop">
         <div className="rdots">{cards.map((_, i) => <i key={i} className={i <= at ? 'on' : ''} />)}</div>
-        <button className="rclose" aria-label="Fechar" onClick={() => (window.history.length > 1 ? nav(-1) : nav('/perfil'))}>×</button>
+        <button className="rclose" aria-label="Fechar" onClick={() => (window.history.length > 1 ? nav(-1) : nav('/perfil'))}><Icone nome="fechar" size={16} /></button>
       </div>
       <div className="rtrack" ref={track} onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
         {cards.map((c, i) => <section key={i} className="rslide" onClick={(e) => { if (e.target.closest('button, a')) return; go(e.clientX < innerWidth * 0.3 ? i - 1 : i + 1) }}>{c}</section>)}
       </div>
       {pending > 0 && <p className="rload">Juntando detalhes de {pending} título{pending > 1 ? 's' : ''}…</p>}
-      {!pending && vprog && vprog[0] < vprog[1] && <p className="rload">🎙️ Procurando as vozes do seu ano… {vprog[0]}/{vprog[1]}</p>}
+      {!pending && vprog && vprog[0] < vprog[1] && <p className="rload"><IconeTexto nome="microfone" /> Procurando as vozes do seu ano… {vprog[0]}/{vprog[1]}</p>}
     </div>
   )
 }

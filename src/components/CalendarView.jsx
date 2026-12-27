@@ -5,12 +5,13 @@ import { img } from '../tmdb'
 import { useStore } from '../store'
 import { todayBR } from '../releases'
 import { buildCalendar, cachedCalendar, googleCalendarUrl, NEXT_DAYS } from '../calendar'
+import { Icone, IconeTexto } from './Icone'
 
 const FILTERS = [['tudo', 'Tudo'], ['series', 'Séries'], ['filmes', 'Filmes'], ['animes', 'Animes']]
 const WEEK = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
 const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
 const addDays = (iso, n) => new Date(new Date(iso + 'T12:00').getTime() + n * 864e5).toISOString().slice(0, 10)
-const ICON = { ep: '📺', season: '🎉', show: '🍿', movie: '🎬', event: '🎟️' }
+const ICON = { ep: 'serie', season: 'temporada', show: 'pipoca', movie: 'filme', event: 'ingresso' }
 
 function dayLabel(iso, today) {
   if (iso === today) return 'Hoje'
@@ -58,10 +59,10 @@ export default function CalendarView() {
   const row = (it, i) => {
     const together = it.tmdb_id && groups[`${it.media_type}:${it.tmdb_id}`]?.members?.length > 0
     const body = <>
-      {it.poster_path ? <img className="calposter" src={img(it.poster_path, 'w92')} alt="" loading="lazy" /> : <span className="calposter calic">{ICON[it.kind]}</span>}
-      <span className="grow"><strong>{it.title}</strong><span className={`muted xs ${it.kind !== 'ep' ? 'calhl' : ''}`}>{ICON[it.kind]} {it.sub}</span></span>
-      {together && <span className="caltog" title="Vocês assistem juntos" aria-label="Assistindo junto">👥</span>}
-      {seen(it) && <span className="calok" aria-label="Já visto">✓</span>}
+      {it.poster_path ? <img className="calposter" src={img(it.poster_path, 'w92')} alt="" loading="lazy" /> : <span className="calposter calic"><Icone nome={ICON[it.kind]} size={22} /></span>}
+      <span className="grow"><strong>{it.title}</strong><span className={`muted xs ${it.kind !== 'ep' ? 'calhl' : ''}`}><IconeTexto nome={ICON[it.kind]} /> {it.sub}</span></span>
+      {together && <span className="caltog" title="Vocês assistem juntos" aria-label="Assistindo junto"><Icone nome="juntos" size={16} /></span>}
+      {seen(it) && <span className="calok" role="img" aria-label="Já visto"><Icone nome="confirmar" size={16} /></span>}
     </>
     return (
       <li key={i} className="calitem">
@@ -75,9 +76,9 @@ export default function CalendarView() {
     <div className="cal">
       <div className="calmonth">
         <div className="calmhead">
-          <button className="link" disabled={month <= minMonth} onClick={() => shift(-1)} aria-label="Mês anterior">‹</button>
+          <button className="link" disabled={month <= minMonth} onClick={() => shift(-1)} aria-label="Mês anterior"><Icone nome="voltar" size={20} /></button>
           <b>{MONTHS[mo - 1]} {y}</b>
-          <button className="link" disabled={month >= maxMonth} onClick={() => shift(1)} aria-label="Próximo mês">›</button>
+          <button className="link" disabled={month >= maxMonth} onClick={() => shift(1)} aria-label="Próximo mês"><Icone nome="avancar" size={20} /></button>
         </div>
         <div className="calgrid">
           {WEEK.map((w, i) => <span key={'w' + i} className="calw">{w}</span>)}

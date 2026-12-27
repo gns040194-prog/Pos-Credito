@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useStore, createList } from '../store'
 import { img } from '../tmdb'
 import { Card } from '../components/ui'
+import { Icone, IconeTexto } from '../components/Icone'
 
 const TABS = [
   ['assistindo', 'Assistindo'],
@@ -12,7 +13,7 @@ const TABS = [
   ['abandonei', 'Abandonei'],
   ['fav', 'Favoritos'],
   ['listas', 'Listas'],
-  ['calendario', '📅 Calendário'],
+  ['calendario', 'Calendário'],
 ]
 const tabKey = 'poscredito:tab'
 
@@ -50,7 +51,7 @@ export default function MyList() {
       <div className="tabs" role="tablist">
         {TABS.map(([id, l]) => (
           <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => choose(id)}>
-            {l} {counts[id] != null && <span className="count">{counts[id]}</span>}
+            {id === 'calendario' && <IconeTexto nome="calendario" />}{l} {counts[id] != null && <span className="count">{counts[id]}</span>}
           </button>
         ))}
       </div>
@@ -70,7 +71,7 @@ export default function MyList() {
             )
           })}
           <button className="listcard newcard" onClick={() => { const n = prompt('Nome da nova lista:'); if (n && n.trim()) createList(n) }}>
-            <div className="collage add">＋</div>
+            <div className="collage add"><Icone nome="mais" size={32} /></div>
             <strong>Nova lista</strong>
             <span className="muted xs">Ex.: Halloween, Para ver com a família</span>
           </button>

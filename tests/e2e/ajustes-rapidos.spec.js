@@ -173,9 +173,12 @@ test('R9: o ☆/✓ da capa tem área de toque de 44 px e uma dica na primeira v
   await mockApp(page, { tmdb })
   await page.goto('/')
   const hint = page.locator('.checkhint')
-  await expect(hint).toContainText('☆ quero ver · ✓ já vi')
+  await expect(hint).toContainText(/quero ver · .*já vi/)
+  await expect(hint.locator('svg[data-icone="estrela"]')).toHaveCount(1) // ícones da Sublu no lugar de ☆ e ✓
+  await expect(hint.locator('svg[data-icone="confirmar"]')).toHaveCount(1)
   const check = page.locator('.minicheck').nth(1)
   await expect(check).toBeVisible()
+  await expect(check.locator('svg.icone')).toHaveCount(1)
   // um toque um pouco fora do círculo (5 px à esquerda) ainda acerta o botão
   const hit = await check.evaluate((el) => { const r = el.getBoundingClientRect(); return !!document.elementFromPoint(r.left - 5, r.top + r.height / 2)?.closest('.minicheck') })
   expect(hit).toBe(true)

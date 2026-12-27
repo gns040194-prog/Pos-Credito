@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useStore, renameList, deleteList, toggleInList } from '../store'
 import { Card, Icon, BACK } from '../components/ui'
+import { Icone, IconeTexto } from '../components/Icone'
 
 export default function ListPage() {
   const { id } = useParams()
@@ -27,10 +28,10 @@ export default function ListPage() {
             </form>
           ) : <h1 className="h-sm grow">{l.emoji || '📋'} {l.name}</h1>}
           <div className="menuwrap">
-            <button className="back static" onClick={() => setMenu(!menu)} aria-label="Opções da lista">⋮</button>
+            <button className="back static" onClick={() => setMenu(!menu)} aria-label="Opções da lista"><Icone nome="opcoes" size={20} /></button>
             {menu && (
               <div className="menu" role="menu">
-                <button role="menuitem" onClick={() => { setMenu(false); setEdit(true) }}>✏️ Renomear</button>
+                <button role="menuitem" onClick={() => { setMenu(false); setEdit(true) }}><IconeTexto nome="editar" /> Renomear</button>
                 <button role="menuitem" className="danger" onClick={() => { setMenu(false); if (confirm(`Apagar a lista “${l.name}”? Os títulos continuam na sua Minha lista.`)) { deleteList(id); nav(-1) } }}>Apagar lista</button>
               </div>
             )}
@@ -43,7 +44,7 @@ export default function ListPage() {
         {list.map((it) => (
           <div key={`${it.media_type}${it.tmdb_id}`} className="recard gridcard">
             <Card it={{ ...it }} type={it.media_type} badge={titles[`${it.media_type}:${it.tmdb_id}`]?.status === 'assistido' ? '✓ Já vi' : null} />
-            <button className="x" aria-label={`Tirar ${it.title} da lista`} onClick={() => toggleInList(id, it)}>×</button>
+            <button className="x" aria-label={`Tirar ${it.title} da lista`} onClick={() => toggleInList(id, it)}><Icone nome="fechar" size={16} /></button>
           </div>
         ))}
       </div>

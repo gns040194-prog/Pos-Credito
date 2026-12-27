@@ -10,11 +10,11 @@ export default function NotLiked() {
     <div className="page">
       <header className="top row-h">
         <button className="back static" onClick={() => nav(-1)} aria-label="Voltar"><Icon d={BACK} /></button>
-        <h1 className="h-sm grow">🙅 Não curto</h1>
+        <h1 className="h-sm grow">Não curto</h1>
       </header>
       <p className="muted sm">Estes títulos não aparecem nas suas recomendações (nem no Escolher juntos). Na busca e em “Em alta” eles continuam aparecendo. Só você vê esta lista.</p>
       {list.length === 0 ? (
-        <div className="empty"><p>Nada por aqui.</p><p className="muted sm">Para usar, toque no ✕ no canto de baixo de uma capa das recomendações ou em “🙅 Não curto” na página do título.</p></div>
+        <div className="empty"><p>Nada por aqui.</p><p className="muted sm">Para usar, toque no ✕ no canto de baixo de uma capa das recomendações ou em “Não curto” na página do título.</p></div>
       ) : (
         <ul className="nopelist">
           {list.map((x) => {
