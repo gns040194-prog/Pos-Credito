@@ -444,6 +444,16 @@ async function pullSocial() {
     const local = settingsNow()
     if (S.data && new Date(S.data.updated_at).getTime() > (local.at || 0)) applyRemoteSettings(S.data.settings, new Date(S.data.updated_at).getTime())
     else if (!S.data && Object.keys(local).some((k) => k !== 'at')) { enqueue({ t: 'settings' }); persist() } // primeira vez: envia o que já está no aparelho
+    else if (S.data && (local.at || 0) > new Date(S.data.updated_at).getTime()) {
+      // mudou aqui depois da conta (ex.: Não curto marcado sem conta): junta com a conta, sem perder o Não curto de outros aparelhos, e envia
+      const remote = S.data.settings || {}
+      const mine = local.naoCurto || []
+      const seen = new Set(mine.map((x) => x.k))
+      const naoCurto = [...mine, ...(remote.naoCurto || []).filter((x) => !seen.has(x.k))].slice(0, 500)
+      applyRemoteSettings({ ...remote, ...local, naoCurto }, local.at)
+      enqueue({ t: 'settings' })
+      persist()
+    }
   }
   const f = await supabase.from('favorite_people').select('kind, ref, name, photo').eq('user_id', uid)
   const favs = f.error ? state.favs : Object.fromEntries(f.data.map((x) => [`${x.kind}:${x.ref}`, x]))

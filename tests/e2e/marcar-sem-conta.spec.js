@@ -70,7 +70,8 @@ test('ao entrar numa conta que já tem o título como visto, o "Quero assistir" 
   await enterAs(page)
   await page.goto('/?volta=1')
   await expect.poll(() => calls.upserts.some((x) => x.key === 'movie:2' && x.status === 'quero'), { timeout: 10_000 }).toBe(true)
-  expect(calls.upserts.filter((x) => x.key === 'movie:1')).toHaveLength(0) // já estava como visto: nada muda
+  // já estava como visto: nunca volta para Quero assistir (o app pode só completar ano e gêneros, mantendo o visto)
+  expect(calls.upserts.filter((x) => x.key === 'movie:1').every((x) => x.status === 'assistido')).toBe(true)
   await expect.poll(() => page.evaluate(() => localStorage.getItem('poscredito:visitante'))).toBeNull()
   await page.goto('/#/t/movie/1')
   await expect(page.locator('.statusgrid').getByRole('button', { name: 'Já vi' })).toHaveAttribute('aria-pressed', 'true')

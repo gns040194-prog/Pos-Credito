@@ -163,7 +163,8 @@ test('R8: retorno ao apertar, contorno para o teclado, barras leves e menos movi
   await page.goto('/#/t/movie/1')
   await page.reload() // a tela de entrar fica até recarregar
   await expect(page.locator('.dhead h1')).toBeVisible()
-  await page.getByRole('button', { name: 'Quero assistir' }).click()
+  await page.getByRole('button', { name: 'Quero assistir' }).click() // sem conta guarda no aparelho e mostra o convite
+  await page.getByRole('region', { name: 'Convite para criar conta' }).getByRole('button', { name: 'Criar conta' }).click()
   const dur = await page.locator('.sheet').evaluate((e) => parseFloat(getComputedStyle(e).animationDuration))
   expect(dur).toBeLessThan(0.01)
 })
