@@ -8,7 +8,7 @@ const fakeAuth = { access_token: 'a', refresh_token: 'r', token_type: 'bearer', 
  * Prepara a página com tudo simulado.
  * tmdb(path, url) → objeto JSON (ou undefined para resposta vazia)
  * rows: títulos da lista; db: respostas extras por tabela/função do Supabase ({ nome: json | (req) => json })
- * wiki(url) → JSON da Dublagem Wiki
+ * wiki(url) → JSON da Dublagem Wiki (vale também para a função "dublagem" do Supabase, que repassa para a wiki)
  */
 export async function mockApp(page, { tmdb = () => undefined, rows = [], db = {}, wiki = null } = {}) {
   const calls = { upserts: [], rpc: [] }
@@ -25,6 +25,8 @@ export async function mockApp(page, { tmdb = () => undefined, rows = [], db = {}
     if (u.pathname.endsWith('/auth/v1/user')) return r.fulfill({ json: fakeAuth.user })
     if (u.pathname.includes('/rpc/')) calls.rpc.push({ name, args: JSON.parse(req.postData() || '{}') })
     if (name in db) { const v = db[name]; return r.fulfill({ json: typeof v === 'function' ? v(req, u) : v }) }
+    // função "dublagem" (plano B da Dublagem Wiki): responde como a wiki simulada
+    if (u.pathname.endsWith('/functions/v1/dublagem')) return r.fulfill({ json: wiki ? wiki(u) : { query: { pages: [], search: [] } } })
     if (name === 'user_titles') {
       if (m === 'GET') return r.fulfill({ json: rows })
       for (const x of [].concat(JSON.parse(req.postData() || '[]'))) { calls.upserts.push(x); const i = rows.findIndex((y) => y.key === x.key); if (i >= 0) rows[i] = { ...rows[i], ...x } }
