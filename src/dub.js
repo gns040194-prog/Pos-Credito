@@ -1,15 +1,36 @@
 // Busca na Dublagem Wiki (dublagem.fandom.com) e ligação com o TMDB
 import { parseCast, parseWorks, infobox } from './dubwiki'
 import { tmdb } from './tmdb'
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config'
+import { reportError } from './errors'
 
 const API = 'https://dublagem.fandom.com/api.php'
 export const wikiUrl = (page) => `https://dublagem.fandom.com/wiki/${encodeURIComponent(page.replace(/ /g, '_'))}`
 
+// Plano B (27/12/2026): primeiro pela função "dublagem" do Supabase, que guarda uma cópia e a usa se a wiki cair.
+// Se a função não existir ou não responder, vai direto na wiki pelo resto da sessão (como antes).
+const PROXY = SUPABASE_URL ? `${SUPABASE_URL}/functions/v1/dublagem` : ''
+let semProxy = !PROXY
+const tempo = (ms) => (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined)
+const daWiki = (d) => !!d && typeof d === 'object' && ('query' in d || 'batchcomplete' in d) && !('error' in d)
+
 async function api(params) {
+  if (!semProxy) {
+    try {
+      const u = new URL(PROXY)
+      for (const [k, v] of Object.entries({ ...params, format: 'json', formatversion: '2' })) u.searchParams.set(k, v)
+      const r = await fetch(u, { headers: { apikey: SUPABASE_ANON_KEY }, signal: tempo(12000) })
+      if (r.ok) { const d = await r.json(); if (daWiki(d)) return d }
+      if (r.status !== 502) semProxy = true // 502 = a wiki caiu e não havia cópia: tenta direto só desta vez
+    } catch { semProxy = true }
+  }
   const u = new URL(API)
   for (const [k, v] of Object.entries({ ...params, format: 'json', formatversion: '2', origin: '*' })) u.searchParams.set(k, v)
   const r = await fetch(u)
-  if (!r.ok) throw new Error('wiki ' + r.status)
+  if (!r.ok) {
+    reportError(new Error('Fonte fora do ar: Dublagem Wiki'), `wiki ${r.status}`) // mesma mensagem do servidor: o admin recebe um aviso só por dia
+    throw new Error('wiki ' + r.status)
+  }
   return r.json()
 }
 

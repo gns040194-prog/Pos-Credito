@@ -17,6 +17,9 @@ q -f tests/sql/lancamento.sql >/dev/null
 q -f tests/sql/avisos-base.sql
 q -f supabase/horario-avisos.sql >/dev/null; q -f supabase/horario-avisos.sql >/dev/null
 q -f tests/sql/avisos.sql >/dev/null
+# plano B das fontes (cópia do Ingresso.com e da Dublagem Wiki): o script duas vezes, os testes
+q -f supabase/copia-fontes.sql; q -f supabase/copia-fontes.sql
+q -f tests/sql/copia-fontes.sql >/dev/null
 node tests/coletor/amostra-sql.mjs > /tmp/coletor-amostra.sql
 q -f tests/sql/coletor-meta.sql >/dev/null
 echo "Tudo certo nos testes do banco."
