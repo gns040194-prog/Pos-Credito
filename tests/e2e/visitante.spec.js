@@ -168,3 +168,10 @@ test('o que precisa do servidor continua pedindo conta: Perfil e importar', asyn
   await expect(page.getByRole('button', { name: 'Criar conta grátis' })).toBeVisible()
   expect(errors).toEqual([])
 })
+
+test('privacidade conta os toques nos botões de conta, só por dia', async ({ page }) => {
+  await mockApp(page)
+  await page.goto('/#/privacidade')
+  await expect(page.getByText(/toca nos botões de criar conta, de entrar e no convite para criar conta\. Esses toques também são só números por dia e não identificam ninguém/)).toBeVisible()
+  await expect(page.getByText(/fica guardado só no seu aparelho e não é enviado para nós/)).toBeVisible()
+})

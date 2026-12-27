@@ -2,7 +2,7 @@
 import { CONTACT_EMAIL } from '../config'
 import { Icon, BACK } from '../components/ui'
 
-const UPDATED = '27 de dezembro de 2026 (marcar sem conta, guardado no aparelho)'
+const UPDATED = '27 de dezembro de 2026 (marcar sem conta, guardado no aparelho, e toques nos botões de conta)'
 const contact = CONTACT_EMAIL
   ? <>pelo e-mail <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></>
   : <>pelo próprio app (Perfil → Sobre)</>
@@ -23,7 +23,7 @@ function Privacy() {
       <li><b>Notificações:</b> se você ativar, guardamos o endereço técnico que o navegador cria para enviar avisos ao seu aparelho.</li>
       <li><b>Uso do app:</b> um único registro por dia em que você abre o app, dizendo só que houve uso, se o app está instalado e o tipo de aparelho (Android, iPhone ou computador). Não registramos o que você vê nem por quanto tempo.</li>
       <li><b>Visitas à tela de entrada:</b> contamos quantas vezes por dia a tela de entrar ou criar conta é aberta. É só um número por dia: não guardamos quem abriu, endereço IP nem nenhum identificador.</li>
-      <li><b>Uso sem conta:</b> contamos quantas vezes por dia o app é aberto sem conta e quantas vezes aparece o pedido para criar conta (por motivo, como “Quero assistir”). São só números por dia, sem identificar ninguém. O que você marca sem conta (títulos, episódios, favoritos, listas, Não curto e avisos de cena pós-créditos) fica guardado só no seu aparelho e não é enviado para nós. Se você criar a conta ou entrar nela neste aparelho, tudo isso vai para a sua conta e a cópia do aparelho é apagada. Se limpar o navegador, trocar de aparelho ou, no iPhone, ficar uns 7 dias sem abrir pelo navegador, o que estava só no aparelho pode se perder. Também contamos, só como número do dia, a primeira vez que alguém marca algo sem conta em cada aparelho. A conta criada vindo do uso sem conta recebe uma marca interna dizendo que veio do uso sem conta e por qual motivo.</li>
+      <li><b>Uso sem conta:</b> contamos quantas vezes por dia o app é aberto sem conta e quantas vezes aparece o pedido para criar conta (por motivo, como “Quero assistir”). São só números por dia, sem identificar ninguém. O que você marca sem conta (títulos, episódios, favoritos, listas, Não curto e avisos de cena pós-créditos) fica guardado só no seu aparelho e não é enviado para nós. Se você criar a conta ou entrar nela neste aparelho, tudo isso vai para a sua conta e a cópia do aparelho é apagada. Se limpar o navegador, trocar de aparelho ou, no iPhone, ficar uns 7 dias sem abrir pelo navegador, o que estava só no aparelho pode se perder. Também contamos, só como número do dia, a primeira vez que alguém marca algo sem conta em cada aparelho e quantas vezes quem está sem conta toca nos botões de criar conta, de entrar e no convite para criar conta. Esses toques também são só números por dia e não identificam ninguém. A conta criada vindo do uso sem conta recebe uma marca interna dizendo que veio do uso sem conta e por qual motivo.</li>
       <li><b>Erros do app:</b> se alguma tela quebrar no seu aparelho, guardamos um registro técnico do erro (a mensagem, a tela, a versão do app e o tipo de aparelho), <b>sem</b> seu nome, e-mail ou o que você estava vendo, para corrigirmos. Esses registros são apagados em até 90 dias.</li>
       <li><b>Sugestões e pesquisa:</b> as mensagens que você enviar em “Sugestões e problemas” e, se responder, a nota de satisfação (0 a 10) com comentário opcional.</li>
     </ul>
