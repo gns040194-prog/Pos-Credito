@@ -183,6 +183,11 @@
 - [x] Capa de título que já está como visto, assistindo ou abandonado na sua lista sai do baralho na hora.
 - [x] Teste novo: `tests/e2e/match-sem-repetir.spec.js`. Sem script no Supabase.
 
+## Erro corrigido: "Já vi" por engano no Escolher juntos (24/12/2026)
+- O que acontecia: no Escolher juntos, o "Já vi" (deslizar para cima, o 👁 ou a seta ↑) põe o título na lista como Já vi, sem aviso. Um deslize para cima sem querer colocava na lista um título que a pessoa nunca viu (caso real: a série alemã Tatort, de 1970, a primeira capa da sessão, 11 s depois de abrir).
+- Correção: depois do "Já vi" aparece o aviso “Título” marcado como Já vi, com Desfazer. O Desfazer tira o título da lista, ou devolve ao que era antes (por exemplo Quero assistir). A capa continua fora do baralho.
+- Teste: tests/e2e/match-sem-repetir.spec.js (dois testes novos).
+
 ## Tema claro (27/12/2026, exceção ao congelamento, pedido do Gui)
 - [x] O app segue sozinho o modo claro ou escuro do celular. No Perfil > Preferências, a linha **Tema** deixa escolher: Igual ao celular (padrão), Claro ou Escuro. A escolha fica só no aparelho (não vai para a conta). Quem está sem conta segue o celular.
 - [x] Cores do claro: fundo creme bem claro, cartões brancos, vermelho e dourado mais escuros para ler bem. Todo texto com contraste de pelo menos 4,5:1. A barra do navegador acompanha o tema.
