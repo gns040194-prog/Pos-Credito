@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { readFiles, entriesIMDb, entriesLetterboxd, entriesNetflix, matchAll } from '../importers'
+import { readFiles, entriesIMDb, entriesLetterboxd, entriesNetflix, entriesTVTime, matchAll } from '../importers'
 import { importTitles, setEpisodes } from '../store'
 import { titleOf, img, isAnime } from '../tmdb'
 import { Icon, BACK, bar } from '../components/ui'
@@ -21,6 +21,11 @@ const SOURCES = {
     name: 'Netflix', cor: '#e50914', accept: '.csv',
     how: ['No navegador, entre em netflix.com → Conta → Perfis → escolha o perfil.', 'Abra "Atividade de visualização" e toque em "Baixar tudo" no fim da página.', 'Escolha aqui o arquivo .csv baixado.', 'Filmes viram "Já vi"; nas séries, o app tenta marcar os episódios pelo nome.'],
     parse: entriesNetflix,
+  },
+  tvtime: {
+    name: 'TV Time', cor: '#7c4dff', accept: '.zip,.csv',
+    how: ['O TV Time encerrou em 15/07/2026. Se você baixou seus dados antes (arquivo gdpr-data.zip), escolha ele aqui — não precisa abrir.', 'Também aceitamos os arquivos .csv soltos de dentro do zip.', 'Séries, episódios marcados, filmes, notas e favoritos vêm junto. Nada do que você já marcou aqui é rebaixado.'],
+    parse: entriesTVTime,
   },
 }
 
@@ -51,7 +56,7 @@ export default function Import() {
     const chosen = st.found.filter((f) => !skip.has(f.key))
     const n = importTitles(chosen.map((f) => ({
       info: { media_type: f.it.media_type, tmdb_id: f.it.id, title: titleOf(f.it), poster_path: f.it.poster_path, genre_ids: f.it.genre_ids || (f.it.genres || []).map((g) => g.id), anime: isAnime(f.it) },
-      status: f.status, rating: f.rating, date: f.date,
+      status: f.status, rating: f.rating, date: f.date, favorite: f.favorite,
     })))
     let eps = 0
     for (const f of chosen) if (f.episodes?.length) {
@@ -61,7 +66,14 @@ export default function Import() {
     setSt({ phase: 'done', n, eps })
   }
 
-  const label = { assistido: 'Já vi', assistindo: 'Assistindo', quero: 'Quero assistir' }
+  const label = { assistido: 'Já vi', assistindo: 'Assistindo', quero: 'Quero assistir', abandonei: 'Abandonei' }
+  const resumo = st.phase === 'review' ? (() => {
+    const chosen = st.found.filter((f) => !skip.has(f.key))
+    const series = chosen.filter((f) => f.it.media_type === 'tv').length
+    const filmes = chosen.filter((f) => f.it.media_type === 'movie').length
+    const eps = chosen.reduce((a, f) => a + (f.episodes?.length || 0), 0)
+    return [series && `${series} série(s)`, eps && `${eps} episódio(s)`, filmes && `${filmes} filme(s)`].filter(Boolean).join(' · ')
+  })() : ''
   return (
     <div className="page">
       <header className="top">
@@ -79,7 +91,6 @@ export default function Import() {
               <button key={k} className="cat" onClick={() => setSrc(k)}><span className="catemoji catcor" aria-hidden="true" style={{ background: s.cor }} />{s.name}</button>
             ))}
           </div>
-          <p className="muted xs" style={{ marginTop: 14 }}>TV Time: em breve.</p>
         </>
       )}
 
@@ -112,6 +123,7 @@ export default function Import() {
       {st.phase === 'review' && (
         <>
           <p className="sm"><b>{st.found.length - skip.size}</b> título(s) para importar{st.missing.length ? <> · <span className="muted">{st.missing.length} não reconhecido(s)</span></> : null}</p>
+          {resumo && <p className="muted xs">{resumo}</p>}
           <p className="muted xs">Toque num título para tirar da importação.</p>
           <div className="grid impgrid">
             {st.found.map((f) => {

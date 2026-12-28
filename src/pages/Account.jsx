@@ -192,7 +192,7 @@ export default function Account({ user }) {
         <Row icon="sincronizar" title="Sincronizar" sub={syncText} onClick={sync} />
       </Group>
       <Group title="Seus dados">
-        <Row icon="importar" title="Importar de outro app" sub="IMDb, Letterboxd ou Netflix" onClick={() => nav('/importar')} chevron />
+        <Row icon="importar" title="Importar de outro app" sub="IMDb, Letterboxd, Netflix ou TV Time" onClick={() => nav('/importar')} chevron />
         <Row icon="baixar" title="Baixar meus dados" sub="Arquivo com tudo o que está na sua conta" onClick={() => exportData(user)} />
         <Row icon="limpar" title="Zerar minha lista" sub="Apaga títulos, notas e episódios, mas mantém a conta" onClick={wipe} />
       </Group>

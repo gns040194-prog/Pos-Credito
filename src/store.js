@@ -128,14 +128,14 @@ export function importTitles(list) {
   const titles = { ...state.titles }
   const rows = []
   const now = new Date().toISOString()
-  for (const { info, status, rating, date } of list) {
+  for (const { info, status, rating, date, favorite } of list) {
     const key = keyOf(info.media_type, info.tmdb_id)
     const prev = titles[key]
     const keep = prev?.status && (RANK[prev.status] || 0) >= (RANK[status] || 0)
     const meta = {}
     for (const f of ['title', 'poster_path', 'genre_ids', 'anime']) if (info[f] != null) meta[f] = info[f]
     if (!prev?.year && info.media_type === 'movie' && info.release_date) meta.year = Number(info.release_date.slice(0, 4)) || undefined
-    const row = { ...(prev || blank(info)), ...meta, status: keep ? prev.status : status, rating: prev?.rating ?? rating ?? null, updated_at: now }
+    const row = { ...(prev || blank(info)), ...meta, status: keep ? prev.status : status, rating: prev?.rating ?? rating ?? null, favorite: !!(prev?.favorite || favorite), updated_at: now }
     if (row.status === 'assistido' && !row.watched_at) row.watched_at = date || null
     titles[key] = row
     rows.push(row)

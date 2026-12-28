@@ -1,4 +1,4 @@
-// Importar de outros apps (IMDb, Letterboxd, Netflix). Leitura dos arquivos sem rede; reconhecimento via TMDB.
+// Importar de outros apps (IMDb, Letterboxd, Netflix, TV Time). Leitura dos arquivos sem rede; reconhecimento via TMDB.
 import { unzipSync, strFromU8 } from 'fflate'
 import { tmdb, titleOf } from './tmdb'
 
@@ -122,10 +122,118 @@ export function entriesNetflix(files) {
   ]
 }
 
+// TV Time (encerrou em 15/07/2026): lê o gdpr-data.zip exportado antes do fim.
+// Séries vêm com id TheTVDB (kind 'tvdb'); filmes sem id externo, casam por título+ano.
+const intOrNull = (v) => {
+  if (v === undefined || v === null || v === '') return null
+  const n = Number.parseInt(String(v), 10)
+  return Number.isFinite(n) ? n : null
+}
+const truthy = (v) => ['true', '1', 'yes'].includes(String(v ?? '').trim().toLowerCase())
+
+export function entriesTVTime(files) {
+  const base = (name) => String(name).split('/').pop().toLowerCase()
+  const pick = (re) => Object.entries(files).filter(([n]) => re.test(base(n))).flatMap(([, r]) => r)
+  const shows = new Map()
+  const byName = new Map()
+  const getShow = (id, name) => {
+    const nk = String(name || '').trim().toLowerCase()
+    let s = (id && shows.get(`tvdb:${id}`)) || (nk && byName.get(nk)) || null
+    if (!s) {
+      s = { tvdbId: id, name, status: 'quero', rating: null, favorite: false, episodes: new Map() }
+      shows.set(id ? `tvdb:${id}` : `nome:${nk}`, s)
+    }
+    if (!s.tvdbId && id) s.tvdbId = id
+    if (!s.name && name) s.name = name
+    if (nk) byName.set(nk, s)
+    return s
+  }
+  const addEp = (s, season, episode, date) => {
+    if (season === null || episode === null) return
+    const k = `${season}x${episode}`
+    if (!s.episodes.has(k)) s.episodes.set(k, { season, episode, ...(date ? { watched_at: date } : {}) })
+  }
+
+  for (const r of pick(/^tracking-prod-records-v2\.csv$/)) {
+    const key = r.key || ''
+    if (key.startsWith('user-series-')) {
+      if (!r.series_name) continue
+      const s = getShow(intOrNull(r.s_id), r.series_name)
+      if (truthy(r.is_archived)) s.status = 'abandonei'
+      else if (truthy(r.is_for_later)) s.status = 'quero'
+      else if ((intOrNull(r.ep_watch_count) ?? 0) > 0) s.status = 'assistindo'
+      else s.status = 'quero'
+    } else if (key.startsWith('watch-episode-') || key.startsWith('rewatch-episode-')) {
+      if (!r.series_name) continue
+      const s = getShow(intOrNull(r.s_id), r.series_name)
+      addEp(s, intOrNull(r.season_number ?? r.s_no), intOrNull(r.episode_number ?? r.ep_no), toISODate(r.updated_at || r.created_at))
+      if (s.status === 'quero') s.status = 'assistindo'
+    }
+  }
+  for (const r of pick(/^seen_episode_latest\.csv$/)) {
+    if (!r.tv_show_name) continue
+    const s = getShow(null, r.tv_show_name)
+    addEp(s, intOrNull(r.episode_season_number), intOrNull(r.episode_number), toISODate(r.updated_at || r.created_at))
+    if (s.status === 'quero') s.status = 'assistindo'
+  }
+  for (const r of pick(/^tv_show_rate\.csv$/)) {
+    const id = intOrNull(r.tv_show_id ?? r.s_id ?? r.show_id)
+    const name = r.tv_show_name || r.series_name || r.name
+    const rate = Number(r.rating ?? r.rate ?? r.value)
+    if ((!id && !name) || !Number.isFinite(rate) || rate <= 0) continue
+    getShow(id, name || '').rating = Math.min(5, Math.max(0.5, Math.round(rate * 2) / 2))
+  }
+  for (const r of pick(/^user_tv_show_data\.csv$/)) {
+    if (!truthy(r.is_favorited ?? r.is_favorite ?? r.favorited)) continue
+    const id = intOrNull(r.tv_show_id ?? r.s_id ?? r.show_id)
+    const name = r.tv_show_name || r.series_name || r.name
+    if (!id && !name) continue
+    getShow(id, name || '').favorite = true
+  }
+
+  const out = []
+  for (const s of shows.values()) {
+    if (!s.name && !s.tvdbId) continue
+    const eps = [...s.episodes.values()].sort((a, b) => a.season - b.season || a.episode - b.episode)
+    out.push({
+      kind: s.tvdbId ? 'tvdb' : 'search', id: s.tvdbId, type: 'tv', query: s.name,
+      label: `${s.name}${eps.length ? ` (${eps.length} episódio${eps.length > 1 ? 's' : ''})` : ''}`,
+      status: s.status, rating: s.rating, favorite: s.favorite || undefined,
+      episodes: eps, date: eps.at(-1)?.watched_at || null,
+    })
+  }
+
+  const movies = new Map()
+  for (const r of pick(/^tracking-prod-records\.csv$/)) {
+    if (r.entity_type !== 'movie' || !r.movie_name) continue
+    const id = r.uuid || r.movie_name
+    if (!movies.has(id)) {
+      const y = /^(\d{4})-/.test(r.release_date || '') && !r.release_date.startsWith('0001') ? r.release_date.slice(0, 4) : ''
+      movies.set(id, { query: r.movie_name, year: y, status: 'quero', date: null })
+    }
+    const m = movies.get(id)
+    if (r.type === 'watch') { m.status = 'assistido'; m.date = toISODate(r.updated_at || r.created_at) || m.date }
+    else if (r.type === 'towatch' && m.status !== 'assistido') m.status = 'quero'
+  }
+  for (const m of movies.values()) {
+    out.push({ kind: 'search', type: 'movie', query: m.query, year: m.year, label: `${m.query}${m.year ? ` (${m.year})` : ''}`, status: m.status, rating: null, date: m.date })
+  }
+  return out
+}
+
 // ---------- Reconhecimento no TMDB ----------
 const norm = (s = '') => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 
 async function matchOne(e) {
+  if (e.kind === 'tvdb') {
+    try {
+      const d = await tmdb(`/find/${e.id}`, { external_source: 'tvdb_id' })
+      if (d.tv_results?.[0]) return { it: { ...d.tv_results[0], media_type: 'tv' }, episodes: e.episodes || [] }
+    } catch { /* id antigo não resolve: cai para busca por nome */ }
+    if (!e.query) return null
+    const m = await matchOne({ ...e, kind: 'search' })
+    return m && { ...m, episodes: e.episodes || [] }
+  }
   if (e.kind === 'imdb') {
     const d = await tmdb(`/find/${e.id}`, { external_source: 'imdb_id' })
     if (d.movie_results?.[0]) return { it: { ...d.movie_results[0], media_type: 'movie' } }
@@ -181,12 +289,15 @@ export async function matchAll(entries, onProgress) {
           const key = `${m.it.media_type}:${m.it.id}`
           const prev = ok.get(key)
           const status = e.isEpisode || m.isEpisode ? 'assistindo' : e.status
-          if (!prev) ok.set(key, { key, it: m.it, status, rating: m.isEpisode ? null : e.rating, date: e.date || null, episodes: m.episodes || [], label: e.label })
+          const eps = m.episodes?.length ? m.episodes : (e.episodes || [])
+          if (!prev) ok.set(key, { key, it: m.it, status, rating: m.isEpisode ? null : e.rating, date: e.date || null, episodes: eps, favorite: !!e.favorite, label: e.label })
           else {
             if (e.date && (!prev.date || e.date > prev.date)) prev.date = e.date
             if (RANK[status] > RANK[prev.status]) prev.status = status
             if (!prev.rating && e.rating && !m.isEpisode) prev.rating = e.rating
-            prev.episodes.push(...(m.episodes || []))
+            if (e.favorite) prev.favorite = true
+            const seen = new Set(prev.episodes.map((x) => `${x.season}x${x.episode}`))
+            prev.episodes.push(...eps.filter((x) => !seen.has(`${x.season}x${x.episode}`)))
           }
         }
       } catch { missing.push(e.label) }
