@@ -73,6 +73,7 @@ test('importa o ZIP do TV Time e importar de novo não duplica', async ({ page }
 
   // segunda vez: mesmos títulos, sem duplicar na lista
   await page.goto('/#/importar')
+  await page.reload() // mesma rota não remonta a tela; recarregar volta à escolha da fonte
   await page.getByRole('button', { name: 'TV Time' }).click()
   await upload()
   await expect(page.getByText(/5 título\(s\) para importar/)).toBeVisible()
