@@ -1,8 +1,9 @@
+import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useRelease, ribbonDate } from '../releases'
 import { useSceneCard } from '../scenes'
 import { img, titleOf, yearOf, typeOf } from '../tmdb'
-import { useSyncStatus, useProfile } from '../store'
+import { useSyncStatus, useProfile, sync } from '../store'
 import { avatarUrl } from '../avatares'
 import { useFoto } from '../perfil'
 import { HomeCard as QuickHome, CheckHint } from './QuickCard'
@@ -46,11 +47,46 @@ export function BottomNav() {
   )
 }
 
+/**
+ * Sincronização silenciosa (28/12/2026): o normal não aparece — a alteração já
+ * está salva no aparelho e o envio é bastidor. Só demora longa (>5s) ganha um
+ * indicador discreto; offline avisa uma vez e some; erro real fica visível e
+ * tocável para tentar de novo (falha não se esconde). Detalhe na tela Conta.
+ */
 export function SyncBadge() {
   const s = useSyncStatus()
-  if (s === 'idle') return null
-  const txt = { syncing: 'Sincronizando…', offline: 'Sem internet — salvo no aparelho', error: 'Falha ao sincronizar' }[s]
-  return <div className={`syncbadge ${s}`}>{txt}</div>
+  const [slow, setSlow] = useState(false)
+  const [showOffline, setShowOffline] = useState(false)
+  useEffect(() => {
+    setSlow(false)
+    if (s !== 'syncing') return
+    const t = setTimeout(() => setSlow(true), 5000)
+    return () => clearTimeout(t)
+  }, [s])
+  useEffect(() => {
+    setShowOffline(s === 'offline')
+    if (s !== 'offline') return
+    const t = setTimeout(() => setShowOffline(false), 4000)
+    return () => clearTimeout(t)
+  }, [s])
+  if (s === 'error') {
+    return (
+      <button type="button" className="syncbadge error" onClick={() => sync()} aria-live="assertive">
+        Falha ao sincronizar — toque para tentar
+      </button>
+    )
+  }
+  if (s === 'offline' && showOffline) {
+    return <div className="syncbadge offline" role="status">Sem internet — salvo no aparelho</div>
+  }
+  if (s === 'syncing' && slow) {
+    return (
+      <div className="syncbadge syncing" aria-hidden="true">
+        <span className="syncdot" />Salvando…
+      </div>
+    )
+  }
+  return null
 }
 
 /** Barra de progresso: anima por transform (mais leve que mudar a largura). v de 0 a 1 */
