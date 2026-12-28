@@ -57,7 +57,7 @@ test('importa o ZIP do TV Time e importar de novo não duplica', async ({ page }
   await upload()
   await expect(page.getByText(/5 título\(s\) para importar/)).toBeVisible()
   await expect(page.getByText(/3 série\(s\) · 2 episódio\(s\) · 2 filme\(s\)/)).toBeVisible()
-  await expect(page.getByText(/Assistindo · 1 ep\./)).toBeVisible()
+  await expect(page.getByText(/Assistindo · 1 ep\./)).toHaveCount(2)
   await expect(page.getByText(/Quero assistir · ★ 4/)).toBeVisible()
 
   await page.getByRole('button', { name: /Importar 5 título/ }).click()
