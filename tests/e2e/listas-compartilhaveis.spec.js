@@ -1,7 +1,7 @@
 // Listas compartilháveis: a página pública da lista (link /l/<código> → #/lista-publica/<código>)
 // e a regra do convidado — criar lista pode sem conta, compartilhar pede a conta, sem perder a lista.
 import { test, expect } from '@playwright/test'
-import { mockApp, login } from './helpers'
+import { mockApp, login, title } from './helpers'
 
 const TOKEN = 'c744c586-4c29-4fbf-9dfe-25f1f8b22534'
 const LISTA = {
@@ -19,7 +19,7 @@ test('quem tem conta abre o link e vê a lista, com os títulos levando para a p
   await expect(page.getByText(/Lista de/)).toContainText('Bia')
   await expect(page.getByText('Em Nome de Outro')).toBeVisible()
   await expect(page.getByText('A Série')).toBeVisible()
-  await expect(page.locator(`a.plitem[href="#/t/movie/555"]`)).toHaveCount(1)
+  await expect(page.locator(`.plitem a[href="#/t/movie/555"]`)).toHaveCount(1)
 })
 
 test('quem não tem conta abre o link, vê a lista e o convite para criar a conta', async ({ page }) => {
@@ -65,4 +65,47 @@ test('sem conta: criar lista pode; compartilhar pede a conta, sem gerar link nem
   await expect(page.getByText(/Para compartilhar, crie sua conta grátis/)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Criar conta grátis' })).toBeVisible()
   expect(calls.rpc.filter((c) => c.name === 'share_list')).toHaveLength(0)
+})
+
+test('quem recebe: título já assistido ganha o anel verde e o Quero assistir marca na hora', async ({ page }) => {
+  const { calls } = await mockApp(page, { rows: [title('movie', 555, 'Em Nome de Outro', 'assistido')], db: { list_preview: LISTA } })
+  await login(page, `/lista-publica/${TOKEN}`)
+  await expect(page.locator('.plitem.jav')).toHaveCount(1)
+  await expect(page.locator('.plitem.jav')).toContainText('Em Nome de Outro')
+  await expect(page.getByText('✓ Você já assistiu')).toBeVisible()
+  await page.getByRole('button', { name: /Quero assistir/ }).click()
+  await expect(page.getByText('✓ Na sua lista')).toBeVisible()
+  await expect.poll(() => calls.upserts.some((x) => x.key === 'tv:77' && x.status === 'quero')).toBe(true)
+})
+
+test('quem recebe: Copiar esta lista cria a lista com todos os títulos e abre a cópia', async ({ page }) => {
+  // o servidor simulado guarda as listas e os itens enviados (sem isso, a sincronização seguinte apaga a cópia do aparelho)
+  const serverLists = []
+  const serverItems = []
+  const upsert = (arr, keyOf) => (req) => {
+    if (req.method() === 'POST') {
+      for (const x of [].concat(JSON.parse(req.postData() || '[]'))) {
+        const i = arr.findIndex((y) => keyOf(y) === keyOf(x))
+        if (i >= 0) arr[i] = { ...arr[i], ...x }; else arr.push(x)
+      }
+      return []
+    }
+    return arr
+  }
+  await mockApp(page, { db: { list_preview: LISTA, user_lists: upsert(serverLists, (l) => l.id), user_list_items: upsert(serverItems, (i) => `${i.list_id}:${i.media_type}:${i.tmdb_id}`) } })
+  await login(page, `/lista-publica/${TOKEN}`)
+  await page.getByRole('button', { name: /Copiar esta lista/ }).click()
+  await expect(page).toHaveURL(/#\/lista\//)
+  await expect(page.getByRole('heading', { name: /Filmes de sexta/ })).toBeVisible()
+  await expect(page.getByText('Em Nome de Outro')).toBeVisible()
+  await expect(page.getByText('A Série')).toBeVisible()
+})
+
+test('sem conta: tocar em Quero assistir na lista entra no fluxo de criar a conta, igual ao botão da página', async ({ page }) => {
+  await mockApp(page, { db: { list_preview: LISTA } })
+  await page.goto(`/#/lista-publica/${TOKEN}`)
+  await page.getByRole('button', { name: /Quero assistir/ }).first().click()
+  // sai da página solta do convite e entra no app (modo visitante, com o convite para criar a conta)
+  await expect(page.getByRole('link', { name: 'Início' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Filmes de sexta/ })).toBeVisible()
 })
