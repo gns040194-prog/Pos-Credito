@@ -43,7 +43,7 @@ function Privacy() {
 
     <h2>3. Quem vê seus dados</h2>
     <ul>
-      <li><b>Outras pessoas do app</b> veem apenas o seu apelido e o que você escolher mostrar no Perfil (foto ou avatar, frase e assistindo agora). Isso só aparece para quem está na sua bolha ou assiste junto com você. Nos recursos sociais que você usar, aparece também o seu progresso naquele título ou a sua indicação. Sua lista completa, suas notas e suas configurações são privadas.</li>
+      <li><b>Outras pessoas do app</b> veem apenas o seu apelido e o que você escolher mostrar no Perfil (foto ou avatar, frase e assistindo agora). Isso só aparece para quem está na sua bolha ou assiste junto com você. Nos recursos sociais que você usar, aparece também o seu progresso naquele título ou a sua indicação. Sua lista completa, suas notas e suas configurações são privadas. A exceção é a lista que você escolher compartilhar: quem tiver o link dela vê o nome da lista, o seu apelido e os títulos dela, até você desligar o link (em “Parar de compartilhar”, na própria lista).</li>
       <li><b>Serviços que fazem o app funcionar</b> (operadores):
         <ul>
           <li><b>Supabase</b>: banco de dados e login, onde seus dados ficam guardados.</li>

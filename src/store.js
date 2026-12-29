@@ -431,7 +431,8 @@ async function pullSocial() {
     const r = await supabase.from('profiles').upsert({ user_id: uid, nickname: nick })
     if (!r.error) names[uid] = nick
   }
-  const L = await supabase.from('user_lists').select('id, name, emoji, position, created_at').eq('user_id', uid)
+  let L = await supabase.from('user_lists').select(listCols ? 'id, name, emoji, position, created_at, share_token' : 'id, name, emoji, position, created_at').eq('user_id', uid)
+  if (L.error && listCols && (L.error.code === '42703' || /column/.test(L.error.message || ''))) { listCols = false; L = await supabase.from('user_lists').select('id, name, emoji, position, created_at').eq('user_id', uid) }
   const LI = L.error ? { error: true } : await supabase.from('user_list_items').select('list_id, media_type, tmdb_id, title, poster_path, added_at').eq('user_id', uid)
   const pendingLists = state.outbox.some((o) => ['list', 'unlist', 'listAdd', 'listRemove'].includes(o.t))
   if (!L.error && !LI.error && !pendingLists) {
@@ -541,6 +542,13 @@ export function toggleInList(listId, it) {
   return on
 }
 
+/** Guarda neste aparelho o código do link público da lista (quem gera e apaga é o servidor: share_list/unshare_list em supabase/listas.sql) */
+export function setListShareToken(id, token) {
+  if (!state.lists?.[id]) return
+  state = { ...state, lists: { ...state.lists, [id]: { ...state.lists[id], share_token: token } } }
+  set(state)
+}
+
 /** Sem conta: o voto de cena pós-créditos fica no aparelho e vai junto quando a conta for criada */
 export function guestSceneVote(type, id, n) {
   if (!guest) return false
@@ -556,6 +564,7 @@ export const useUnread = () => useStore((s) => s.notifs.filter((n) => !n.read_at
 // Perfil: avatar (pronto ou foto), uma frase e o que está assistindo agora. Só a bolha e quem assiste junto veem.
 const PERFIL = ['avatar', 'bio', 'watching_key', 'watching_title', 'watching_poster']
 let perfilCols = true // o banco já tem as colunas do perfil novo (antes do script rodar, fica só o apelido)
+let listCols = true // o banco já tem a coluna do link público da lista (antes de rodar supabase/listas.sql, as listas carregam sem ela)
 const perfilDe = (x) => Object.fromEntries(PERFIL.map((c) => [c, x[c] ?? null]))
 async function selectProfiles(ids) {
   if (perfilCols) {

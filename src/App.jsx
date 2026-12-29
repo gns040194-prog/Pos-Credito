@@ -38,6 +38,7 @@ const Account = lazy(() => import('./pages/Account'))
 const About = lazy(() => import('./pages/About'))
 const Legal = lazy(() => import('./pages/Legal'))
 const PublicInvite = lazy(() => import('./pages/PublicInvite'))
+const PublicList = lazy(() => import('./pages/PublicList'))
 const Divulga = lazy(() => import('./pages/Divulga'))
 import Toaster from './components/Toast'
 import ErrorBoundary from './components/ErrorScreen'
@@ -52,7 +53,8 @@ import { getState, subscribe } from './store'
 const INV = 'poscredito:convite'
 // (o link de divulgação é #/divulga/filme/123 ou #/divulga/serie/123: sem id de ninguém)
 const DIVULGA = /^#\/(divulga)\/((?:filme|serie)\/\d+)/i
-const m = location.hash.match(/#\/(convite|indicacao|juntos)\/([0-9a-f-]{36})/i) || location.hash.match(DIVULGA)
+const LISTA_PUBLICA = /^#\/(lista-publica)\/([0-9a-f-]{36})/i
+const m = location.hash.match(/#\/(convite|indicacao|juntos)\/([0-9a-f-]{36})/i) || location.hash.match(DIVULGA) || location.hash.match(LISTA_PUBLICA)
 if (m) try { localStorage.setItem(INV, `${m[1]}/${m[2]}`) } catch { /* ignora */ }
 // Link de divulgação por rede (?de=instagram): guarda a rede para contar se a pessoa criar conta
 captureRede()
@@ -96,7 +98,7 @@ const LOGIN_HASH = /^#\/entrar\b/
 const startsVisiting = () => VISITOR_MODE && !LOGIN_HASH.test(location.hash)
 
 function useInviteHash() {
-  const get = () => { const m = location.hash.match(/^#\/(indicacao|convite|juntos)\/([0-9a-f-]{36})/i) || location.hash.match(DIVULGA); return m ? { kind: m[1].toLowerCase(), id: m[2] } : null }
+  const get = () => { const m = location.hash.match(/^#\/(indicacao|convite|juntos)\/([0-9a-f-]{36})/i) || location.hash.match(DIVULGA) || location.hash.match(LISTA_PUBLICA); return m ? { kind: m[1].toLowerCase(), id: m[2] } : null }
   const [inv, setInv] = useState(get)
   useEffect(() => {
     const f = () => setInv(get())
@@ -141,6 +143,7 @@ function Pages({ user, guest }) {
         <Route path="/dublador/:name" element={<Dubber />} />
         <Route path="/importar" element={g(<Import />)} />
         <Route path="/lista/:id" element={<ListPage />} />
+        <Route path="/lista-publica/:token" element={<PublicList />} />
         <Route path="/retrospectiva/:ano" element={g(<Retro />, 'perfil')} />
         <Route path="/juntos" element={g(<Juntos />, 'juntos')} />
         <Route path="/sugestoes" element={g(<Feedback />, 'perfil')} />
@@ -235,7 +238,7 @@ export default function App() {
     // Política e termos ficam abertos para quem não tem conta
     if (!recovery && legal) return <Suspense fallback={<Spinner />}><Legal doc={legal} standalone /></Suspense>
     // link de indicação/convite sem conta: mostra a prévia primeiro (U de Útil)
-    if (!recovery && invite && !authMode) return <Suspense fallback={<Spinner />}><PublicInvite kind={invite.kind} id={invite.id} onAuth={setAuthMode} /></Suspense>
+    if (!recovery && invite && !authMode) return <Suspense fallback={<Spinner />}>{invite.kind === 'lista-publica' ? <PublicList token={invite.id} onAuth={setAuthMode} /> : <PublicInvite kind={invite.kind} id={invite.id} onAuth={setAuthMode} />}</Suspense>
     if (guest) return (
       <HashRouter key="visitante">
         <GuestInvite />
