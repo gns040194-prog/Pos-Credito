@@ -35,8 +35,10 @@ export default defineConfig({
       workbox: {
         navigateFallback: 'index.html',
         // /i/<código> é o link de indicação com prévia: vai sempre ao servidor (functions/i/[id].js), nunca ao app guardado.
+        // /l/<código> é o link de lista compartilhada com prévia: vai sempre ao servidor (functions/l/[token].js), nunca ao app guardado.
+        // Sem o /l/ nesta lista, quem já tem o app instalado recebe o app guardado no lugar da prévia e a tela fica preta (29/12/2026).
         // /.well-known/ (assetlinks.json do app da Play) também vai sempre ao servidor, para abrir como texto e não como o app.
-        navigateFallbackDenylist: [/^\/i\//, /^\/\.well-known\//],
+        navigateFallbackDenylist: [/^\/i\//, /^\/l\//, /^\/\.well-known\//],
         importScripts: ['push-sw.js'],
         runtimeCaching: [
           {
