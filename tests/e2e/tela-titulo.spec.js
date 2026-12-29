@@ -118,10 +118,12 @@ test('Busca: a marcação do filtro de tipo desliza até Filmes', async ({ page 
   await expect(group.getByRole('button', { name: 'Todos' })).toHaveAttribute('aria-pressed', 'true')
   await group.getByRole('button', { name: 'Filmes' }).click()
   await expect(group.getByRole('button', { name: 'Filmes' })).toHaveAttribute('aria-pressed', 'true')
+  // a marca vai para o offsetLeft do botão (inteiro, em src/slide.js), mas o x medido dos dois é fracionário:
+  // alinhado de verdade sobra menos de 1px — exigir o zero exato quebrava por -0 (arredondar -0,3 dá -0, que não é 0 para o toBe)
   await expect.poll(async () => {
     const [s, b] = [await slide.boundingBox(), await group.getByRole('button', { name: 'Filmes' }).boundingBox()]
-    return Math.round(s.x - b.x)
-  }).toBe(0)
+    return Math.abs(s.x - b.x)
+  }).toBeLessThan(1)
 })
 
 test('Início: capas em cascata só na primeira abertura', async ({ page }) => {
