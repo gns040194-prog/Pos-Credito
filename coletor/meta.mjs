@@ -1,7 +1,10 @@
 // Coletor diário das redes da Meta (Instagram, Facebook e Threads) para o painel do Sublu.
 // Roda no GitHub Actions (.github/workflows/coletor-meta.yml). Os tokens ficam só nos Secrets do
-// GitHub e nunca vão para o app nem para o banco. No banco, grava só pela função
-// coletor_social_save, com a chave do coletor (fonte "api_meta"), que só aceita incluir números.
+// GitHub e nunca vão para o app. No banco, grava só pela função coletor_social_save, com a chave
+// do coletor (fonte "api_meta"), que só aceita incluir números. Única exceção: o token do
+// Threads, que vale 60 dias e precisa se renovar sozinho, fica guardado no banco depois da
+// primeira renovação (tabela social_coletor_credenciais, fechada, só acessível com a mesma
+// chave do coletor); o Secret THREADS_TOKEN é a semente e a reserva dele.
 // Quando uma rede falha, grava o aviso de falha, para o painel mostrar o alerta em vez de um zero.
 
 export const GRAPH = 'https://graph.facebook.com/v27.0';
@@ -247,8 +250,8 @@ export async function coletarThreads({ fetchFn, token, userId, dia }) {
 }
 
 // Quantos dias faltam para o token do Threads vencer (ele vale 60 dias). Só lê, não troca nada:
-// renovar devolve um token que o coletor não consegue guardar nos Secrets, então quem renova é
-// você, com o passo a passo de docs/coletor-meta.md.
+// quem renova é prepararTokenThreads, que guarda o token novo no banco (o GitHub Actions não
+// consegue trocar o Secret sozinho).
 export async function diasDoTokenThreads({ fetchFn, token, agora = new Date() }) {
   try {
     const r = await pedir(fetchFn, THREADS, 'debug_token', { input_token: token }, token);
@@ -297,6 +300,109 @@ export async function gravar({ fetchFn, supabaseUrl, anonKey, chave, rede, dados
   return corpo;
 }
 
+// ---------- Token do Threads: renovação automática com o token guardado no banco ----------
+// Renovar devolve um token novo e o GitHub Actions não troca Secret sozinho, então o token
+// vigente do Threads mora no Supabase (funções coletor_credencial_get/set, só com a chave do
+// coletor; SQL em supabase/coletor-threads-token.sql). O Secret THREADS_TOKEN é a semente
+// (primeira vez) e a reserva: se o token do banco morrer, um token novo no Secret volta a ser
+// usado. Renovar só funciona com o token valendo e com mais de 24 horas de vida; renovar quando
+// faltam 30 dias ou menos para vencer garante as duas coisas e ainda deixa folga de sobra.
+const NOME_TOKEN_THREADS = 'threads-token';
+const RENOVA_QUANDO_FALTAM = 30;
+
+async function chamarFuncaoDoColetor({ fetchFn, supabaseUrl, anonKey }, nome, corpo) {
+  const anon = String(anonKey || '').trim();
+  const r = await fetchFn(`${urlDoSupabase(supabaseUrl)}/rest/v1/rpc/${nome}`, {
+    method: 'POST',
+    headers: { apikey: anon, Authorization: `Bearer ${anon}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(corpo),
+  });
+  const textoResposta = await r.text();
+  if (!r.ok) throw new Error(`banco recusou ${nome}: ${r.status} ${textoResposta.slice(0, 200)}`);
+  try {
+    return JSON.parse(textoResposta);
+  } catch {
+    return null;
+  }
+}
+
+export async function lerTokenThreadsDoBanco({ fetchFn, supabaseUrl, anonKey, chave }) {
+  const v = await chamarFuncaoDoColetor({ fetchFn, supabaseUrl, anonKey }, 'coletor_credencial_get', {
+    p_chave: String(chave || '').trim(), p_nome: NOME_TOKEN_THREADS,
+  });
+  return typeof v === 'string' && v.length >= 20 ? v : null;
+}
+
+export async function gravarTokenThreadsNoBanco({ fetchFn, supabaseUrl, anonKey, chave, token }) {
+  return chamarFuncaoDoColetor({ fetchFn, supabaseUrl, anonKey }, 'coletor_credencial_set', {
+    p_chave: String(chave || '').trim(), p_nome: NOME_TOKEN_THREADS, p_valor: token,
+  });
+}
+
+// Troca o token do Threads por outro de 60 dias (endpoint de renovação da Meta, sem versão na
+// URL, como no passo a passo de docs/coletor-meta.md).
+export async function renovarTokenThreads({ fetchFn, token }) {
+  const q = new URLSearchParams({ grant_type: 'th_refresh_token', access_token: token });
+  let r;
+  try {
+    r = await fetchFn(`https://graph.threads.com/refresh_access_token?${q}`);
+  } catch (e) {
+    throw new ErroDaMeta('sem conexão com a Meta (' + (e && e.name ? e.name : 'erro') + ')');
+  }
+  let corpo = null;
+  try {
+    corpo = await r.json();
+  } catch {
+    corpo = null;
+  }
+  if (!r.ok || !corpo || corpo.error || !corpo.access_token) {
+    const e = corpo && corpo.error ? corpo.error : {};
+    throw new ErroDaMeta(`refresh_access_token: ${e.message || 'resposta ' + r.status}${e.code ? ` (código ${e.code})` : ''}`);
+  }
+  return corpo.access_token;
+}
+
+// Escolhe o token do Threads que vale agora (o do banco primeiro, o do Secret como reserva) e
+// renova quando ele já passou da metade da vida, gravando o novo no banco. Devolve
+// { token, dias, renovado }. Nada aqui derruba a coleta: qualquer falha cai para o melhor token
+// disponível, e o aviso de 7 dias em rodar() continua como rede de segurança.
+export async function prepararTokenThreads({ env, fetchFn, agora = new Date(), log = console.log }) {
+  const base = { fetchFn, supabaseUrl: env.VITE_SUPABASE_URL, anonKey: env.VITE_SUPABASE_ANON_KEY, chave: env.COLETOR_CHAVE };
+  const doSecret = String(env.THREADS_TOKEN || '').trim() || null;
+  let doBanco = null;
+  try {
+    doBanco = await lerTokenThreadsDoBanco(base);
+  } catch {
+    doBanco = null; // banco fora do ar ou SQL novo ainda não aplicado: segue com o Secret
+  }
+  const candidatos = [...new Set([doBanco, doSecret].filter(Boolean))];
+  if (!candidatos.length) return { token: null, dias: null, renovado: false };
+  let token = candidatos[0];
+  let dias = await diasDoTokenThreads({ fetchFn, token, agora });
+  if (dias === 0 && candidatos.length > 1) {
+    const diasReserva = await diasDoTokenThreads({ fetchFn, token: candidatos[1], agora });
+    if (diasReserva !== 0) {
+      token = candidatos[1];
+      dias = diasReserva;
+      log('threads: o token guardado no banco não vale mais; usando o do Secret THREADS_TOKEN');
+    }
+  }
+  let renovado = false;
+  if (dias !== null && dias > 0 && dias <= RENOVA_QUANDO_FALTAM) {
+    try {
+      const novo = await renovarTokenThreads({ fetchFn, token });
+      await gravarTokenThreadsNoBanco({ ...base, token: novo });
+      token = novo;
+      renovado = true;
+      dias = await diasDoTokenThreads({ fetchFn, token, agora });
+      log('threads: token renovado por mais 60 dias e guardado no banco');
+    } catch (e) {
+      log(`threads: não consegui renovar o token (${semSegredos(e.message, [token])}); sigo com o atual`);
+    }
+  }
+  return { token, dias, renovado };
+}
+
 const REDES = [
   { rede: 'instagram', precisa: ['META_PAGE_TOKEN', 'META_IG_USER_ID'], coletar: (env, fetchFn, dia) => coletarInstagram({ fetchFn, token: env.META_PAGE_TOKEN, igId: env.META_IG_USER_ID, dia }) },
   { rede: 'facebook', precisa: ['META_PAGE_TOKEN', 'META_PAGE_ID'], coletar: (env, fetchFn, dia) => coletarFacebook({ fetchFn, token: env.META_PAGE_TOKEN, pageId: env.META_PAGE_ID, dia }) },
@@ -313,15 +419,27 @@ export async function rodar({ env, fetchFn = fetch, agora = new Date(), log = co
   const dia = ontemEmSP(agora);
   const base = { fetchFn, supabaseUrl: env.VITE_SUPABASE_URL, anonKey: env.VITE_SUPABASE_ANON_KEY, chave: env.COLETOR_CHAVE };
   const resumo = { dia, redes: {}, avisos: [] };
+  // O token do Threads pode morar no banco (renovação automática): resolve antes de coletar,
+  // para a coleta já usar o token vigente mesmo sem Secret novo.
+  const envEfetivo = { ...env };
+  let prepThreads = null;
+  if (env.THREADS_USER_ID) {
+    prepThreads = await prepararTokenThreads({ env, fetchFn, agora, log });
+    if (prepThreads.token) {
+      envEfetivo.THREADS_TOKEN = prepThreads.token;
+      segredos.push(prepThreads.token);
+    }
+    if (prepThreads.renovado) resumo.tokenThreadsRenovado = true;
+  }
   for (const r of REDES) {
-    const faltam = r.precisa.filter((k) => !env[k]);
+    const faltam = r.precisa.filter((k) => !envEfetivo[k]);
     if (faltam.length) {
       resumo.redes[r.rede] = 'pulada';
       log(`${r.rede}: pulada, faltam os Secrets ${faltam.join(', ')}`);
       continue;
     }
     try {
-      const dados = await r.coletar(env, fetchFn, dia);
+      const dados = await r.coletar(envEfetivo, fetchFn, dia);
       await gravar({ ...base, rede: r.rede, dados });
       resumo.redes[r.rede] = 'ok';
       log(`${r.rede}: ok, ${dados.posts.length} post(s), seguidores ${dados.seguidores ?? '—'}` +
@@ -347,10 +465,10 @@ export async function rodar({ env, fetchFn = fetch, agora = new Date(), log = co
       log('token da Página: sem META_APP_ID e META_APP_SECRET, não dá para conferir a validade');
     }
   }
-  if (env.THREADS_TOKEN) {
-    resumo.diasTokenThreads = await diasDoTokenThreads({ fetchFn, token: env.THREADS_TOKEN, agora });
-    if (resumo.diasTokenThreads !== null && resumo.diasTokenThreads <= 7) {
-      resumo.avisos.push(`O token do Threads vence em ${resumo.diasTokenThreads} dia(s). Renove e troque o Secret THREADS_TOKEN (passo a passo em docs/coletor-meta.md).`);
+  if (prepThreads) {
+    resumo.diasTokenThreads = prepThreads.dias;
+    if (prepThreads.dias !== null && prepThreads.dias <= 7) {
+      resumo.avisos.push(`O token do Threads vence em ${prepThreads.dias} dia(s) e a renovação automática não resolveu. Gere um token novo e troque o Secret THREADS_TOKEN (passo a passo em docs/coletor-meta.md).`);
     }
   }
   for (const a of resumo.avisos) log('::warning::' + a);

@@ -5,9 +5,10 @@ import assert from 'node:assert/strict';
 import {
   ontemEmSP, intervaloDoDia, num, valorDaMetrica, somaDaSerie, urlSegura, semSegredos,
   coletarInstagram, coletarFacebook, coletarThreads, rodar, urlDoSupabase, gravar,
+  renovarTokenThreads, prepararTokenThreads,
 } from '../../coletor/meta.mjs';
 
-import { TOKEN_PAGINA, TOKEN_THREADS, CHAVE, IG, FB, TH, ENV, AGORA, fetchFalso } from './respostas.mjs';
+import { TOKEN_PAGINA, TOKEN_THREADS, TOKEN_THREADS_BANCO, TOKEN_THREADS_NOVO, CHAVE, IG, FB, TH, ENV, AGORA, fetchFalso } from './respostas.mjs';
 
 test('ontem em São Paulo, também perto da meia-noite UTC', () => {
   assert.equal(ontemEmSP(AGORA), '2026-12-23');
@@ -194,6 +195,69 @@ test('gravar chama /rest/v1/rpc/coletor_social_save uma vez só, mesmo com /rest
   const fetchFn = async (url, opts) => { urls.push(url); return { ok: true, status: 200, text: async () => '{}', body: opts.body }; };
   await gravar({ fetchFn, supabaseUrl: 'https://abc.supabase.co/rest/v1/', anonKey: ' anon\n', chave: CHAVE + '\n', rede: 'instagram', dados: {} });
   assert.deepEqual(urls, ['https://abc.supabase.co/rest/v1/rpc/coletor_social_save']);
+});
+
+test('renovarTokenThreads devolve o token novo da resposta da Meta', async () => {
+  const rotas = { refresh_access_token: { access_token: TOKEN_THREADS_NOVO, token_type: 'bearer', expires_in: 5184000 } };
+  const novo = await renovarTokenThreads({ fetchFn: fetchFalso(rotas), token: TOKEN_THREADS });
+  assert.equal(novo, TOKEN_THREADS_NOVO);
+});
+
+test('renovarTokenThreads com a Meta recusando vira erro sem o token na mensagem', async () => {
+  const rotas = { refresh_access_token: () => [400, { error: { message: 'token vencido', code: 190 } }] };
+  await assert.rejects(renovarTokenThreads({ fetchFn: fetchFalso(rotas), token: TOKEN_THREADS }), (e) => {
+    assert.match(e.message, /refresh_access_token/);
+    assert.ok(!e.message.includes(TOKEN_THREADS));
+    return true;
+  });
+});
+
+test('rodar: o token do Threads guardado no banco é o usado na coleta, não o do Secret', async () => {
+  const credenciais = { 'threads-token': TOKEN_THREADS_BANCO };
+  const soDoBanco = (u) => u.searchParams.get('access_token') === TOKEN_THREADS_BANCO
+    ? TH['999/threads_insights'](u)
+    : [400, { error: { message: 'token errado', code: 190 } }];
+  const rotas = { ...IG, ...FB, ...TH, '999/threads_insights': soDoBanco };
+  const r = await rodar({ env: ENV, fetchFn: fetchFalso(rotas, [], credenciais), agora: AGORA, log: () => {} });
+  assert.equal(r.redes.threads, 'ok');
+  assert.equal(r.tokenThreadsRenovado, undefined); // token com 47 dias de folga: sem renovação
+  assert.equal(credenciais['threads-token'], TOKEN_THREADS_BANCO);
+});
+
+test('rodar: token do Threads com 20 dias para vencer é renovado e o novo fica guardado no banco', async () => {
+  const credenciais = {};
+  const venceEm20 = Math.floor(AGORA.getTime() / 1000) + 20 * 86400;
+  const venceEm60 = Math.floor(AGORA.getTime() / 1000) + 60 * 86400;
+  const rotas = {
+    ...IG, ...FB, ...TH,
+    debug_token: (u) => [200, { data: { is_valid: true, expires_at: u.searchParams.get('access_token') === TOKEN_THREADS_NOVO ? venceEm60 : venceEm20 } }],
+    refresh_access_token: { access_token: TOKEN_THREADS_NOVO, token_type: 'bearer', expires_in: 5184000 },
+  };
+  const r = await rodar({ env: ENV, fetchFn: fetchFalso(rotas, [], credenciais), agora: AGORA, log: () => {} });
+  assert.equal(r.redes.threads, 'ok');
+  assert.equal(r.tokenThreadsRenovado, true);
+  assert.equal(credenciais['threads-token'], TOKEN_THREADS_NOVO);
+  assert.equal(r.diasTokenThreads, 60);
+  assert.equal(r.avisos.length, 0);
+});
+
+test('rodar: token do banco vencido cai para o do Secret, que volta a valer', async () => {
+  const credenciais = { 'threads-token': TOKEN_THREADS_BANCO };
+  const rotas = {
+    ...IG, ...FB, ...TH,
+    debug_token: (u) => [200, u.searchParams.get('access_token') === TOKEN_THREADS_BANCO
+      ? { data: { is_valid: false } }
+      : { data: { is_valid: true, expires_at: Math.floor(Date.parse('2027-02-10T00:00:00Z') / 1000) } }],
+  };
+  const r = await rodar({ env: ENV, fetchFn: fetchFalso(rotas, [], credenciais), agora: AGORA, log: () => {} });
+  assert.equal(r.redes.threads, 'ok');
+  assert.equal(r.diasTokenThreads, 47);
+  assert.equal(r.avisos.length, 0);
+});
+
+test('prepararTokenThreads sem nenhum token devolve null e não chama a Meta', async () => {
+  const p = await prepararTokenThreads({ env: { ...ENV, THREADS_TOKEN: '' }, fetchFn: fetchFalso({}), agora: AGORA, log: () => {} });
+  assert.deepEqual(p, { token: null, dias: null, renovado: false });
 });
 
 test('Facebook sem permissão para ler os posts: grava seguidores e views, posts vazios e o motivo', async () => {
