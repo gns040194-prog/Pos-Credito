@@ -1,6 +1,8 @@
 // Respostas simuladas da Meta, usadas pelos testes do coletor e pelo teste do banco.
 export const TOKEN_PAGINA = 'EAAtokenDaPagina1234567890';
 export const TOKEN_THREADS = 'THtokenDoThreads1234567890';
+export const TOKEN_THREADS_BANCO = 'THtokenGuardadoNoBanco123456';
+export const TOKEN_THREADS_NOVO = 'THtokenRenovadoDoThreads123456';
 export const CHAVE = 'sublu_coletor_' + 'a'.repeat(64);
 
 function resposta(status, corpo) {
@@ -8,7 +10,9 @@ function resposta(status, corpo) {
 }
 
 // Monta um fetch falso a partir de um mapa "caminho" -> corpo (ou função que devolve [status, corpo]).
-export function fetchFalso(rotas, gravados = []) {
+// O terceiro parâmetro simula a credencial guardada no banco: um objeto { 'threads-token': token }
+// que o get lê e o set atualiza, igual à tabela social_coletor_credenciais.
+export function fetchFalso(rotas, gravados = [], credenciais = null) {
   return async (url, opts) => {
     const u = new URL(url);
     // debug_token existe nas duas APIs: separa pela máquina (graph.facebook.com ou graph.threads.com)
@@ -19,6 +23,14 @@ export function fetchFalso(rotas, gravados = []) {
     }
     if (u.pathname.endsWith('/rpc/coletor_social_save')) {
       gravados.push(JSON.parse(opts.body));
+      return resposta(200, { ok: true });
+    }
+    if (u.pathname.endsWith('/rpc/coletor_credencial_get')) {
+      return resposta(200, credenciais ? (credenciais['threads-token'] ?? null) : null);
+    }
+    if (u.pathname.endsWith('/rpc/coletor_credencial_set')) {
+      const corpo = JSON.parse(opts.body);
+      if (credenciais) credenciais[corpo.p_nome] = corpo.p_valor;
       return resposta(200, { ok: true });
     }
     const chave = u.pathname.replace(/^\/v\d+\.\d+\//, '').replace(/^\//, '');

@@ -8,7 +8,10 @@ origem "API Meta".
 Regras que valem do começo ao fim:
 
 - Tokens, chave do coletor e segredo do app vão **só** nos Secrets do GitHub. Nunca no chat, num
-  e-mail, num arquivo do repositório ou no app.
+  e-mail, num arquivo do repositório ou no app. Única exceção: depois da primeira renovação, o
+  token vigente do Threads fica guardado no Supabase, numa tabela fechada que só o coletor lê e
+  grava com a própria chave — porque o GitHub não consegue trocar Secret sozinho. O Secret
+  `THREADS_TOKEN` vira a semente e a reserva desse token (ver "Avisos antes de vencer").
 - O coletor só grava números. A chave dele não lê nada e não apaga nada.
 - O app da Meta fica em **modo de desenvolvimento**. Como só você usa, não precisa de análise da Meta.
 
@@ -89,6 +92,10 @@ O resultado começa com `sublu_coletor_`. Ele aparece só desta vez (o banco gua
 embaralhada). Cole direto no Secret **COLETOR_CHAVE**. Se perder, é só rodar a linha de novo: a chave
 antiga para de valer.
 
+Na mesma visita ao SQL Editor, rode também o arquivo `supabase/coletor-threads-token.sql` (uma vez
+só): é ele que permite ao coletor guardar e renovar sozinho o token do Threads. Sem ele, a coleta
+do Threads continua funcionando pelo Secret, mas sem renovação automática.
+
 ## Parte 4. Secrets no GitHub
 
 No repositório Pos-Credito, **Settings > Secrets and variables > Actions > New repository secret**:
@@ -125,15 +132,15 @@ invalidado (por exemplo, se você trocar a senha do Facebook ou sair da Página)
 Parte 1 a partir do passo 6 e troque o Secret. Sem META_APP_ID e META_APP_SECRET essa conferência
 fica desligada, e você só descobre quando a coleta falhar.
 
-**Token do Threads** (THREADS_TOKEN): vale 60 dias. Para renovar (o token atual ainda precisa estar
-valendo), no terminal do seu computador pessoal:
-
-```
-curl "https://graph.threads.com/refresh_access_token?grant_type=th_refresh_token&access_token=TOKEN_ATUAL"
-```
-
-Troque o Secret **THREADS_TOKEN** pelo `access_token` da resposta. Se o token já venceu, refaça a
-Parte 2 a partir do passo 5.
+**Token do Threads** (THREADS_TOKEN): vale 60 dias, mas **o coletor renova sozinho**. Quando
+faltam 30 dias ou menos para vencer, a coleta do dia troca o token por um novo de 60 dias e guarda
+o novo no Supabase (SQL `supabase/coletor-threads-token.sql`, que precisa ter sido rodado uma vez
+no SQL Editor). Daí em diante o coletor usa o token do banco; o Secret **THREADS_TOKEN** fica como
+semente (a primeira coleta) e reserva: se o token do banco um dia morrer, gere um token novo pela
+Parte 2 e troque **só o Secret** — o coletor volta a usá-lo e a renová-lo sozinho. O aviso de 7
+dias continua existindo como rede de segurança: se ele aparecer, é porque a renovação automática
+não resolveu (por exemplo, o SQL novo ainda não foi rodado, ou o token venceu de vez). Se o token
+já venceu, refaça a Parte 2 a partir do passo 5 e troque o Secret.
 
 ## O que o coletor lê
 
