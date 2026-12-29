@@ -785,7 +785,7 @@ a.srow { color: inherit; text-decoration: none; }
 .plgo { display: block; text-decoration: none; color: inherit; }
 .plwrap { position: relative; display: block; }
 .plitem.jav img, .plitem.jav .plsem { box-shadow: 0 0 0 2px var(--ok); }
-.plbadge { position: absolute; top: 6px; left: 6px; font-style: normal; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; background: var(--ok); color: var(--on-ok); box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+.plribbon { position: absolute; top: 6px; left: 6px; font-style: normal; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; background: var(--ok); color: var(--on-ok); box-shadow: 0 2px 8px rgba(0,0,0,.4); }
 .plq { margin-top: 6px; width: 100%; min-height: 32px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: inherit; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .plst { display: block; margin-top: 6px; font-size: 12px; font-weight: 700; }
 .pi-foot a { color: var(--muted); }

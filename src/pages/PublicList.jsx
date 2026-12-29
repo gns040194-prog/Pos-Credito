@@ -84,7 +84,7 @@ export default function PublicList({ token: tokenProp, onAuth }) {
             <>
               <span className="plwrap">
                 {it.poster_path ? <img src={img(it.poster_path, 'w342')} alt="" loading="lazy" /> : <span className="plsem">Sem capa</span>}
-                {visto && <i className="plbadge">✓ Já vi</i>}
+                {visto && <i className="plribbon">✓ Já vi</i>}
               </span>
               <p>{it.title}</p>
             </>
