@@ -18,20 +18,29 @@ reset role;
 set role authenticated;
 select set_config('teste.uid', '00000000-0000-0000-0000-00000000000a', false);
 select public.admin_social_save('kwai', '{"posts":[{"id":"nome:faltam-2-dias-pra-harry-potter-voltar","views":983,"likes":46,"comments":0,"shares":19,"raw":{"titulo":"Faltam 2 dias pra Harry Potter voltar"}}]}'::jsonb);
-select pg_temp.ok((select count(*) from social_posts where rede = 'kwai' and mesclado_em_id is null and titulo ilike 'Faltam 2 dias%') = 2, 'duplicidade simulada: mesmo vídeo em 2 registros (link e nome)');
+-- As conferências diretas nas tabelas rodam como dono: social_posts não tem leitura direta para authenticated (só pelas funções de admin, como desenhado).
+reset role;
+select pg_temp.ok((select count(*) from social_posts where rede = 'kwai' and mesclado_em_id is null and post_id_externo in ('nome:faltam-2-dias-pra-harry-potter-voltar', 'https://www.kwai.com/@poscreditoapp/video/5245717779131381948')) = 2, 'duplicidade simulada: mesmo vídeo em 2 registros (link e nome)');
+set role authenticated;
 select public.admin_social_mesclar_posts('kwai', 'nome:faltam-2-dias-pra-harry-potter-voltar', 'https://www.kwai.com/@poscreditoapp/video/5245717779131381948');
+reset role;
 select pg_temp.ok((select count(*) from social_post_snapshots where rede = 'kwai' and post_id_externo = 'https://www.kwai.com/@poscreditoapp/video/5245717779131381948') = 2, 'mesclagem: as 2 leituras (886 de 24/12 e 983 de 30/12) ficaram no mesmo vídeo');
 select pg_temp.ok((select views from social_post_snapshots where rede = 'kwai' and post_id_externo = 'https://www.kwai.com/@poscreditoapp/video/5245717779131381948' order by coletado_em limit 1) = 886, 'mesclagem: a leitura antiga foi preservada, não apagada');
 select pg_temp.ok((select mesclado_em_id is not null from social_posts where rede = 'kwai' and post_id_externo = 'nome:faltam-2-dias-pra-harry-potter-voltar'), 'mesclagem: a origem virou apelido do destino');
 select pg_temp.ok((select titulo from social_posts where rede = 'kwai' and post_id_externo = 'https://www.kwai.com/@poscreditoapp/video/5245717779131381948') = 'Faltam 2 dias pra Harry Potter voltar', 'mesclagem: o destino ficou com o título completo');
 -- Gravar de novo pelo nome antigo cai no vídeo certo (a duplicidade não volta pelo formulário)
+set role authenticated;
 select public.admin_social_save('kwai', '{"posts":[{"id":"nome:faltam-2-dias-pra-harry-potter-voltar","views":990,"likes":47,"raw":{"titulo":"Faltam 2 dias pra Harry Potter voltar"}}]}'::jsonb);
+reset role;
 select pg_temp.ok((select views from social_post_snapshots where rede = 'kwai' and post_id_externo = 'https://www.kwai.com/@poscreditoapp/video/5245717779131381948' order by coletado_em desc limit 1) = 990 and not exists (select 1 from social_post_snapshots where rede = 'kwai' and post_id_externo = 'nome:faltam-2-dias-pra-harry-potter-voltar'), 'apelido resolve: leitura nova pelo nome antigo cai no registro do link, sem duplicar');
+set role authenticated;
 select pg_temp.ok((public.admin_social_mesclar_posts('kwai', 'nome:faltam-2-dias-pra-harry-potter-voltar', 'https://www.kwai.com/@poscreditoapp/video/5245717779131381948') ->> 'ja_mesclado')::boolean, 'mesclar de novo o mesmo par: não faz nada, sem erro');
 
 -- ===== Editar registro (data, etiquetas) =====
 select public.admin_social_post_editar('kwai', 'https://www.kwai.com/@poscreditoapp/video/5245717779131381948', null, now() - interval '7 days', 'contagem-regressiva', 'harry-potter', null, false);
+reset role;
 select pg_temp.ok((select formato = 'contagem-regressiva' and tema = 'harry-potter' and publicado_em between now() - interval '8 days' and now() - interval '6 days' and not pendente from social_posts where rede = 'kwai' and post_id_externo = 'https://www.kwai.com/@poscreditoapp/video/5245717779131381948'), 'editar: data, formato e tema gravados no registro');
+set role authenticated;
 select pg_temp.erro('select public.admin_social_post_editar(''kwai'', ''x'', null, null, ''formato-livre'', null, null, null)', 'formato inválido', 'editar: formato fora da lista é recusado');
 set role authenticated;
 select set_config('teste.uid', '00000000-0000-0000-0000-00000000000b', false);
@@ -42,16 +51,19 @@ reset role;
 -- ===== Leitura vídeo a vídeo: um registro por vídeo, apelido fora =====
 set role authenticated;
 select set_config('teste.uid', '00000000-0000-0000-0000-00000000000a', false);
-select pg_temp.ok(exists (select 1 from jsonb_array_elements(public.admin_social_videos(30) -> 'videos') e where e ->> 'id' = 'https://www.kwai.com/@poscreditoapp/video/5245717779131381948' and (e ->> 'views')::int = 990), 'vídeo a vídeo: o vídeo mesclado aparece uma vez, com a leitura mais recente');
-select pg_temp.ok(not exists (select 1 from jsonb_array_elements(public.admin_social_videos(30) -> 'videos') e where e ->> 'id' = 'nome:faltam-2-dias-pra-harry-potter-voltar'), 'vídeo a vídeo: o apelido mesclado não aparece como outro vídeo');
+select pg_temp.ok(exists (select 1 from jsonb_array_elements((public.admin_social_videos(30)::jsonb) -> 'videos') e where e ->> 'id' = 'https://www.kwai.com/@poscreditoapp/video/5245717779131381948' and (e ->> 'views')::int = 990), 'vídeo a vídeo: o vídeo mesclado aparece uma vez, com a leitura mais recente');
+select pg_temp.ok(not exists (select 1 from jsonb_array_elements((public.admin_social_videos(30)::jsonb) -> 'videos') e where e ->> 'id' = 'nome:faltam-2-dias-pra-harry-potter-voltar'), 'vídeo a vídeo: o apelido mesclado não aparece como outro vídeo');
 reset role;
 
 -- ===== Scorecard de contas: automático de auth.users, meta 5/mês =====
-insert into auth.users (id, created_at, raw_app_meta_data) values ('00000000-0000-0000-0000-0000000000d1', now(), '{"rede":"kwai"}'), ('00000000-0000-0000-0000-0000000000d2', now() - interval '40 days', '{"rede":"kwai"}');
+insert into auth.users (id, created_at, raw_app_meta_data) values ('00000000-0000-0000-0000-0000000000f1', now(), '{"rede":"kwai"}'), ('00000000-0000-0000-0000-0000000000f2', now() - interval '40 days', '{"rede":"kwai"}');
 set role authenticated;
 select set_config('teste.uid', '00000000-0000-0000-0000-00000000000a', false);
-select pg_temp.ok((public.admin_social_contas() ->> 'total_contas')::int = (select count(*) from auth.users u where u.id not in (select user_id from app_admins)), 'scorecard: total de contas bate com auth.users, sem digitação e sem os admins');
-select pg_temp.ok((public.admin_social_contas() ->> 'meta_mensal')::int = 5, 'scorecard: meta padrão de 5 contas novas por mês');
-select pg_temp.ok((public.admin_social_contas() -> 'por_rede_mes' ->> 'kwai')::int >= 1, 'scorecard: conta nova do mês pelo link do Kwai aparece no recorte por rede');
-select pg_temp.ok((public.admin_social_contas() ->> 'novas_mes_atual')::int >= 1 and (public.admin_social_contas() ->> 'faltam_meta')::int = greatest(5 - (public.admin_social_contas() ->> 'novas_mes_atual')::int, 0), 'scorecard: novas do mês e distância até a meta calculados na hora');
+-- Captura o resultado como admin (a função é security definer) e confere como dono:
+-- authenticated não lê auth.users direto, igual à produção.
+select set_config('teste.contas', public.admin_social_contas()::text, false);
 reset role;
+select pg_temp.ok((current_setting('teste.contas')::json ->> 'total_contas')::int = (select count(*) from auth.users u where u.id not in (select user_id from app_admins)), 'scorecard: total de contas bate com auth.users, sem digitação e sem os admins');
+select pg_temp.ok((current_setting('teste.contas')::json ->> 'meta_mensal')::int = 5, 'scorecard: meta padrão de 5 contas novas por mês');
+select pg_temp.ok((current_setting('teste.contas')::json -> 'por_rede_mes' ->> 'kwai')::int >= 1, 'scorecard: conta nova do mês pelo link do Kwai aparece no recorte por rede');
+select pg_temp.ok((current_setting('teste.contas')::json ->> 'novas_mes_atual')::int >= 1 and (current_setting('teste.contas')::json ->> 'faltam_meta')::int = greatest(5 - (current_setting('teste.contas')::json ->> 'novas_mes_atual')::int, 0), 'scorecard: novas do mês e distância até a meta calculados na hora');
