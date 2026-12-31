@@ -10,7 +10,7 @@ export default function Invite() {
     let live = true
     acceptInvite(gid).then(
       (g) => live && setSt({ g }),
-      (e) => live && setSt({ error: /invalido|invalid|uuid/i.test(e.message) ? 'Este convite não existe mais.' : navigator.onLine ? 'Não foi possível aceitar o convite.' : 'Sem internet. Abra o convite de novo quando estiver conectado.' }),
+      (e) => live && setSt({ error: /invalido|invalid|uuid/i.test(e.message) ? 'Este convite não existe mais.' : /grupo cheio/i.test(e.message) ? 'Este grupo já está cheio (máximo de 8 pessoas).' : navigator.onLine ? 'Não foi possível aceitar o convite.' : 'Sem internet. Abra o convite de novo quando estiver conectado.' }),
     )
     return () => (live = false)
   }, [gid])
