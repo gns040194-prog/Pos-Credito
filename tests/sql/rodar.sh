@@ -26,4 +26,8 @@ q -f supabase/listas.sql >/dev/null; q -f supabase/listas.sql >/dev/null
 q -f tests/sql/listas.sql >/dev/null
 node tests/coletor/amostra-sql.mjs > /tmp/coletor-amostra.sql
 q -f tests/sql/coletor-meta.sql >/dev/null
+# painel redes fase 1 (base limpa): por último, porque redefine _social_save e lê o estado que os testes acima criaram
+q -f supabase/painel-redes-fase1.sql; q -f supabase/painel-redes-fase1.sql
+q -f supabase/lancamentos/painel-fase1-kwai.sql >/dev/null
+q -f tests/sql/painel-fase1.sql >/dev/null
 echo "Tudo certo nos testes do banco."
