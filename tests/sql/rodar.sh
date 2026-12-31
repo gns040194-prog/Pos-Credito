@@ -30,4 +30,6 @@ q -f tests/sql/coletor-meta.sql >/dev/null
 q -f supabase/painel-redes-fase1.sql; q -f supabase/painel-redes-fase1.sql
 q -f supabase/lancamentos/painel-fase1-kwai.sql >/dev/null
 q -f tests/sql/painel-fase1.sql >/dev/null
+# caminho de produção da fase 1: banco separado, semeado só com o estado real de produção (sem social_posts)
+bash tests/sql/rodar-fase1-producao.sh
 echo "Tudo certo nos testes do banco."

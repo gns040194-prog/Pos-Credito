@@ -100,12 +100,40 @@ e ninguém precisa pedir atualização.
 
 ## Como rodar (produção, quando aprovado)
 
-1. Supabase (SQL Editor), nesta ordem: `supabase/painel-redes-fase1.sql` → conferir a PARTE 0 de
-   `supabase/lancamentos/painel-fase1-kwai.sql` → rodar o script de limpeza inteiro.
-2. Conferir a PARTE 4 do script de limpeza: esperado 23 vídeos canônicos do Kwai (18 + 5 pendentes),
-   2 apelidos mesclados, e os 2 vídeos do link com 2 leituras cada.
-3. Testes automáticos: `tests/sql/rodar.sh` (roda no CI a cada PR) inclui a Fase 1 por último —
-   script 2× (idempotência), limpeza do Kwai e o roteiro `tests/sql/painel-fase1.sql`.
+**Antes, a causa raiz da tentativa que falhou em 31/12/2026:** o texto colado no SQL Editor naquela
+tentativa **não era o arquivo deste repositório**. Ele começava por um índice sobre uma tabela
+`social_posts` com coluna `id_externo` e citava tabelas `social_contas`, `social_leituras` e
+`social_contas_apelidos` — nomes que **não existem em nenhum arquivo deste repositório** (nem em
+`main`, nem nesta branch) e pressupunha que `social_posts` já existia em produção, "criada por um
+lançamento do Kwai de 27/12". Esse lançamento nunca existiu: nenhum script do repositório cria
+`social_posts` ou `social_contas`. As únicas tabelas de redes já criadas são as 4 de
+`redes-sociais.sql` (`social_snapshots`, `social_post_snapshots`, `social_coletas`,
+`social_coletor_chaves`) — confirmado por leitura do schema de produção em 31/12, que tem exatamente
+essas 4. A tentativa quebrou na primeira instrução (42P01) e **nada foi alterado no banco**.
+É o `painel-redes-fase1.sql` deste repositório que cria `social_posts` (primeira instrução do script)
+e nasce o registro a partir das leituras existentes. Moral: rodar **o arquivo inteiro**, sem recortes.
+
+Roteiro final (Supabase, SQL Editor > New query > Run, um arquivo por vez, inteiro):
+
+1. `supabase/painel-redes-fase1.sql` — a nova PARTE 0 confere os pré-requisitos
+   (`redes-sociais.sql` + `painel.sql`) e para com mensagem clara se faltar algo, antes de mudar
+   qualquer coisa. Sucesso = roda até o fim sem erro (pode rodar de novo: é idempotente).
+2. `supabase/lancamentos/painel-fase1-kwai.sql` — conferir a saída da PARTE 0 (os 25 registros do
+   Kwai antes da limpeza), depois deixar o script inteiro rodar (ele já inclui a PARTE 0 na mesma
+   colagem). A guarda inicial para com mensagem clara se `painel-redes-fase1.sql` não tiver rodado.
+3. Conferir a PARTE 4 do script de limpeza: esperado **23 vídeos canônicos do Kwai**
+   (18 dos prints + 5 antigos), **2 apelidos mesclados**, **5 pendentes**, **5 sem data de
+   publicação** (os pendentes) e os 2 vídeos do link com **2 leituras cada** (886+983 e 196+402).
+4. `admin_social_contas` só responde logado como admin (na página do painel ou simulando o JWT do
+   admin); no SQL Editor puro ele responde "sem acesso", por desenho — isso não é erro do roteiro.
+
+Testes automáticos: `tests/sql/rodar.sh` (roda no CI a cada PR) inclui a Fase 1 por último —
+script 2× (idempotência), limpeza do Kwai e o roteiro `tests/sql/painel-fase1.sql`. No fim, o
+`rodar.sh` chama `tests/sql/rodar-fase1-producao.sh`: um banco separado semeado **só com o estado
+real de produção** (base + `redes-sociais.sql` + lançamento de 24/12 + os lançamentos de 30/12
+pelo formulário, em `tests/sql/painel-fase1-seed-30-12.sql`), que roda o roteiro de produção
+2× por arquivo e confere o resultado final em `tests/sql/painel-fase1-producao.sql`
+(23 canônicos, 2 apelidos, 25 leituras preservadas, pares 886+983 e 196+402 unidos).
 
 ## Fora desta fase / pendente
 

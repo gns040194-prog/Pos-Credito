@@ -1,5 +1,13 @@
 -- Painel Redes — Fase 1: base limpa (31/12/2026). Cole no Supabase: SQL Editor > New query > Run. Pode rodar de novo sem problema.
--- Pré-requisito: redes-sociais.sql já rodado. Nada aqui apaga leitura: snapshot continua sendo snapshot (valor + quando foi lido + de onde veio).
+-- COLE O ARQUIVO INTEIRO, sem apagar linhas de comentário nem recortar trechos: rodar um texto diferente deste arquivo não é rodar a Fase 1.
+-- (Em 31/12/2026 uma tentativa de execução colou um texto que NÃO era este arquivo — ele falava de uma social_posts com coluna
+-- "id_externo" e de tabelas social_contas/social_leituras que nunca existiram neste repositório — e quebrou na primeira linha.
+-- O banco de produção não foi alterado naquela tentativa.)
+-- Pré-requisitos: redes-sociais.sql e painel.sql já rodados (a PARTE 0 confere e para com mensagem clara se faltar algo).
+-- IMPORTANTE: a tabela social_posts NÃO existia antes deste script. Nenhum script anterior a cria: as únicas tabelas de redes
+-- são as 4 de redes-sociais.sql (social_snapshots, social_post_snapshots, social_coletas, social_coletor_chaves), que é o estado
+-- real de produção. É ESTE script que cria social_posts e já nasce o registro canônico a partir das leituras que existem em
+-- social_post_snapshots (migração sem apagar nada: leitura continua leitura, com valor, quando foi lida e de onde veio).
 -- ATENÇÃO: este script redefine _social_save (a mesma função de redes-sociais.sql, com a manutenção do registro canônico).
 -- Se redes-sociais.sql for rodado de novo depois deste, rode ESTE de novo em seguida, senão a gravação volta ao comportamento antigo.
 -- O que muda:
@@ -18,6 +26,20 @@
 -- Formato único (vale para toda rede, todo vídeo, todo dia): data e hora em America/Sao_Paulo; contador é número inteiro
 -- (milhar com ponto só na tela); ausência de dado é null ("—" na tela), nunca zero inventado; todo número carrega fonte
 -- (api_meta, muse, manual, publico) e coletado_em. Taxa comparável entre redes: sempre "por 1.000 views", uma casa decimal (na tela).
+set search_path = public;
+-- ===== PARTE 0 — pré-requisitos: falha rápida e nomeada, antes de mudar qualquer coisa =====
+-- Se algo da base faltar, o script para AQUI com a mensagem dizendo o que rodar antes — em vez de quebrar no meio com erro seco.
+do $$ begin
+  if to_regclass('public.social_snapshots') is null or to_regclass('public.social_post_snapshots') is null or to_regclass('public.social_coletas') is null or to_regclass('public.social_coletor_chaves') is null then
+    raise exception 'Fase 1 parada: faltam tabelas de redes — rode supabase/redes-sociais.sql antes deste script';
+  end if;
+  if to_regclass('public.app_admins') is null or to_regprocedure('public.is_admin()') is null then
+    raise exception 'Fase 1 parada: falta a base do painel (app_admins/is_admin) — rode supabase/painel.sql antes deste script';
+  end if;
+  if to_regprocedure('public._social_num(jsonb, text)') is null then
+    raise exception 'Fase 1 parada: falta a função _social_num — rode supabase/redes-sociais.sql antes deste script';
+  end if;
+end $$;
 create table if not exists public.social_posts (id bigint generated always as identity primary key, rede text not null check (rede in ('instagram', 'facebook', 'threads', 'kwai', 'tiktok')), post_id_externo text not null check (length(post_id_externo) between 1 and 100), titulo text check (titulo is null or length(titulo) <= 200), publicado_em timestamptz, url text check (url is null or (url ~ '^https://' and length(url) <= 500)), formato text check (formato is null or formato in ('noticia-quente', 'contagem-regressiva', 'dica-episodio', 'lista', 'bastidores', 'camera', 'tutorial-app', 'opiniao', 'outro')), tema text check (tema is null or length(tema) <= 60), impulsionado boolean not null default false, pendente boolean not null default false, mesclado_em_id bigint references public.social_posts (id), criado_em timestamptz not null default now(), atualizado_em timestamptz not null default now(), unique (rede, post_id_externo));
 create index if not exists social_posts_rede_pub on public.social_posts (rede, publicado_em desc);
 alter table public.social_posts enable row level security;

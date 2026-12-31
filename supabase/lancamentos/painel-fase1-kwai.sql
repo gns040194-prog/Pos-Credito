@@ -1,4 +1,5 @@
 -- Painel Redes — Fase 1: limpeza do Kwai (31/12/2026). Cole no Supabase: SQL Editor > New query > Run.
+-- COLE O ARQUIVO INTEIRO, sem apagar linhas de comentário nem recortar trechos.
 -- Pré-requisitos: redes-sociais.sql, lancamentos/redes-2026-12-24.sql e painel-redes-fase1.sql já rodados. Pode rodar de novo: o que já foi feito é pulado com aviso.
 -- O problema: em 30/12 os vídeos do Kwai foram digitados de novo no formulário, com o título completo e SEM o link.
 -- Sem link, o formulário gera o id pelo nome ("nome:..."), então 2 vídeos que já existiam pelo id do link (lançados em 24/12)
@@ -16,6 +17,17 @@
 -- Para desfazer uma mesclagem: update public.social_post_snapshots set post_id_externo = '<id de origem>' where rede = 'kwai'
 --   and post_id_externo = '<id de destino>' and coletado_em < '<data da mesclagem>'; e update public.social_posts
 --   set mesclado_em_id = null where rede = 'kwai' and post_id_externo = '<id de origem>'; (as leituras movidas ficam registradas em social_coletas.)
+
+set search_path = public;
+-- ===== GUARDA — pré-requisitos: falha rápida e nomeada, antes de qualquer leitura ou mudança =====
+do $$ begin
+  if to_regclass('public.social_posts') is null then
+    raise exception 'Limpeza do Kwai parada: a tabela social_posts não existe — rode supabase/painel-redes-fase1.sql antes deste script';
+  end if;
+  if not exists (select 1 from social_posts where rede = 'kwai') then
+    raise exception 'Limpeza do Kwai parada: nenhum vídeo do Kwai no registro canônico — confira se redes-sociais.sql e lancamentos/redes-2026-12-24.sql já rodaram';
+  end if;
+end $$;
 
 -- ===== PARTE 0 — conferência (só leitura): os vídeos do Kwai e suas leituras antes da limpeza =====
 select sp.post_id_externo, sp.titulo, sp.publicado_em, sp.mesclado_em_id,
