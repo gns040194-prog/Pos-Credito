@@ -1,0 +1,5 @@
+# Proteções do site publicado (Cloudflare Pages): só HTTPS e o app não pode ser exibido dentro de outra página.
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'

@@ -21,3 +21,10 @@ test('o assetlinks continua conferido antes de publicar', () => {
   expect(deploy).toContain('include-hidden-files: true')
   expect(deploy).toContain('node tests/conferir-assetlinks.mjs dist')
 })
+
+test('o site publicado sai com as proteções de cabeçalho', () => {
+  const headers = readFileSync(new URL('../../public/_headers', import.meta.url), 'utf8')
+  expect(headers).toContain("frame-ancestors 'none'")
+  expect(headers).toContain('X-Frame-Options: DENY')
+  expect(headers).toContain('Strict-Transport-Security: max-age=')
+})

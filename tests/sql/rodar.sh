@@ -32,4 +32,14 @@ q -f supabase/lancamentos/painel-fase1-kwai.sql >/dev/null
 q -f tests/sql/painel-fase1.sql >/dev/null
 # caminho de produção da fase 1: banco separado, semeado só com o estado real de produção (sem social_posts)
 bash tests/sql/rodar-fase1-producao.sh
+# proteção contra abuso (limite do grupo e do aviso de erros): banco separado, o script duas vezes, os testes
+db2="teste_abuso_$$"
+createdb "$db2"
+trap 'dropdb --if-exists "$db"; dropdb --if-exists "$db2"' EXIT
+p() { psql -X -q -v ON_ERROR_STOP=1 -d "$db2" "$@"; }
+# base.sql cria os papéis e o auth; os scripts usam o mesmo do banco de teste
+p -f tests/sql/base.sql
+p -f tests/sql/protecao-abuso-base.sql
+p -f supabase/erros.sql >/dev/null; p -f supabase/protecao-abuso.sql >/dev/null; p -f supabase/protecao-abuso.sql >/dev/null
+p -f tests/sql/protecao-abuso.sql >/dev/null
 echo "Tudo certo nos testes do banco."
