@@ -50,3 +50,9 @@ test('o app instalado não troca as páginas de texto pela tela do app nem as ba
   expect(sw).toContain('organizar-series|alternativa-tv-time|cena-pos-creditos')
   for (const p of PAGINAS) expect(sw).not.toContain(`${p}.html`)
 })
+
+test('a tela Sobre leva às páginas de texto', async ({ page }) => {
+  await page.goto('/#/sobre')
+  for (const p of PAGINAS) await expect(page.locator(`.settings a[href="/${p}"]`)).toBeVisible()
+  await page.screenshot({ path: 'test-results/prints/sobre-guias.png' })
+})

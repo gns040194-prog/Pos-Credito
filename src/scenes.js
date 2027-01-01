@@ -8,10 +8,11 @@ const KW = new Set([179430, 179431]) // aftercreditsstinger, duringcreditsstinge
 
 /** Confirmado: vale mais que as etiquetas e os votos (sem spoiler: só quantas e a condição da sala). count 0 = nenhuma cena.
  *  Vingadores: Doutor Destino: a Disney confirmou ao Omelete em 15/12/2026 duas cenas, a segunda só nas salas Infinity Vision.
+ *  Em 21/12/2026 a Disney liberou a segunda para as outras salas (Deadline, CinePOP); falta confirmação de que chegou a todos os cinemas do Brasil.
  *  Duna: Parte Três: nenhuma cena no meio nem depois dos créditos (conferido pelo dono do app em guias sem spoiler, 17/12/2026).
  *  Zootopia 2: 1 cena pós-créditos (conferido pelo dono do app, 18/12/2026). */
 export const CONFIRMED = {
-  'movie:1003596': { count: 2, note: 'A 2ª só nas salas Infinity Vision' },
+  'movie:1003596': { count: 2, note: 'A 2ª pode faltar em algumas salas' },
   'movie:1170608': { count: 0 },
   'movie:1084242': { count: 1 },
 }
