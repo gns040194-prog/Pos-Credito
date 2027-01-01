@@ -1,0 +1,6 @@
+# Busca e assistentes de IA podem ler o site.
+# Os links /i/ e /l/ não são bloqueados aqui para a prévia do WhatsApp continuar; eles já pedem para não aparecer na busca (noindex).
+User-agent: *
+Allow: /
+
+Sitemap: https://poscredito.sublu.com.br/sitemap.xml

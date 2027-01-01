@@ -12,8 +12,14 @@
     <!-- avisa o navegador logo de cara que as capas e os dados vêm do TMDB: a primeira capa aparece mais cedo -->
     <link rel="preconnect" href="https://image.tmdb.org" />
     <link rel="preconnect" href="https://api.themoviedb.org" crossorigin />
-    <title>Pós-Crédito: onde assistir, cena pós-créditos e dublagem</title>
-    <meta name="description" content="Onde assistir, cena pós-créditos e dublagem. Tudo num lugar. 100% gratuito, estamos em fase de testes. O app organiza o que você assiste e não transmite filmes nem séries." />
+    <title>Pós-Crédito: app grátis para organizar séries e filmes</title>
+    <meta name="description" content="Organize séries, filmes e animes e importe seu arquivo do TV Time. 100% gratuito, estamos em fase de testes. O app não transmite filmes nem séries." />
+    <link rel="canonical" href="https://poscredito.sublu.com.br/" />
+    <!-- ficha do app para os buscadores -->
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Pós-Crédito", "url": "https://poscredito.sublu.com.br/", "description": "Organize séries, filmes e animes e importe seu arquivo do TV Time. 100% gratuito, estamos em fase de testes. O app não transmite filmes nem séries.", "applicationCategory": "EntertainmentApplication", "operatingSystem": "Navegador (Android, iPhone e computador)", "inLanguage": "pt-BR", "isAccessibleForFree": true, "image": "https://poscredito.sublu.com.br/icon-512-v2.png", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BRL"}, "publisher": {"@type": "Organization", "name": "Sublu", "url": "https://sublu.com.br"}}</script>
+    <!-- o texto de apresentação abaixo é para quem lê a página sem rodar o app (buscadores, IAs): o app entra no lugar dele. Sem isto ele piscaria na abertura -->
+    <script>document.documentElement.dataset.js='1'</script>
+    <style>[data-js] #apresentacao{display:none}</style>
     <!-- prévia ao compartilhar o link (WhatsApp, Instagram, Facebook, X) -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Pós-Crédito" />
@@ -28,7 +34,19 @@
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div id="apresentacao">
+      <h1>Pós-Crédito: organize séries, filmes e animes</h1>
+      <p>App gratuito, em português, para marcar o que você já viu, saber em que episódio parou e guardar o que quer assistir. 100% gratuito, em fase de testes.</p>
+      <ul>
+        <li>Onde assistir no Brasil</li>
+        <li>Cena pós-créditos, sem spoiler</li>
+        <li>Dublagem brasileira</li>
+        <li>Assistir junto: o episódio fica marcado para as duas pessoas</li>
+        <li>Importação dos arquivos do TV Time, IMDb, Letterboxd e Netflix</li>
+      </ul>
+      <p>O Pós-Crédito organiza o que você assiste e não transmite filmes nem séries.</p>
+      <p><a href="/organizar-series">Como organizar séries e filmes</a> · <a href="/alternativa-tv-time">Alternativa ao TV Time</a> · <a href="/cena-pos-creditos">Cena pós-créditos</a></p>
+    </div></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
