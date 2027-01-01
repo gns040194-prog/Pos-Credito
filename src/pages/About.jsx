@@ -2,6 +2,13 @@
 import { useNavigate } from 'react-router-dom'
 import { Row, Group } from '../components/Settings'
 import { Icon, BACK } from '../components/ui'
+import { Icone } from '../components/Icone'
+
+const GUIAS = [
+  ['cena', 'Tem cena pós-créditos?', '/cena-pos-creditos'],
+  ['importar', 'Quem veio do TV Time', '/alternativa-tv-time'],
+  ['minha-lista', 'Como organizar séries e filmes', '/organizar-series'],
+]
 
 export default function About() {
   const nav = useNavigate()
@@ -16,6 +23,18 @@ export default function About() {
       <Group>
         <Row icon="cadeado" title="Política de privacidade" onClick={() => nav('/privacidade')} chevron />
         <Row icon="documento" title="Termos de uso" onClick={() => nav('/termos')} chevron />
+      </Group>
+      {/* Links de verdade (<a>): são as páginas de texto de public/, que o Google também lê por aqui */}
+      <Group title="Guias">
+        {GUIAS.map(([icon, title, href]) => (
+          <li key={href}>
+            <a className="srow" href={href}>
+              <span className="sicon" aria-hidden="true"><Icone nome={icon} size={20} /></span>
+              <span className="grow"><span className="stitle">{title}</span></span>
+              <span className="chev"><Icone nome="avancar" size={18} /></span>
+            </a>
+          </li>
+        ))}
       </Group>
       <a className="sublu" href="https://sublu.com.br" target="_blank" rel="noopener">
         <img src="./por-sublu.svg" alt="por Sublu" height="46" />

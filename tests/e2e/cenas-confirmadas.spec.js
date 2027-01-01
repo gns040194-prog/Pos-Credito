@@ -1,4 +1,4 @@
-// Cena pós-créditos confirmada oficialmente (15/12/2026): Vingadores: Doutor Destino tem 2 cenas, a 2ª só nas salas Infinity Vision.
+// Cena pós-créditos confirmada oficialmente (15/12/2026): Vingadores: Doutor Destino tem 2 cenas. A 2ª era só das salas Infinity Vision; em 21/12/2026 a Disney liberou para as outras.
 // Vale mais que as etiquetas do TMDB e os votos. Sem spoiler: só quantas e a condição da sala.
 import { test, expect } from '@playwright/test'
 import { mockApp } from './helpers'
@@ -10,12 +10,12 @@ const DESTINO = { id: 1003596, title: 'Vingadores: Doutor Destino', media_type: 
 const OUTRO = { ...DESTINO, id: 77, title: 'Outro Filme' }
 const tmdb = (p) => (p === '/movie/1003596' ? DESTINO : p === '/movie/77' ? OUTRO : undefined)
 
-test('Doutor Destino: 2 cenas pós-créditos, a 2ª só nas salas Infinity Vision, mesmo sem etiqueta e com votos de 1 cena', async ({ page }) => {
+test('Doutor Destino: 2 cenas pós-créditos, com aviso de que a 2ª pode faltar em algumas salas, mesmo sem etiqueta e com votos de 1 cena', async ({ page }) => {
   const { errors } = await mockApp(page, { tmdb, db: { scene_stats: { sim: 2, nao: 0, qtd: 1, meu: null } } })
   await page.goto('/#/t/movie/1003596')
   await expect(page.locator('.dhead h1')).toHaveText('Vingadores: Doutor Destino')
   await expect(page.locator('.dpills .scene')).toHaveText(/^\s*Tem 2 cenas pós-créditos/)
-  await expect(page.locator('.dpills .scenenote')).toHaveText('A 2ª só nas salas Infinity Vision')
+  await expect(page.locator('.dpills .scenenote')).toHaveText('A 2ª pode faltar em algumas salas')
   await expect(page.locator('.scenerow')).toHaveCount(0)
   // as duas pílulas cabem na tela do celular sem passar da borda
   const w = page.viewportSize().width
