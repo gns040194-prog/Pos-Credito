@@ -1,8 +1,10 @@
 // Site pronto para o Google e as IAs (01/01/2027): título, endereço oficial, ficha do app, páginas de texto, sitemap e robots.
 import { test, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 
 const SITE = 'https://poscredito.sublu.com.br/'
+const FILMES = JSON.parse(readFileSync('ferramentas/cenas.json', 'utf8'))
 const PAGINAS = ['organizar-series', 'alternativa-tv-time', 'cena-pos-creditos']
 
 test('a página inicial chega com texto, endereço oficial e ficha do app', async ({ request }) => {
@@ -39,7 +41,7 @@ for (const p of PAGINAS) {
 
 test('sitemap e robots apontam para as páginas certas', async ({ request }) => {
   const mapa = await (await request.get('/sitemap.xml')).text()
-  expect([...mapa.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1])).toEqual([SITE, ...PAGINAS.map((p) => SITE + p)])
+  expect([...mapa.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1])).toEqual([SITE, ...PAGINAS.map((p) => SITE + p), ...FILMES.map((f) => `${SITE}cena/${f.slug}`)])
   const robots = await (await request.get('/robots.txt')).text()
   expect(robots).toContain(`Sitemap: ${SITE}sitemap.xml`)
   expect(robots).not.toContain('Disallow')
@@ -55,4 +57,29 @@ test('a tela Sobre leva às páginas de texto', async ({ page }) => {
   await page.goto('/#/sobre')
   for (const p of PAGINAS) await expect(page.locator(`.settings a[href="/${p}"]`)).toBeVisible()
   await page.screenshot({ path: 'test-results/prints/sobre-guias.png' })
+})
+
+test('páginas dos filmes: em dia com o cenas.json e com a mesma resposta do app', () => {
+  expect(execFileSync('node', ['ferramentas/paginas-cena.mjs', '--check'], { encoding: 'utf8' })).toContain('OK:')
+  const app = readFileSync('src/scenes.js', 'utf8')
+  for (const f of FILMES) expect(app, f.titulo).toContain(`'movie:${f.tmdb}': { count: ${f.cenas}`)
+  expect(readFileSync('dist-test/sw.js', 'utf8')).not.toContain('"cena/')
+})
+
+test('todas as páginas de filme abrem com a resposta e cabem na tela', async ({ page }) => {
+  for (const f of FILMES) {
+    await page.goto(`/cena/${f.slug}.html`)
+    await expect(page.locator('h1')).toHaveText(`${f.titulo} tem cena pós-créditos?`)
+    await expect(page.locator('.resposta')).toHaveText(f.cenas ? new RegExp(`^Sim, tem ${f.cenas} cena`) : /^Não\./)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), f.slug).toBe(true)
+  }
+})
+
+test('página de filme: o botão abre o filme no app', async ({ page }) => {
+  for (const s of ['vingadores-doutor-destino', 'a-odisseia', 'cara-de-um-focinho-de-outro']) {
+    await page.goto(`/cena/${s}.html`)
+    await page.screenshot({ path: `test-results/prints/cena-${s}.png`, fullPage: true })
+  }
+  await page.getByRole('link', { name: 'Ver o filme no Pós-Crédito' }).click()
+  await expect(page).toHaveURL(/\/#\/t\/movie\/1327819$/)
 })

@@ -15,6 +15,22 @@ export const CONFIRMED = {
   'movie:1003596': { count: 2, note: 'A 2ª pode faltar em algumas salas' },
   'movie:1170608': { count: 0 },
   'movie:1084242': { count: 1 },
+  // conferidos em 01/01/2027, um por um, com as fontes em ferramentas/cenas.json (as mesmas respostas das páginas /cena/)
+  'movie:969681': { count: 1 }, // Homem-Aranha: Um Novo Dia (2026)
+  'movie:1226863': { count: 2 }, // Super Mario Galaxy: O Filme (2026)
+  'movie:454639': { count: 3 }, // Mestres do Universo (2026)
+  'movie:1327819': { count: 2 }, // Cara de Um, Focinho de Outro (2026)
+  'movie:1273221': { count: 2 }, // Todo Mundo em Pânico (2026)
+  'movie:1061474': { count: 2 }, // Superman (2025)
+  'movie:1022789': { count: 1 }, // Divertida Mente 2 (2024)
+  'movie:1300968': { count: 0 }, // Jogos Vorazes: Amanhecer na Colheita (2026)
+  'movie:1368337': { count: 0 }, // A Odisseia (2026)
+  'movie:1400940': { count: 0 }, // Cara-de-Barro (2026)
+  'movie:1381071': { count: 0 }, // Godzilla Minus Zero (2026)
+  'movie:1081003': { count: 0 }, // Supergirl (2026)
+  'movie:936075': { count: 0 }, // Michael (2026)
+  'movie:1314481': { count: 0 }, // O Diabo Veste Prada 2 (2026)
+  'movie:83533': { count: 0 }, // Avatar: Fogo e Cinzas (2025)
 }
 const fixedState = (f) => (f.count > 0 ? 'tem' : 'nao')
 const K = 'poscredito:cenas:v1'

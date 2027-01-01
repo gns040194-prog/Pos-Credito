@@ -14,6 +14,7 @@ p { margin: 0 0 12px; }
 ul, ol { padding-left: 22px; margin: 0 0 12px; }
 li { margin-bottom: 8px; }
 a { color: var(--link); }
+.resposta { font-size: 22px; font-weight: 700; line-height: 1.3; }
 .selo { color: var(--gold); font-weight: 600; font-size: 15px; }
 .botao { display: inline-block; margin: 10px 0 8px; padding: 14px 24px; border-radius: 14px; background: linear-gradient(135deg, #d9433a, #c41c40); color: #fff; font-weight: 700; text-decoration: none; }
 a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
