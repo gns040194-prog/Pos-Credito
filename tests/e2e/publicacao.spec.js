@@ -28,3 +28,10 @@ test('o site publicado sai com as proteções de cabeçalho', () => {
   expect(headers).toContain('X-Frame-Options: DENY')
   expect(headers).toContain('Strict-Transport-Security: max-age=')
 })
+
+// 01/01/2027: a versão nova ficava esperando todas as abas fecharem, e quem já usava o app via as páginas /cena/ em branco.
+test('a versão nova do app assume na hora, sem esperar fechar as abas', () => {
+  const sw = readFileSync(new URL('../../dist-test/sw.js', import.meta.url), 'utf8')
+  expect(sw).toContain('self.skipWaiting(),') // direto, fora do aviso SKIP_WAITING
+  expect(sw).toContain('clientsClaim()')
+})

@@ -33,6 +33,10 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // A versão nova assume na hora. Com injectRegister: false o plugin não liga isto sozinho: sem as duas linhas,
+        // a versão antiga ficava valendo até a pessoa fechar todas as abas (e as páginas /cena/ abriam em branco para ela).
+        skipWaiting: true,
+        clientsClaim: true,
         navigateFallback: 'index.html',
         // /i/<código> é o link de indicação com prévia: vai sempre ao servidor (functions/i/[id].js), nunca ao app guardado.
         // /l/<código> é o link de lista compartilhada com prévia: vai sempre ao servidor (functions/l/[token].js), nunca ao app guardado.

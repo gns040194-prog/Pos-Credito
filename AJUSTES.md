@@ -9,6 +9,7 @@
 - [ ] Próximo: APK.
 
 ## Para fazer
+- [ ] **Atualização do app na hora (01/01/2027):** a versão nova só valia depois de fechar todas as abas do app. Agora ela assume e a tela recarrega uma vez sozinha (`skipWaiting` e `clientsClaim` no `vite.config.js`). Teste em `tests/e2e/publicacao.spec.js`.
 - [ ] **Busca do Google e IAs, etapa 1 (01/01/2027, pedido do Gui):** título e descrição novos, texto lido sem rodar o app, endereço oficial, ficha do app, `sitemap.xml`, `robots.txt` e três páginas de texto em `public/` (`organizar-series`, `alternativa-tv-time`, `cena-pos-creditos`). O botão delas usa `/?de=busca`, para contar as visitas vindas da busca. Falta depois de publicar: **Você:** Google Search Console (enviar o sitemap) e conferir o bloqueio de robôs de IA na Cloudflare. Etapa 2: endereços sem `#` para os títulos. Teste em `tests/e2e/busca-google.spec.js`.
 - [ ] **Ajustes de segurança (31/12/2026):** limite de 8 pessoas por grupo do Assistir junto, teto menor no aviso de erros e cabeçalhos de proteção no site (`public/_headers`, vale depois da próxima publicação). Testes em `tests/e2e/publicacao.spec.js` e `tests/sql/protecao-abuso.sql`.
 - [ ] **Você:** rodar `supabase/protecao-abuso.sql` no Supabase, depois de juntar no `main`.
