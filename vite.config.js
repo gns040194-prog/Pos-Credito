@@ -38,7 +38,9 @@ export default defineConfig({
         // /l/<código> é o link de lista compartilhada com prévia: vai sempre ao servidor (functions/l/[token].js), nunca ao app guardado.
         // Sem o /l/ nesta lista, quem já tem o app instalado recebe o app guardado no lugar da prévia e a tela fica preta (29/12/2026).
         // /.well-known/ (assetlinks.json do app da Play) também vai sempre ao servidor, para abrir como texto e não como o app.
-        navigateFallbackDenylist: [/^\/i\//, /^\/l\//, /^\/\.well-known\//],
+        // Páginas de texto da busca, sitemap e robots: também sempre do servidor, e fora do que o app baixa para usar sem internet.
+        navigateFallbackDenylist: [/^\/i\//, /^\/l\//, /^\/\.well-known\//, /^\/(organizar-series|alternativa-tv-time|cena-pos-creditos)(\.html)?\/?$/, /^\/(sitemap\.xml|robots\.txt)$/],
+        globIgnores: ['organizar-series.html', 'alternativa-tv-time.html', 'cena-pos-creditos.html', 'paginas.css'],
         importScripts: ['push-sw.js'],
         runtimeCaching: [
           {
