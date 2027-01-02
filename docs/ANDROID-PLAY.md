@@ -1,3 +1,5 @@
+> **Pausado em 02/01/2027 (decisão do Gui):** o Pós-Crédito segue só como plataforma online. Este guia fica guardado para o caso de retomar.
+
 # App Android do Pós-Crédito na Google Play
 
 O app da Play é uma "janela" do Android que abre o `https://poscredito.sublu.com.br` em tela cheia, sem a barra

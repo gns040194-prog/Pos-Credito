@@ -18,7 +18,6 @@ import { useEvent, isHidden, hide, span, fmtDay } from '../events'
 import SatisfactionCard from '../components/SatisfactionCard'
 import { isGuest, goAuth } from '../guest'
 import { GuestIntro } from '../components/Pitch'
-import TesterCall, { testerCallVisible } from '../components/TesterCall'
 import { InviteCard, countMarks } from '../components/GuestInvite'
 import { Icone, IconeTexto } from '../components/Icone'
 
@@ -56,9 +55,6 @@ let cascaded = false
 export default function Home() {
   const guest = isGuest()
   const [cascade] = useState(() => { const first = !cascaded; cascaded = true; return first })
-  // Um convite por vez: enquanto o aviso de testadores aparece, o "Criar conta grátis" das boas-vindas fica guardado.
-  // Volta sozinho quando o teste fechado acabar (TESTER_CALL.enabled = false em src/config.js).
-  const [tester] = useState(testerCallVisible)
   const mine = (fn) => () => fn()
   const server = (fn) => () => (guest ? Promise.resolve(null) : fn())
   const marked = useStore((s) => (guest ? countMarks(s) : 0))
@@ -207,13 +203,8 @@ export default function Home() {
           </>
         )}
       </header>
-      {/* sem conta e já marcou algo: o convite para criar conta toma o lugar das boas-vindas e da chamada de testadores */}
-      {guest && marked > 0 ? <InviteCard /> : (
-        <>
-          {guest && !tester && <GuestIntro />}
-          <TesterCall />
-        </>
-      )}
+      {/* sem conta e já marcou algo: o convite para criar conta toma o lugar das boas-vindas */}
+      {guest && (marked > 0 ? <InviteCard /> : <GuestIntro />)}
       {guest && <GuestSearch />}
       {!guest && <StartCard n={nTitles} />}
       {!guest && <RetroCard titles={titles} episodes={episodes} />}

@@ -1075,15 +1075,6 @@ input, select, textarea { font-size: max(16px, 1em); }
   .details .dbody { margin-top: 28px; }
 }
 
-/* Chamada de testadores (temporária): mesmo cartão discreto das boas-vindas */
-.testercall { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0 0 14px; padding: 14px 40px 14px 14px;
-  border-radius: var(--radius); border: 1px solid var(--line); background: radial-gradient(120% 140% at 100% 0%, rgba(229,72,77,.16), transparent 60%), var(--surface); }
-.testercall .introx { position: absolute; top: 6px; right: 6px; }
-.testercall .tctitle { font-size: 15px; }
-.testercall .tctext { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
-.testercall .tcbtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
-.testercall .tcsub { height: 18px; width: auto; margin-top: 2px; opacity: .9; }
-
 /* Sem conta: convite para criar conta depois da 1ª marcação (cartão no Início, faixa fina nas outras páginas) */
 .gix { flex: none; width: 44px; height: 44px; border: 0; background: none; color: var(--muted); font-size: 22px; line-height: 1; border-radius: 99px; }
 .guestinvite { position: relative; display: flex; flex-direction: column; gap: 10px; margin: 0 0 14px; padding: 16px 16px 14px;
@@ -1125,7 +1116,7 @@ input, select, textarea { font-size: max(16px, 1em); }
 :root[data-tema="claro"] .obsticky, :root[data-tema="claro"] .impbtn { box-shadow: 0 8px 24px rgba(30,20,15,.18); }
 :root[data-tema="claro"] .sheet { box-shadow: 0 -8px 30px rgba(30,20,15,.12); }
 :root[data-tema="claro"] .sheetwrap { background: rgba(20,16,14,.38); }
-:root[data-tema="claro"] .box, :root[data-tema="claro"] .settings, :root[data-tema="claro"] .testercall,
+:root[data-tema="claro"] .box, :root[data-tema="claro"] .settings,
 :root[data-tema="claro"] .guestinvite { box-shadow: 0 1px 2px rgba(30,20,15,.05); }
 /* aviso rápido: no claro vira escuro, para continuar se destacando */
 :root[data-tema="claro"] .toast { background: #1d1f25; color: #f2f3f5; }

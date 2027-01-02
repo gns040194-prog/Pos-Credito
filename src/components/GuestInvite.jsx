@@ -1,5 +1,5 @@
-// Convite para criar conta, para quem usa sem conta e já marcou algo: no Início é um cartão (no lugar das boas-vindas
-// e da chamada de testadores) e nas outras páginas uma faixa fina no topo. O × esconde até a pessoa marcar mais 2 coisas
+// Convite para criar conta, para quem usa sem conta e já marcou algo: no Início é um cartão (no lugar das
+// boas-vindas) e nas outras páginas uma faixa fina no topo. O × esconde até a pessoa marcar mais 2 coisas
 // (2 episódios ou 2 títulos). Nada disso sai do aparelho.
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
