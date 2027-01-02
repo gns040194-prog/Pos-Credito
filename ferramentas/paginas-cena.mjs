@@ -1,5 +1,6 @@
 // Monta as páginas "<Filme> tem cena pós-créditos?" (public/cena/), a lista da página cena-pos-creditos e o sitemap,
 // a partir de ferramentas/cenas.json. Sem spoiler: só quantas cenas e em que momento dos créditos.
+// O campo "resposta" é opcional: troca a frase de destaque quando a pronta não serve (ex.: Minions & Monstros).
 // Filme novo: acrescente no cenas.json (com duas fontes de preferência) e em CONFIRMED (src/scenes.js), rode e confira:
 //   node ferramentas/paginas-cena.mjs          escreve os arquivos
 //   node ferramentas/paginas-cena.mjs --check  só confere se estão em dia (roda nos testes)
@@ -45,7 +46,7 @@ function pagina(f, i) {
 <header><a href="/"><img src="/simbolo.svg" alt="" width="32" height="32" />Pós-Crédito</a></header>
 <main>
 <h1>${esc(titulo)}</h1>
-<p class="resposta">${resposta(f.cenas)}</p>
+<p class="resposta">${esc(f.resposta || resposta(f.cenas))}</p>
 <p>${esc(f.quando)}</p>${f.nota ? `\n<div class="aviso"><p>${esc(f.nota)}</p></div>` : ''}
 <p><a class="botao" href="/?de=busca#/t/movie/${f.tmdb}">Ver o filme no Pós-Crédito</a><br><span class="selo">100% gratuito, estamos em fase de testes</span></p>
 <p>No app você vê onde assistir no Brasil, marca como Já vi e guarda o próximo da lista. Não precisa criar conta.</p>
