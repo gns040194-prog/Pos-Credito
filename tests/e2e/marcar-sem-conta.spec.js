@@ -32,7 +32,7 @@ test('antes de marcar nada não há convite; depois da 1ª marcação ele aparec
   await page.goto('/')
   await expect(invite(page)).toContainText('Crie sua conta grátis para não perder nada')
   await expect(page.locator('.guestintro')).toHaveCount(0) // o convite toma o lugar das faixas do topo
-  await expect(page.locator('.testercall')).toHaveCount(0)
+  await expect(page.getByText(/Google Play|Play Store/i)).toHaveCount(0) // Play pausada em 02/01/2027: só plataforma online
   await expect(page.getByText('No iPhone, o navegador pode apagar')).toHaveCount(0) // aviso do Safari só no iPhone
   expect(errors).toEqual([])
 })

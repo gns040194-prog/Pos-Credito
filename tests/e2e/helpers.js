@@ -39,8 +39,6 @@ export async function mockApp(page, { tmdb = () => undefined, rows = [], db = {}
   return { calls, errors }
 }
 
-/** Como quem já fechou o aviso de testadores (ou o teste fechado já acabou): o Início volta a mostrar as boas-vindas para quem está sem conta */
-export const semAvisoTestadores = (page) => page.addInitScript(() => localStorage.setItem('poscredito:testadores-fechado', '1'))
 
 /** Entra como usuário de teste (sem tutorial) e abre o caminho pedido */
 export async function login(page, path = '/') {
