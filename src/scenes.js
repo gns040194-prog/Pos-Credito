@@ -31,6 +31,12 @@ export const CONFIRMED = {
   'movie:936075': { count: 0 }, // Michael (2026)
   'movie:1314481': { count: 0 }, // O Diabo Veste Prada 2 (2026)
   'movie:83533': { count: 0 }, // Avatar: Fogo e Cinzas (2025)
+  'movie:1300926': { count: 3 }, // Angry Birds 3: O Filme (2026)
+  'movie:1084244': { count: 2 }, // Toy Story 5 (2026)
+  'movie:1159559': { count: 1 }, // Pânico 7 (2026)
+  'movie:1159831': { count: 1 }, // A Noiva! (2026)
+  'movie:687163': { count: 0 }, // Devoradores de Estrelas (2026)
+  'movie:1315772': { count: 0, note: 'Com ceninhas durante os créditos' }, // Minions & Monstros (2026)
 }
 const fixedState = (f) => (f.count > 0 ? 'tem' : 'nao')
 const K = 'poscredito:cenas:v1'

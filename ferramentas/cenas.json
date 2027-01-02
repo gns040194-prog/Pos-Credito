@@ -40,6 +40,26 @@
   "conferido": "2027-01-01"
  },
  {
+  "slug": "angry-birds-3",
+  "tmdb": 1300926,
+  "titulo": "Angry Birds 3: O Filme",
+  "ano": 2026,
+  "cenas": 3,
+  "quando": "A primeira aparece cerca de 1 minuto depois que os créditos começam. A segunda vem perto dos 6 minutos, e a última, no final de tudo.",
+  "nota": "Os créditos duram uns 10 minutos. Com criança cansada, a primeira cena é a que mais importa.",
+  "fontes": [
+   [
+    "RunPee",
+    "https://runpee.com/is-there-anything-extra-during-the-end-credits-of-the-angry-birds-movie-3/"
+   ],
+   [
+    "Church of Nerds",
+    "https://www.churchofnerds.com/blogs/news/angry-birds-movie-3-post-credits-scenes-how-many"
+   ]
+  ],
+  "conferido": "2027-01-01"
+ },
+ {
   "slug": "super-mario-galaxy",
   "tmdb": 1226863,
   "titulo": "Super Mario Galaxy: O Filme",
@@ -171,6 +191,66 @@
    [
     "O Povo",
     "https://www.opovo.com.br/divirtase/2024/06/21/divertida-mente-2-tem-cenas-pos-creditos-descubra.html"
+   ]
+  ],
+  "conferido": "2027-01-01"
+ },
+ {
+  "slug": "toy-story-5",
+  "tmdb": 1084244,
+  "titulo": "Toy Story 5",
+  "ano": 2026,
+  "cenas": 2,
+  "quando": "A primeira vem no meio dos créditos, depois da parte ilustrada. A segunda fica para o final da rolagem.",
+  "nota": "A segunda é um número musical curtinho. Alguns sites não contam esse trecho como cena.",
+  "fontes": [
+   [
+    "AdoroCinema",
+    "https://www.adorocinema.com/noticias/filmes/noticia-1000209324/"
+   ],
+   [
+    "Omelete",
+    "https://www.omelete.com.br/filmes/toy-story-5-cena-pos-creditos-o-que-acontece"
+   ]
+  ],
+  "conferido": "2027-01-01"
+ },
+ {
+  "slug": "panico-7",
+  "tmdb": 1159559,
+  "titulo": "Pânico 7",
+  "ano": 2026,
+  "cenas": 1,
+  "quando": "Ela passa durante os créditos, logo depois dos nomes principais. Depois dela, pode sair.",
+  "nota": "Alguns sites dizem que não há cena, porque nada aparece no final de tudo.",
+  "fontes": [
+   [
+    "Ingresso.com",
+    "https://www.ingresso.com/noticias/filme-panico-7-tem-quantas-cenas-pos-creditos"
+   ],
+   [
+    "Rolling Stone Brasil",
+    "https://rollingstone.com.br/cinema/panico-7-tem-cenas-pos-creditos/"
+   ]
+  ],
+  "conferido": "2027-01-01"
+ },
+ {
+  "slug": "a-noiva",
+  "tmdb": 1159831,
+  "titulo": "A Noiva!",
+  "ano": 2026,
+  "cenas": 1,
+  "quando": "Ela é curta e aparece logo depois dos créditos principais.",
+  "nota": "Esta página fala do filme de 2026, com Jessie Buckley e Christian Bale.",
+  "fontes": [
+   [
+    "Ingresso.com",
+    "https://www.ingresso.com/noticias/filme-a-noiva-tem-quantas-cenas-pos-creditos"
+   ],
+   [
+    "Omelete",
+    "https://www.omelete.com.br/filmes/a-noiva-cena-pos-creditos-explicado"
    ]
   ],
   "conferido": "2027-01-01"
@@ -351,6 +431,47 @@
    [
     "Rolling Stone Brasil",
     "https://rollingstone.com.br/cinema/avatar-fogo-e-cinzas-tem-cenas-pos-creditos/"
+   ]
+  ],
+  "conferido": "2027-01-01"
+ },
+ {
+  "slug": "devoradores-de-estrelas",
+  "tmdb": 687163,
+  "titulo": "Devoradores de Estrelas",
+  "ano": 2026,
+  "cenas": 0,
+  "quando": "Não há nenhuma cena no meio nem depois dos créditos.",
+  "nota": "Bem no final da rolagem toca um som de uns dois segundos, um mimo para os fãs. Os créditos duram cerca de 6 minutos.",
+  "fontes": [
+   [
+    "SlashFilm",
+    "https://www.slashfilm.com/2127147/ryan-gosling-project-hail-mary-post-credits-scene-guide"
+   ],
+   [
+    "RunPee",
+    "https://runpee.com/is-there-anything-extra-during-the-end-credits-of-project-hail-mary/"
+   ]
+  ],
+  "conferido": "2027-01-01"
+ },
+ {
+  "slug": "minions-e-monstros",
+  "tmdb": 1315772,
+  "titulo": "Minions & Monstros",
+  "ano": 2026,
+  "cenas": 0,
+  "quando": "Quando os créditos terminam, não há mais nada para ver.",
+  "nota": "Enquanto os créditos passam, aparecem várias ceninhas com personagens conhecidos. Alguns sites contam isso como cena pós-créditos; nós não contamos.",
+  "resposta": "Não. Mas vale ficar: há ceninhas durante os créditos.",
+  "fontes": [
+   [
+    "AdoroCinema",
+    "https://www.adorocinema.com/noticias/filmes/noticia-1000212056/"
+   ],
+   [
+    "Espinof",
+    "https://www.espinof.com/estrenos/minions-monsters-no-tiene-escena-post-creditos-hay-buena-razon-que-merece-pena-quedarse-final"
    ]
   ],
   "conferido": "2027-01-01"

@@ -76,10 +76,16 @@ test('todas as páginas de filme abrem com a resposta e cabem na tela', async ({
 })
 
 test('página de filme: o botão abre o filme no app', async ({ page }) => {
-  for (const s of ['vingadores-doutor-destino', 'a-odisseia', 'cara-de-um-focinho-de-outro']) {
+  for (const s of ['vingadores-doutor-destino', 'a-odisseia', 'angry-birds-3', 'minions-e-monstros', 'cara-de-um-focinho-de-outro']) {
     await page.goto(`/cena/${s}.html`)
     await page.screenshot({ path: `test-results/prints/cena-${s}.png`, fullPage: true })
   }
   await page.getByRole('link', { name: 'Ver o filme no Pós-Crédito' }).click()
   await expect(page).toHaveURL(/\/#\/t\/movie\/1327819$/)
+})
+
+test('Minions & Monstros: a página não manda sair antes das ceninhas dos créditos', async ({ page }) => {
+  await page.goto('/cena/minions-e-monstros.html')
+  await expect(page.locator('.resposta')).toHaveText('Não. Mas vale ficar: há ceninhas durante os créditos.')
+  await expect(page.getByText('Pode sair quando os créditos começarem')).toHaveCount(0)
 })
