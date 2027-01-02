@@ -6,7 +6,7 @@ const MES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT
 const ribbon = (iso) => { const [, m, d] = iso.split('-').map(Number); return `${d} ${MES[m - 1]}` }
 const br = (iso) => iso.split('-').reverse().join('/')
 const PITCH = 'Onde assistir, cena pós-créditos e dublagem. Tudo num lugar.'
-const SEAL = '100% gratuito, estamos em fase de testes'
+const SEAL = '100% gratuito'
 
 const movie = (id, title, extra = {}) => ({ id, title, media_type: 'movie', release_date: '2010-07-16', runtime: 120, poster_path: `/p${id}.svg`, genres: [], overview: 'Sinopse.',
   credits: { cast: [], crew: [] }, release_dates: { results: [] }, videos: { results: [] }, keywords: { keywords: [] }, ...extra })
@@ -107,13 +107,14 @@ test('R3: o aviso aparece na 2ª visita, mas nunca na tela de entrada', async ({
 test('R4: prévia ao compartilhar o link e descrição do app com a mensagem oficial', async ({ request }) => {
   const html = await (await request.get('/')).text()
   expect(html).toContain('<meta property="og:image" content="https://poscredito.sublu.com.br/og.png"')
-  expect(html).toMatch(/<meta name="description" content="[^"]*100% gratuito, estamos em fase de testes/)
+  expect(html).not.toMatch(/fase de testes/i) // a frase saiu de todo o site em 02/01/2027 (pedido do Gui)
+  expect(html).toMatch(/<meta name="description" content="[^"]*100% gratuito/)
   expect(html).toContain('og:title')
   const og = await request.get('/og.png')
   expect(og.ok()).toBe(true)
   expect(og.headers()['content-type']).toContain('image/png')
   const manifest = await (await request.get('/manifest.webmanifest')).json()
-  expect(manifest.description).toContain('100% gratuito, estamos em fase de testes')
+  expect(manifest.description).toContain('100% gratuito')
 })
 
 test('R5: a capa e a página mostram a mesma data de estreia no Brasil (a do cinema, não a pré-estreia nem a de outro país)', async ({ page }) => {
