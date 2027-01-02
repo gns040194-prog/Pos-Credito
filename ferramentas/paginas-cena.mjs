@@ -48,7 +48,7 @@ function pagina(f, i) {
 <h1>${esc(titulo)}</h1>
 <p class="resposta">${esc(f.resposta || resposta(f.cenas))}</p>
 <p>${esc(f.quando)}</p>${f.nota ? `\n<div class="aviso"><p>${esc(f.nota)}</p></div>` : ''}
-<p><a class="botao" href="/?de=busca#/t/movie/${f.tmdb}">Ver o filme no Pós-Crédito</a><br><span class="selo">100% gratuito, estamos em fase de testes</span></p>
+<p><a class="botao" href="/?de=busca#/t/movie/${f.tmdb}">Ver o filme no Pós-Crédito</a><br><span class="selo">100% gratuito</span></p>
 <p>No app você vê onde assistir no Brasil, marca como Já vi e guarda o próximo da lista. Não precisa criar conta.</p>
 <h2>De onde veio a resposta</h2>
 <p>Conferimos em ${dia(f.conferido)}. ${f.fontes.length > 1 ? 'As fontes podem' : 'A fonte pode'} contar o que acontece na história: ${f.fontes.map(([n, u]) => `<a href="${esc(u)}" rel="noopener">${esc(n)}</a>`).join(' e ')}.</p>

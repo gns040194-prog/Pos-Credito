@@ -8,7 +8,7 @@ import { paginaHtml, resumo, UUID } from './previa.js'
 
 const PADRAO = {
   titulo: 'Pós-Crédito: onde assistir, cena pós-créditos e dublagem',
-  descricao: 'Tudo num lugar. 100% gratuito, estamos em fase de testes.',
+  descricao: 'Tudo num lugar. 100% gratuito.',
   imagem: '/og.png',
   largura: 1200,
   altura: 630,
